@@ -117,7 +117,7 @@ jobs:
             runs-on: macos-latest
           - arch: x86_64
             target: x86_64-apple-darwin
-            runs-on: macos-15-intel
+            runs-on: macos-latest
     runs-on: ${{ matrix.runs-on }}
     timeout-minutes: 90
     steps:

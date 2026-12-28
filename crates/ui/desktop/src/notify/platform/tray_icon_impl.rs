@@ -46,8 +46,8 @@ struct CallSection {
     last: Option<TrayCallState>,
 }
 
+#[cfg(target_os = "macos")]
 impl CallSection {
-    #[cfg(target_os = "macos")]
     fn item_count(&self) -> usize {
         if self.header.is_some() { 5 } else { 0 }
     }

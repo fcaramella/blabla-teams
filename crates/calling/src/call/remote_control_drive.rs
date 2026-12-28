@@ -27,6 +27,7 @@ pub(super) fn can_accept_as_sharer(_s: &DriveState) -> bool {
     }
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
 fn enrich_snapshot(mut snapshot: RemoteControlSnapshot) -> RemoteControlSnapshot {
     #[cfg(target_os = "macos")]
     {
