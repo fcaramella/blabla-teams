@@ -1,6 +1,6 @@
 //! One line for somebody who started the app from an icon and gets no window.
 
-const TITLE: &str = "Rusty Teams";
+const TITLE: &str = "BlaBla Teams";
 
 pub fn show(text: &str) {
     eprintln!("{text}");

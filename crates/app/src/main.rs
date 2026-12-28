@@ -396,7 +396,7 @@ fn main() {
         if claimed == Claim::Forwarded {
             if arguments.no_window {
                 eprintln!(
-                    "Rusty Teams is already running for this account; quit it first to start with --no-window"
+                    "BlaBla Teams is already running for this account; quit it first to start with --no-window"
                 );
                 std::process::exit(1);
             }

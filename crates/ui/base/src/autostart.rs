@@ -180,7 +180,7 @@ fn installed_executable() -> io::Result<std::path::PathBuf> {
     let executable = std::env::current_exe()?;
     if is_translocated(&executable) {
         return Err(io::Error::other(
-            "move Rusty Teams to the Applications folder first",
+            "move BlaBla Teams to the Applications folder first",
         ));
     }
     Ok(executable)
@@ -280,7 +280,7 @@ fn ensure_allowed(path: &Path) -> io::Result<()> {
     // SAFETY: a class method without arguments.
     unsafe { objc2_service_management::SMAppService::openSystemSettingsLoginItems() };
     Err(io::Error::other(
-        "allow Rusty Teams under System Settings > General > Login Items",
+        "allow BlaBla Teams under System Settings > General > Login Items",
     ))
 }
 

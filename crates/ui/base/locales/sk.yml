@@ -42,7 +42,7 @@ common:
   unknown: "Neznáme"
 notice:
   generic_detail: "Vyskytla sa chyba: %{detail}"
-  refused_org_no_sign_in: "Organizácia %{name} vyžaduje prihlásenie, ktoré Rusty Teams zatiaľ nedokáže zobraziť, preto je otvorená vaša domovská organizácia."
+  refused_org_no_sign_in: "Organizácia %{name} vyžaduje prihlásenie, ktoré BlaBla Teams zatiaľ nedokáže zobraziť, preto je otvorená vaša domovská organizácia."
   refused_org: "Prihlásenie do organizácie %{name} sa nedokončilo, preto je otvorená vaša domovská organizácia. Ak to chcete skúsiť znova, prepnite sa opäť na %{name}."
   personal_status_unavailable: "V osobnom Teams Free zatiaľ nie je dostupné: stav nebol zmenený"
   personal_reaction_unavailable: "V osobnom Teams Free zatiaľ nie je dostupné: reakcia nebola odoslaná"
@@ -289,8 +289,8 @@ settings:
     os_sso: "Prihlásiť sa kontom systému Windows"
     os_sso_detail: "Vypnuté: Microsoft sa opýta, ktoré konto použiť. Platí od ďalšieho prihlásenia"
     open_in_background: Otvoriť aplikáciu na pozadí
-    teams_links: "Otvárať odkazy Teams v Rusty Teams"
-    teams_links_detail: "Odkazy na schôdze a chaty z iných aplikácií sa otvárajú tu. Po zapnutí sa otvoria nastavenia Windows, kde vyberiete Rusty Teams pre odkazy MSTEAMS"
+    teams_links: "Otvárať odkazy Teams v BlaBla Teams"
+    teams_links_detail: "Odkazy na schôdze a chaty z iných aplikácií sa otvárajú tu. Po zapnutí sa otvoria nastavenia Windows, kde vyberiete BlaBla Teams pre odkazy MSTEAMS"
     reopen_last_view: "Znovu otvoriť tam, kde ste skončili"
     reopen_last_view_detail: "Pri spustení aplikácie otvorí posledný chat, kanál alebo zobrazenie. Pri vypnutí sa otvorí Chat. Platí iba pre túto organizáciu."
     show_in_tray: Zobraziť ikonu v systémovej oblasti
@@ -392,7 +392,7 @@ settings:
     show_preview: Zobraziť ukážku správy
     channel_mentions: "@zmienky kanála"
     everyone_mentions: "@zmienky všetkých v chate"
-    in_app_only: "Zobrazovať upozornenia iba v Rusty Teams"
+    in_app_only: "Zobrazovať upozornenia iba v BlaBla Teams"
     in_app_only_detail: "Karty sa zobrazujú v rohu hlavného okna, bez vlastných okien a bez upozornení na ploche. Vidno ich iba vtedy, keď je okno na obrazovke"
     personal_mentions: "Osobné @zmienky"
     show_preview_detail: "Vypnuté: iba \"Nová správa\""
@@ -404,8 +404,8 @@ settings:
     settings_file_invalid: "Neplatné v %{path}, preto platí predvolená hodnota: %{keys}"
     settings_file_unreadable: "%{path} sa nedá prečítať. Kým sa súbor neopraví, platia posledné nastavenia."
     color_scheme: Farebná schéma
-    color_scheme_detail: Farby používané v aplikácii Rusty Teams
-    color_scheme_detail_custom: "Farby používané v aplikácii Rusty Teams. Vlastné schémy pridáte ako súbory .toml v %{path}"
+    color_scheme_detail: Farby používané v aplikácii BlaBla Teams
+    color_scheme_detail_custom: "Farby používané v aplikácii BlaBla Teams. Vlastné schémy pridáte ako súbory .toml v %{path}"
     theme: Téma
     theme_detail: Téma používaná v aplikácii Teams
     theme_detail_locked_light: Táto farebná schéma je vždy svetlá. Vysoký kontrast stále platí
@@ -415,12 +415,12 @@ settings:
     theme_dark: Tmavá
     theme_high_contrast: Vysoký kontrast
     font: Písmo
-    font_detail: Písmo aplikácie Rusty Teams
+    font_detail: Písmo aplikácie BlaBla Teams
     font_teams: Písmo Teams
     font_system: Systémové písmo
     language:
       title: Jazyk
-      detail: Jazyk aplikácie Rusty Teams a jej ovládacích prvkov
+      detail: Jazyk aplikácie BlaBla Teams a jej ovládacích prvkov
       follow_system: Podľa systému
     region:
       title: Región
@@ -531,7 +531,7 @@ settings:
     not_installed: "Nenainštalované"
     note_direct: "Agenti a príkaz „teams“ vidia iba to, čo je tu povolené. Bez kontroly odosielajú správy vo vašom mene."
     note_review: "Agenti a príkaz „teams“ vidia iba to, čo je tu povolené. Nikdy neodosielajú správy sami – odosielate ich vy."
-    off: "Vypnuté – agenti a príkaz „teams“ nemajú prístup k aplikácii Rusty Teams"
+    off: "Vypnuté – agenti a príkaz „teams“ nemajú prístup k aplikácii BlaBla Teams"
     out_of_date: "Neaktuálne – aktualizovať"
     port: "Port"
     port_detail: "Pripojiť sa môže iba tento počítač"
@@ -557,7 +557,7 @@ settings:
     review: "Kontrola pred odoslaním"
     review_off: "Vypnuté: agenti okamžite odosielajú správy a reagujú vo vašom mene"
     review_on: "Karta nad poľom správy, poznámka pod správou. Rozhodujete vy"
-    running: "Agenti a príkaz „teams“ v tomto počítači majú prístup k aplikácii Rusty Teams"
+    running: "Agenti a príkaz „teams“ v tomto počítači majú prístup k aplikácii BlaBla Teams"
     selected: "Vybraté"
     server: "Lokálny prístup"
     token: "Token"
@@ -651,8 +651,8 @@ notify:
   delivery_app: "Bannery v aplikácii."
   delivery_system: "Vybraté systémové upozornenia. Odošlite test."
   delivery_off: "Upozornenia sú vypnuté. Test obíde pravidlá správ."
-  delivery_bundle: "Systémové upozornenia vyžadujú nainštalovanú aplikáciu Rusty Teams.app."
-  delivery_denied: "Upozornenia sú blokované. Povoľte Rusty Teams v Systémové nastavenia → Hlásenia."
+  delivery_bundle: "Systémové upozornenia vyžadujú nainštalovanú aplikáciu BlaBla Teams.app."
+  delivery_denied: "Upozornenia sú blokované. Povoľte BlaBla Teams v Systémové nastavenia → Hlásenia."
   delivery_accepted: "macOS prijal hlásenie. Sústredenie môže skryť bannery."
   delivery_error: "macOS neprijal hlásenie. Skontrolujte Systémové nastavenia → Hlásenia."
   badge_test: "Odznak ikony"
@@ -686,8 +686,8 @@ notify:
   sent_picture: "Odoslal obrázok"
   ends_current_call: "Prijatím sa ukončí aktuálny hovor"
 install:
-  title: Nainštalovať Rusty Teams?
-  body: "Presunúť Rusty Teams do priečinka %{folder} a pridať ho do ponuky aplikácií?"
+  title: Nainštalovať BlaBla Teams?
+  body: "Presunúť BlaBla Teams do priečinka %{folder} a pridať ho do ponuky aplikácií?"
   move: Inštalovať
   not_now: Teraz nie
   dont_ask: "Znova sa nepýtať"
@@ -697,7 +697,7 @@ install:
   menu_title: Ponuka aplikácií
   installed_detail: "Nainštalované v priečinku %{folder}"
   other_copy_detail: "V priečinku %{folder} je nainštalovaná iná zostava"
-  not_installed_detail: Nie je nainštalované. Inštalácia pridá Rusty Teams do ponuky aplikácií
+  not_installed_detail: Nie je nainštalované. Inštalácia pridá BlaBla Teams do ponuky aplikácií
   replace: Nahradiť touto zostavou
   remove: Odstrániť
   ask_on_start: Pri spustení sa opýtať na inštaláciu
@@ -713,16 +713,16 @@ install:
   nightly_updates_detail: "Ponúkať aj zostavenia nightly a predbežné vydania"
   nightly_updates_stay_detail: "Zostane na tejto verzii, kým nevyjde novšie stabilné vydanie"
   update_available_title: Je dostupná aktualizácia
-  update_available_body: "Je dostupná verzia Rusty Teams %{version}. Momentálne používate verziu %{current}."
+  update_available_body: "Je dostupná verzia BlaBla Teams %{version}. Momentálne používate verziu %{current}."
   update_now: Aktualizovať
   update_downloading: "Sťahuje sa verzia %{version}... %{percent}%"
   hide: Skryť
   update_ready_title: Aktualizácia je pripravená
-  update_ready_body: "Verzia %{version} je stiahnutá. Reštartujte Rusty Teams a dokončite aktualizáciu."
+  update_ready_body: "Verzia %{version} je stiahnutá. Reštartujte BlaBla Teams a dokončite aktualizáciu."
   later: Neskôr
   restart_now: Reštartovať teraz
   open_release: Otvoriť vydanie
-  up_to_date: Rusty Teams je aktuálny
+  up_to_date: BlaBla Teams je aktuálny
   update_failed: "Kontrola aktualizácií zlyhala: %{detail}"
   download_failed: "Sťahovanie aktualizácie zlyhalo: %{detail}"
 calls:
@@ -1624,7 +1624,7 @@ agents:
 auth:
   sign_in: Prihlásiť sa
   splash:
-    starting: Spúšťa sa Rusty Teams
+    starting: Spúšťa sa BlaBla Teams
     signing_in: Prebieha prihlasovanie
     opening_browser: Otvára sa prehliadač na prihlásenie…
     awaiting_browser: Prihláste sa do Teams v otvorenom okne prehliadača
@@ -3310,7 +3310,7 @@ agent_api:
   not_in_contacts: "%{name} (nie je vo vašich kontaktoch)"
 errors:
   app:
-    runs_without_window: "Rusty Teams beží na tomto počítači bez okna. Najprv ho ukončite (teams app quit) a potom znova spustite."
+    runs_without_window: "BlaBla Teams beží na tomto počítači bez okna. Najprv ho ukončite (teams app quit) a potom znova spustite."
   gifs_disabled: "GIF-y sú organizáciou zakázané"
   core:
     cannot_write: "nemožno zapísať súbor: %{error}"
@@ -3395,7 +3395,7 @@ errors:
     delivery_failed: "doručenie zlyhalo: %{error}"
     exited_with_code: "ukončené s kódom %{code}"
   browser:
-    no_window: "toto spustenie neotvára okno na prihlásenie. Spustite Rusty Teams raz s oknom"
+    no_window: "toto spustenie neotvára okno na prihlásenie. Spustite BlaBla Teams raz s oknom"
     no_browser: "na adrese %{endpoint} nie je dostupný prehliadač"
     chrome_not_found: "Chrome sa nenašiel: %{error}"
     environment: "nemožno načítať prostredie Windows: %{error}"

@@ -42,7 +42,7 @@ common:
   unknown: Sconosciuto
 notice:
   generic_detail: "Si è verificato un problema: %{detail}"
-  refused_org_no_sign_in: "%{name} richiede un accesso che Rusty Teams non può ancora mostrare qui, quindi è aperta l'organizzazione principale"
+  refused_org_no_sign_in: "%{name} richiede un accesso che BlaBla Teams non può ancora mostrare qui, quindi è aperta l'organizzazione principale"
   refused_org: "L'accesso a %{name} non è stato completato, quindi è aperta l'organizzazione principale. Passa di nuovo a %{name} per riprovare."
   personal_status_unavailable: "Non ancora disponibile in Teams Free personale: stato non modificato"
   personal_reaction_unavailable: "Non ancora disponibile in Teams Free personale: reazione non inviata"
@@ -289,8 +289,8 @@ settings:
     os_sso: "Accedi con l'account Windows"
     os_sso_detail: "Disattivato: Microsoft chiede quale account usare. Vale dal prossimo accesso"
     open_in_background: "Apri l'applicazione in background"
-    teams_links: "Apri i link di Teams in Rusty Teams"
-    teams_links_detail: "I link a riunioni e chat di altre app si aprono qui. All'attivazione si aprono le impostazioni di Windows, dove si sceglie Rusty Teams per i link MSTEAMS"
+    teams_links: "Apri i link di Teams in BlaBla Teams"
+    teams_links_detail: "I link a riunioni e chat di altre app si aprono qui. All'attivazione si aprono le impostazioni di Windows, dove si sceglie BlaBla Teams per i link MSTEAMS"
     reopen_last_view: Riprendi da dove avevi lasciato
     reopen_last_view_detail: "Apre l'ultima chat, l'ultimo canale o l'ultima visualizzazione all'avvio dell'app. Se disattivato, l'app si apre su Chat. Vale solo per questa organizzazione"
     show_in_tray: "Mostra l'icona nell'area di notifica"
@@ -392,7 +392,7 @@ settings:
     show_preview: Mostra anteprima messaggio
     channel_mentions: "@menzioni del canale"
     everyone_mentions: "@menzioni di tutti nella chat"
-    in_app_only: "Mostra le notifiche solo in Rusty Teams"
+    in_app_only: "Mostra le notifiche solo in BlaBla Teams"
     in_app_only_detail: "Le schede compaiono nell'angolo della finestra principale, senza finestre proprie e senza notifiche del desktop. Visibili solo finché la finestra è sullo schermo"
     personal_mentions: "@menzioni personali"
     show_preview_detail: "Disattivato: solo \"Nuovo messaggio\""
@@ -404,8 +404,8 @@ settings:
     settings_file_invalid: "Non valido in %{path}, viene usato il valore predefinito: %{keys}"
     settings_file_unreadable: "Impossibile leggere %{path}. Le ultime impostazioni restano in uso finché il file non viene corretto."
     color_scheme: "Vestitino dell'app"
-    color_scheme_detail: "I colori da usare per Rusty Teams"
-    color_scheme_detail_custom: "I colori per Rusty Teams. Aggiungi i tuoi .toml in %{path} per fare il designer"
+    color_scheme_detail: "I colori da usare per BlaBla Teams"
+    color_scheme_detail_custom: "I colori per BlaBla Teams. Aggiungi i tuoi .toml in %{path} per fare il designer"
     theme: "Luminosità dell'anima"
     theme_detail: Il tema da usare per Teams
     theme_detail_locked_light: Questa combinazione di colori è sempre chiara. Il contrasto elevato resta attivo
@@ -415,12 +415,12 @@ settings:
     theme_dark: "Vampiro (Scuro)"
     theme_high_contrast: Contrasto elevato
     font: "Calligrafia"
-    font_detail: "Il font ufficiale di Rusty Teams"
+    font_detail: "Il font ufficiale di BlaBla Teams"
     font_teams: "Font standard da ufficio"
     font_system: "Font stiloso del Mac"
     language:
       title: "Dialetto dell'app"
-      detail: "Come ti parla Rusty Teams"
+      detail: "Come ti parla BlaBla Teams"
       follow_system: Segui il sistema
     region:
       title: Area geografica
@@ -531,7 +531,7 @@ settings:
     not_installed: Non installato
     note_direct: "Gli agenti e il comando \"teams\" vedono solo ciò che è consentito qui. Senza revisione inviano a nome tuo."
     note_review: "Gli agenti e il comando \"teams\" vedono solo ciò che è consentito qui. Non inviano mai: lo fai tu."
-    "off": "Disattivato - gli agenti non possono raggiungere Rusty Teams"
+    "off": "Disattivato - gli agenti non possono raggiungere BlaBla Teams"
     out_of_date: "Non aggiornato - Aggiorna"
     port: Porta
     port_detail: Può connettersi solo questo computer
@@ -557,7 +557,7 @@ settings:
     review: Controlla prima di inviare
     review_off: "Disattivato: gli agenti inviano e reagiscono subito, a nome tuo"
     review_on: "Scheda sopra la casella di composizione, nota sotto un messaggio. Decidi tu"
-    running: "Gli agenti e il comando \"teams\" su questo computer possono raggiungere Rusty Teams"
+    running: "Gli agenti e il comando \"teams\" su questo computer possono raggiungere BlaBla Teams"
     selected: Selezionati
     server: "Accesso locale"
     token: Token
@@ -651,8 +651,8 @@ notify:
   delivery_app: "Banner nell’app."
   delivery_system: "Notifiche di sistema selezionate. Invia una prova."
   delivery_off: "Notifiche disattivate. Il test ignora le regole dei messaggi."
-  delivery_bundle: "Apri Rusty Teams.app installata per le notifiche di sistema."
-  delivery_denied: "Notifiche bloccate. Consenti Rusty Teams in Impostazioni di Sistema → Notifiche."
+  delivery_bundle: "Apri BlaBla Teams.app installata per le notifiche di sistema."
+  delivery_denied: "Notifiche bloccate. Consenti BlaBla Teams in Impostazioni di Sistema → Notifiche."
   delivery_accepted: "macOS ha accettato la notifica. Full immersion può nascondere i banner."
   delivery_error: "Notifica rifiutata da macOS. Controlla Impostazioni di Sistema → Notifiche."
   badge_test: "Badge sull’icona"
@@ -686,8 +686,8 @@ notify:
   sent_picture: "Ha inviato un'immagine"
   ends_current_call: Accettare termina la chiamata in corso
 install:
-  title: "Installare Rusty Teams?"
-  body: "Spostare Rusty Teams in %{folder} e aggiungerlo al menu delle applicazioni?"
+  title: "Installare BlaBla Teams?"
+  body: "Spostare BlaBla Teams in %{folder} e aggiungerlo al menu delle applicazioni?"
   move: Installa
   not_now: Non ora
   dont_ask: Non chiedere più
@@ -697,7 +697,7 @@ install:
   menu_title: Menu delle applicazioni
   installed_detail: "Installato in %{folder}"
   other_copy_detail: "Un'altra build è installata in %{folder}"
-  not_installed_detail: Non installato. Installa aggiunge Rusty Teams al menu delle applicazioni
+  not_installed_detail: Non installato. Installa aggiunge BlaBla Teams al menu delle applicazioni
   replace: Sostituisci con questa build
   remove: Rimuovi
   ask_on_start: "Chiedi di installare all'avvio"
@@ -713,16 +713,16 @@ install:
   nightly_updates_detail: "Proponi anche le build nightly e le versioni preliminari"
   nightly_updates_stay_detail: "Rimane su questa versione fino all'uscita di una versione stabile più recente"
   update_available_title: Aggiornamento disponibile
-  update_available_body: "Rusty Teams %{version} è disponibile. Hai la versione %{current}."
+  update_available_body: "BlaBla Teams %{version} è disponibile. Hai la versione %{current}."
   update_now: Aggiorna
   update_downloading: "Download di %{version} in corso... %{percent}%"
   hide: Nascondi
   update_ready_title: Aggiornamento pronto
-  update_ready_body: "%{version} è stata scaricata. Riavvia Rusty Teams per completare l'aggiornamento."
+  update_ready_body: "%{version} è stata scaricata. Riavvia BlaBla Teams per completare l'aggiornamento."
   later: Più tardi
   restart_now: Riavvia ora
   open_release: Apri versione
-  up_to_date: Rusty Teams è aggiornato
+  up_to_date: BlaBla Teams è aggiornato
   update_failed: "Controllo degli aggiornamenti non riuscito: %{detail}"
   download_failed: "Download dell'aggiornamento non riuscito: %{detail}"
 calls:
@@ -1624,7 +1624,7 @@ agents:
 auth:
   sign_in: Accedi
   splash:
-    starting: "Accendendo Rusty Teams..."
+    starting: "Accendendo BlaBla Teams..."
     signing_in: Accesso in corso
     opening_browser: "Apertura del browser per l'accesso…"
     awaiting_browser: Accedi a Teams nella finestra del browser che si è aperta
@@ -3310,7 +3310,7 @@ agent_api:
   not_in_contacts: "%{name} (non presente nei tuoi contatti)"
 errors:
   app:
-    runs_without_window: "Rusty Teams è in esecuzione senza finestra su questo computer. Chiuderlo prima (teams app quit), poi riavviarlo."
+    runs_without_window: "BlaBla Teams è in esecuzione senza finestra su questo computer. Chiuderlo prima (teams app quit), poi riavviarlo."
   gifs_disabled: "Le GIF sono disattivate dall'organizzazione"
   core:
     cannot_write: "impossibile scrivere il file: %{error}"
@@ -3395,7 +3395,7 @@ errors:
     delivery_failed: "consegna non riuscita: %{error}"
     exited_with_code: "terminato con codice %{code}"
   browser:
-    no_window: "questo avvio non apre finestre per l'accesso. Avviare Rusty Teams una volta con la finestra"
+    no_window: "questo avvio non apre finestre per l'accesso. Avviare BlaBla Teams una volta con la finestra"
     no_browser: "nessun browser su %{endpoint}"
     chrome_not_found: "Chrome non trovato: %{error}"
     environment: "impossibile leggere l'ambiente Windows: %{error}"

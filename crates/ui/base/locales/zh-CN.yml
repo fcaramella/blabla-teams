@@ -42,7 +42,7 @@ common:
   unknown: "未知"
 notice:
   generic_detail: "出了点问题：%{detail}"
-  refused_org_no_sign_in: "%{name} 要求登录，但 Rusty Teams 暂时无法在此显示登录页面，已为你打开主组织。"
+  refused_org_no_sign_in: "%{name} 要求登录，但 BlaBla Teams 暂时无法在此显示登录页面，已为你打开主组织。"
   refused_org: "未能登录 %{name}，已为你打开主组织。请再次切换到 %{name} 重试。"
   personal_status_unavailable: "Teams 免费版个人帐户暂不支持此操作，状态未更改。"
   personal_reaction_unavailable: "Teams 免费版个人帐户暂不支持此操作，未发送表情回应。"
@@ -289,8 +289,8 @@ settings:
     os_sso: "使用 Windows 帐户登录"
     os_sso_detail: "关闭后，Microsoft 会询问使用哪个帐户。从下次登录起生效"
     open_in_background: 在后台打开应用程序
-    teams_links: "在 Rusty Teams 中打开 Teams 链接"
-    teams_links_detail: "其他应用中的会议和聊天链接会在此打开。开启后会打开 Windows 设置，请在其中为 MSTEAMS 链接选择 Rusty Teams"
+    teams_links: "在 BlaBla Teams 中打开 Teams 链接"
+    teams_links_detail: "其他应用中的会议和聊天链接会在此打开。开启后会打开 Windows 设置，请在其中为 MSTEAMS 链接选择 BlaBla Teams"
     reopen_last_view: "从上次离开的位置继续"
     reopen_last_view_detail: "启动时打开上次的聊天、频道或视图。关闭此选项后从“聊天”页启动。仅适用于当前组织"
     show_in_tray: 在托盘中显示图标
@@ -392,7 +392,7 @@ settings:
     show_preview: 显示消息预览
     channel_mentions: "@提及频道"
     everyone_mentions: "@提及聊天中的所有人"
-    in_app_only: "仅在 Rusty Teams 内显示通知"
+    in_app_only: "仅在 BlaBla Teams 内显示通知"
     in_app_only_detail: "卡片显示在主窗口的角落，不会打开单独的窗口，也没有桌面通知。仅当窗口显示在屏幕上时才能看到"
     personal_mentions: "@提及我"
     show_preview_detail: "关闭后仅显示“新消息”"
@@ -404,8 +404,8 @@ settings:
     settings_file_invalid: "%{path} 中的以下值无效，已使用默认值：%{keys}"
     settings_file_unreadable: "无法读取 %{path}。在文件更正之前，将继续使用上次的设置。"
     color_scheme: 配色方案
-    color_scheme_detail: Rusty Teams 使用的颜色
-    color_scheme_detail_custom: "Rusty Teams 使用的颜色。也可在 %{path} 中添加自己的 .toml 文件"
+    color_scheme_detail: BlaBla Teams 使用的颜色
+    color_scheme_detail_custom: "BlaBla Teams 使用的颜色。也可在 %{path} 中添加自己的 .toml 文件"
     theme: 主题
     theme_detail: Teams 使用的主题
     theme_detail_locked_light: 此配色方案始终为浅色。高对比度仍然有效
@@ -415,12 +415,12 @@ settings:
     theme_dark: 深色
     theme_high_contrast: 高对比度
     font: 字体
-    font_detail: Rusty Teams 使用的字体
+    font_detail: BlaBla Teams 使用的字体
     font_teams: Teams 字体
     font_system: 系统字体
     language:
       title: 语言
-      detail: Rusty Teams 界面和控件使用的语言
+      detail: BlaBla Teams 界面和控件使用的语言
       follow_system: 跟随系统
     region:
       title: 区域
@@ -557,7 +557,7 @@ settings:
     review: "发送前审核"
     review_off: "已关闭，智能体会直接以你的身份发送消息和表情回应"
     review_on: "撰写框上方会显示卡片，消息下方会显示提示。由你决定是否发送"
-    running: "此计算机上的智能体和“teams”命令可以访问 Rusty Teams"
+    running: "此计算机上的智能体和“teams”命令可以访问 BlaBla Teams"
     selected: "已选择"
     server: "本地访问"
     token: "令牌"
@@ -651,8 +651,8 @@ notify:
   delivery_app: "使用应用内横幅。"
   delivery_system: "已选择系统通知。请发送测试通知。"
   delivery_off: "通知已关闭。测试会绕过消息规则。"
-  delivery_bundle: "请打开已安装的 Rusty Teams.app 以使用系统通知。"
-  delivery_denied: "通知被阻止。请在系统设置 → 通知中允许 Rusty Teams。"
+  delivery_bundle: "请打开已安装的 BlaBla Teams.app 以使用系统通知。"
+  delivery_denied: "通知被阻止。请在系统设置 → 通知中允许 BlaBla Teams。"
   delivery_accepted: "macOS 已接受通知。专注模式可能会隐藏横幅。"
   delivery_error: "macOS 未能接受通知。请检查系统设置 → 通知。"
   badge_test: "应用图标角标"
@@ -686,8 +686,8 @@ notify:
   sent_picture: "发送了一张图片"
   ends_current_call: "接听将结束当前通话"
 install:
-  title: 要安装 Rusty Teams 吗？
-  body: "要将 Rusty Teams 安装到 %{folder} 并添加到应用程序菜单吗？"
+  title: 要安装 BlaBla Teams 吗？
+  body: "要将 BlaBla Teams 安装到 %{folder} 并添加到应用程序菜单吗？"
   move: 安装
   not_now: 以后再说
   dont_ask: "不再询问"
@@ -697,7 +697,7 @@ install:
   menu_title: 应用程序菜单
   installed_detail: "已安装到 %{folder}"
   other_copy_detail: "%{folder} 中已安装其他版本"
-  not_installed_detail: 未安装。安装后，Rusty Teams 会出现在应用程序菜单中
+  not_installed_detail: 未安装。安装后，BlaBla Teams 会出现在应用程序菜单中
   replace: 替换为此版本
   remove: 移除
   ask_on_start: 启动时询问是否安装
@@ -713,16 +713,16 @@ install:
   nightly_updates_detail: "同时提供 Nightly 版本和预发布版本"
   nightly_updates_stay_detail: "在更新的稳定版本发布前保持当前版本"
   update_available_title: 有可用更新
-  update_available_body: "Rusty Teams %{version} 现已推出。你当前使用的是 %{current}。"
+  update_available_body: "BlaBla Teams %{version} 现已推出。你当前使用的是 %{current}。"
   update_now: 更新
   update_downloading: "正在下载 %{version}… %{percent}%"
   hide: 隐藏
   update_ready_title: 更新已就绪
-  update_ready_body: "已下载 %{version}。请重启 Rusty Teams 以完成更新。"
+  update_ready_body: "已下载 %{version}。请重启 BlaBla Teams 以完成更新。"
   later: 稍后
   restart_now: 立即重启
   open_release: 打开发布页面
-  up_to_date: Rusty Teams 已是最新版本
+  up_to_date: BlaBla Teams 已是最新版本
   update_failed: "检查更新失败：%{detail}"
   download_failed: "下载更新失败：%{detail}"
 calls:
@@ -1624,7 +1624,7 @@ agents:
 auth:
   sign_in: 登录
   splash:
-    starting: 正在启动 Rusty Teams
+    starting: 正在启动 BlaBla Teams
     signing_in: 正在登录
     opening_browser: 正在打开浏览器以登录…
     awaiting_browser: 请在已打开的浏览器窗口中登录 Teams
@@ -3310,7 +3310,7 @@ agent_api:
   not_in_contacts: "%{name}（不在你的联系人中）"
 errors:
   app:
-    runs_without_window: "Rusty Teams 正在此计算机上无窗口运行。请先退出（teams app quit），然后重新启动。"
+    runs_without_window: "BlaBla Teams 正在此计算机上无窗口运行。请先退出（teams app quit），然后重新启动。"
   gifs_disabled: "组织已禁用 GIF"
   core:
     cannot_write: "无法写入文件：%{error}"
@@ -3395,7 +3395,7 @@ errors:
     delivery_failed: "送达失败：%{error}"
     exited_with_code: "已退出，退出代码为 %{code}"
   browser:
-    no_window: "此次启动不会打开登录窗口。请先以有窗口的方式启动一次 Rusty Teams"
+    no_window: "此次启动不会打开登录窗口。请先以有窗口的方式启动一次 BlaBla Teams"
     no_browser: "在 %{endpoint} 上找不到浏览器"
     chrome_not_found: "未找到 Chrome：%{error}"
     environment: "无法读取 Windows 环境：%{error}"

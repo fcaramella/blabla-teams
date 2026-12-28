@@ -42,7 +42,7 @@ common:
   unknown: "Неизвестно"
 notice:
   generic_detail: "Что-то пошло не так: %{detail}"
-  refused_org_no_sign_in: "%{name} запрашивает вход, который Rusty Teams пока не может здесь отобразить, поэтому открыта ваша домашняя организация"
+  refused_org_no_sign_in: "%{name} запрашивает вход, который BlaBla Teams пока не может здесь отобразить, поэтому открыта ваша домашняя организация"
   refused_org: "Вход в %{name} не завершился, поэтому открыта ваша домашняя организация. Переключитесь на %{name} еще раз, чтобы повторить попытку."
   personal_status_unavailable: "Пока недоступно в личной версии Teams Free: статус не изменён"
   personal_reaction_unavailable: "Пока недоступно в личной версии Teams Free: реакция не отправлена"
@@ -289,8 +289,8 @@ settings:
     os_sso: "Вход с учетной записью Windows"
     os_sso_detail: "Откл.: Microsoft спрашивает, какую учетную запись использовать. Действует со следующего входа"
     open_in_background: Открывать приложение в фоновом режиме
-    teams_links: "Открывать ссылки Teams в Rusty Teams"
-    teams_links_detail: "Ссылки на собрания и чаты из других приложений открываются здесь. При включении откроются параметры Windows, где нужно выбрать Rusty Teams для ссылок MSTEAMS"
+    teams_links: "Открывать ссылки Teams в BlaBla Teams"
+    teams_links_detail: "Ссылки на собрания и чаты из других приложений открываются здесь. При включении откроются параметры Windows, где нужно выбрать BlaBla Teams для ссылок MSTEAMS"
     reopen_last_view: "Открывать место, где вы остановились"
     reopen_last_view_detail: "Открывает при запуске приложения последний чат, канал или вид. Если выключено, открывается «Чат». Применяется только к этой организации"
     show_in_tray: Показывать значок в области уведомлений
@@ -365,7 +365,7 @@ settings:
     schedule_error: "Не удалось сохранить еженедельную паузу."
     turn_off_all: Отключить все уведомления
     turn_off_all_detail: "Без всплывающих уведомлений, уведомлений рабочего стола, звуков, сигнала звонка, напоминаний о собраниях и мигания панели задач. Индикаторы непрочитанных сообщений остаются"
-    in_app_only: Показывать уведомления только внутри Rusty Teams
+    in_app_only: Показывать уведомления только внутри BlaBla Teams
     in_app_only_detail: "Карточки появляются в углу главного окна, без отдельных окон и уведомлений на рабочем столе. Видны только пока окно на экране"
     flash_taskbar: Мигать панелью задач при получении уведомлений
     flash_taskbar_detail: "При новых сообщениях, пока вы не откроете окно"
@@ -404,8 +404,8 @@ settings:
     settings_file_invalid: "Недопустимо в %{path}, используется значение по умолчанию: %{keys}"
     settings_file_unreadable: "Не удалось прочитать %{path}. Последние настройки действуют, пока файл не исправлен."
     color_scheme: Цветовая схема
-    color_scheme_detail: Цвета, используемые в Rusty Teams
-    color_scheme_detail_custom: "Цвета, используемые в Rusty Teams. Свои схемы добавляйте как файлы .toml в %{path}"
+    color_scheme_detail: Цвета, используемые в BlaBla Teams
+    color_scheme_detail_custom: "Цвета, используемые в BlaBla Teams. Свои схемы добавляйте как файлы .toml в %{path}"
     theme: Тема
     theme_detail: Тема, используемая в Teams
     theme_detail_locked_light: Эта цветовая схема всегда светлая. Высокая контрастность по-прежнему применяется
@@ -415,12 +415,12 @@ settings:
     theme_dark: Темная
     theme_high_contrast: Высокая контрастность
     font: Шрифт
-    font_detail: Шрифт для Rusty Teams
+    font_detail: Шрифт для BlaBla Teams
     font_teams: Шрифт Teams
     font_system: Системный шрифт
     language:
       title: Язык
-      detail: Язык интерфейса и элементов управления Rusty Teams
+      detail: Язык интерфейса и элементов управления BlaBla Teams
       follow_system: Как в системе
     region:
       title: Регион
@@ -531,7 +531,7 @@ settings:
     not_installed: "Не установлено"
     note_direct: "Агенты и команда «teams» видят только то, что разрешено здесь. Без проверки они отправляют от вашего имени."
     note_review: "Агенты и команда «teams» видят только то, что разрешено здесь. Они никогда не отправляют — отправляете вы."
-    off: "Выключено — агенты и команда «teams» не имеют доступа к Rusty Teams"
+    off: "Выключено — агенты и команда «teams» не имеют доступа к BlaBla Teams"
     out_of_date: "Устарело — Обновить"
     port: "Порт"
     port_detail: "Подключиться может только этот компьютер"
@@ -557,7 +557,7 @@ settings:
     review: "Проверка перед отправкой"
     review_off: "Выключено: агенты сразу отправляют и реагируют от вашего имени"
     review_on: "Карточка над полем ввода, примечание под сообщением. Решаете вы"
-    running: "Агенты и команда «teams» на этом компьютере имеют доступ к Rusty Teams"
+    running: "Агенты и команда «teams» на этом компьютере имеют доступ к BlaBla Teams"
     selected: "Выбрано"
     server: "Локальный доступ"
     token: "Токен"
@@ -651,8 +651,8 @@ notify:
   delivery_app: "Сообщения используют баннеры внутри приложения."
   delivery_system: "Выбраны системные уведомления. Отправьте тест, чтобы проверить доставку."
   delivery_off: "Уведомления отключены. Тест отправляется в обход правил сообщений."
-  delivery_bundle: "Откройте установленное приложение Rusty Teams.app, чтобы использовать системные уведомления."
-  delivery_denied: "Уведомления заблокированы. Разрешите их для Rusty Teams в Системных настройках → Уведомления."
+  delivery_bundle: "Откройте установленное приложение BlaBla Teams.app, чтобы использовать системные уведомления."
+  delivery_denied: "Уведомления заблокированы. Разрешите их для BlaBla Teams в Системных настройках → Уведомления."
   delivery_accepted: "macOS приняла последнее уведомление. Режим фокусирования может скрывать баннеры."
   delivery_error: "macOS не смогла принять последнее уведомление. Проверьте Системные настройки → Уведомления."
   badge_test: "Индикатор на значке приложения"
@@ -686,8 +686,8 @@ notify:
   sent_picture: "Отправлено изображение"
   ends_current_call: "Принятие завершит текущий звонок"
 install:
-  title: Установить Rusty Teams?
-  body: "Поместить Rusty Teams в %{folder} и добавить в меню приложений?"
+  title: Установить BlaBla Teams?
+  body: "Поместить BlaBla Teams в %{folder} и добавить в меню приложений?"
   move: Установить
   not_now: Не сейчас
   dont_ask: "Больше не спрашивать"
@@ -697,7 +697,7 @@ install:
   menu_title: Меню приложений
   installed_detail: "Установлено в %{folder}"
   other_copy_detail: "В %{folder} установлена другая сборка"
-  not_installed_detail: Не установлено. Установка помещает Rusty Teams в меню приложений
+  not_installed_detail: Не установлено. Установка помещает BlaBla Teams в меню приложений
   replace: Заменить этой сборкой
   remove: Удалить
   ask_on_start: Предлагать установку при запуске
@@ -713,16 +713,16 @@ install:
   nightly_updates_detail: "Также предлагать ночные сборки и сборки предварительной версии"
   nightly_updates_stay_detail: "Остается на этой версии, пока не выйдет более новый стабильный релиз"
   update_available_title: Доступно обновление
-  update_available_body: "Доступен Rusty Teams %{version}. У вас %{current}."
+  update_available_body: "Доступен BlaBla Teams %{version}. У вас %{current}."
   update_now: Обновить
   update_downloading: "Загрузка %{version}... %{percent}%"
   hide: Скрыть
   update_ready_title: Обновление готово
-  update_ready_body: "Версия %{version} загружена. Перезапустите Rusty Teams, чтобы завершить обновление."
+  update_ready_body: "Версия %{version} загружена. Перезапустите BlaBla Teams, чтобы завершить обновление."
   later: Позже
   restart_now: Перезапустить сейчас
   open_release: Открыть релиз
-  up_to_date: Rusty Teams уже последней версии
+  up_to_date: BlaBla Teams уже последней версии
   update_failed: "Не удалось проверить обновления: %{detail}"
   download_failed: "Не удалось загрузить обновление: %{detail}"
 calls:
@@ -1624,7 +1624,7 @@ agents:
 auth:
   sign_in: Войти
   splash:
-    starting: Запуск Rusty Teams
+    starting: Запуск BlaBla Teams
     signing_in: Вход
     opening_browser: Открытие браузера для входа...
     awaiting_browser: Войдите в Teams в открывшемся окне браузера
@@ -3310,7 +3310,7 @@ agent_api:
   not_in_contacts: "%{name} (нет в ваших контактах)"
 errors:
   app:
-    runs_without_window: "Rusty Teams работает на этом компьютере без окна. Сначала завершите его (teams app quit), затем запустите снова."
+    runs_without_window: "BlaBla Teams работает на этом компьютере без окна. Сначала завершите его (teams app quit), затем запустите снова."
   gifs_disabled: "GIF отключены организацией"
   core:
     cannot_write: "не удалось записать файл: %{error}"
@@ -3395,7 +3395,7 @@ errors:
     delivery_failed: "не удалось доставить: %{error}"
     exited_with_code: "завершился с кодом %{code}"
   browser:
-    no_window: "этот запуск не открывает окно для входа. Запустите Rusty Teams один раз с окном"
+    no_window: "этот запуск не открывает окно для входа. Запустите BlaBla Teams один раз с окном"
     no_browser: "нет браузера на %{endpoint}"
     chrome_not_found: "Chrome не найден: %{error}"
     environment: "не удается прочитать переменные среды Windows: %{error}"

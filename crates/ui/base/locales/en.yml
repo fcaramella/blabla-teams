@@ -42,7 +42,7 @@ common:
   unknown: "Unknown"
 notice:
   generic_detail: "Something went wrong: %{detail}"
-  refused_org_no_sign_in: "%{name} asks for a sign-in that Rusty Teams cannot show here yet, so your home organization is open"
+  refused_org_no_sign_in: "%{name} asks for a sign-in that BlaBla Teams cannot show here yet, so your home organization is open"
   refused_org: "Sign-in to %{name} did not finish, so your home organization is open. Switch to %{name} again to retry."
   personal_status_unavailable: "Not available on personal Teams Free yet: status not changed"
   personal_reaction_unavailable: "Not available on personal Teams Free yet: reaction not sent"
@@ -289,8 +289,8 @@ settings:
     os_sso: "Sign in with the Windows account"
     os_sso_detail: "Off: Microsoft asks which account to use. Applies to the next sign-in"
     open_in_background: Open application in background
-    teams_links: "Open Teams links in Rusty Teams"
-    teams_links_detail: "Meeting and chat links from other apps open here. Turning this on opens the Windows settings, where you pick Rusty Teams for MSTEAMS links"
+    teams_links: "Open Teams links in BlaBla Teams"
+    teams_links_detail: "Meeting and chat links from other apps open here. Turning this on opens the Windows settings, where you pick BlaBla Teams for MSTEAMS links"
     reopen_last_view: "Reopen where you left off"
     reopen_last_view_detail: "Opens the last chat, channel or view when the app starts. Off starts on Chat. Applies to this organization only"
     show_in_tray: Show icon in the tray
@@ -365,7 +365,7 @@ settings:
     schedule_error: "Could not save the weekly pause."
     turn_off_all: Turn off all notifications
     turn_off_all_detail: "No toasts, desktop notifications, sounds, ringing, meeting reminders, or taskbar flashing. Unread badges stay"
-    in_app_only: Show notifications inside Rusty Teams only
+    in_app_only: Show notifications inside BlaBla Teams only
     in_app_only_detail: "Cards appear in the corner of the main window, with no windows of their own and no desktop notifications. Only seen while the window is on screen"
     flash_taskbar: Flash taskbar when notifications are received
     flash_taskbar_detail: "On new messages, until you open the window"
@@ -404,8 +404,8 @@ settings:
     settings_file_invalid: "Not valid in %{path}, so the default is used: %{keys}"
     settings_file_unreadable: "%{path} cannot be read. The last settings stay in use until it is corrected."
     color_scheme: Color scheme
-    color_scheme_detail: The colors to use for Rusty Teams
-    color_scheme_detail_custom: "The colors to use for Rusty Teams. Add your own as .toml files in %{path}"
+    color_scheme_detail: The colors to use for BlaBla Teams
+    color_scheme_detail_custom: "The colors to use for BlaBla Teams. Add your own as .toml files in %{path}"
     theme: Theme
     theme_detail: The theme to use for Teams
     theme_detail_locked_light: This color scheme is always light. High contrast still applies
@@ -415,12 +415,12 @@ settings:
     theme_dark: Dark
     theme_high_contrast: High contrast
     font: Font
-    font_detail: Font for Rusty Teams
+    font_detail: Font for BlaBla Teams
     font_teams: Teams font
     font_system: System font
     language:
       title: Language
-      detail: Language for Rusty Teams and controls
+      detail: Language for BlaBla Teams and controls
       follow_system: Follow system
     region:
       title: Region
@@ -531,7 +531,7 @@ settings:
     not_installed: "Not installed"
     note_direct: "Agents and the \"teams\" command only see what is allowed here. Without review they send as you."
     note_review: "Agents and the \"teams\" command only see what is allowed here. They never send - you do."
-    off: "Off - agents and the \"teams\" command cannot reach Rusty Teams"
+    off: "Off - agents and the \"teams\" command cannot reach BlaBla Teams"
     out_of_date: "Out of date - Update"
     port: "Port"
     port_detail: "Only this computer can connect"
@@ -557,7 +557,7 @@ settings:
     review: "Review before sending"
     review_off: "Off: agents send and react right away, as you"
     review_on: "Card above the composer, note under a message. You decide"
-    running: "Agents and the \"teams\" command on this computer can reach Rusty Teams"
+    running: "Agents and the \"teams\" command on this computer can reach BlaBla Teams"
     selected: "Selected"
     server: "Local access"
     token: "Token"
@@ -651,8 +651,8 @@ notify:
   delivery_app: "Messages use in-app banners."
   delivery_system: "System notifications selected. Send a test to check delivery."
   delivery_off: "Notifications are off. A test bypasses message rules."
-  delivery_bundle: "Open the installed Rusty Teams.app to use system notifications."
-  delivery_denied: "Notifications blocked. Allow Rusty Teams in System Settings → Notifications."
+  delivery_bundle: "Open the installed BlaBla Teams.app to use system notifications."
+  delivery_denied: "Notifications blocked. Allow BlaBla Teams in System Settings → Notifications."
   delivery_accepted: "macOS accepted the last notification. Focus may silence banners."
   delivery_error: "macOS could not accept the last notification. Check System Settings → Notifications."
   badge_test: "App icon badge"
@@ -686,8 +686,8 @@ notify:
   sent_picture: "Sent a picture"
   ends_current_call: "Accept ends current call"
 install:
-  title: Install Rusty Teams?
-  body: "Put Rusty Teams into %{folder} and add it to the application menu?"
+  title: Install BlaBla Teams?
+  body: "Put BlaBla Teams into %{folder} and add it to the application menu?"
   move: Install
   not_now: Not now
   dont_ask: "Don't ask again"
@@ -697,7 +697,7 @@ install:
   menu_title: Application menu
   installed_detail: "Installed in %{folder}"
   other_copy_detail: "Another build is installed in %{folder}"
-  not_installed_detail: Not installed. Install puts Rusty Teams into the application menu
+  not_installed_detail: Not installed. Install puts BlaBla Teams into the application menu
   replace: Replace with this build
   remove: Remove
   ask_on_start: Ask to install on start
@@ -713,16 +713,16 @@ install:
   nightly_updates_detail: "Also offer nightly and pre-release builds"
   nightly_updates_stay_detail: "Stays on this version until a newer stable release comes out"
   update_available_title: Update available
-  update_available_body: "Rusty Teams %{version} is available. You have %{current}."
+  update_available_body: "BlaBla Teams %{version} is available. You have %{current}."
   update_now: Update
   update_downloading: "Downloading %{version}... %{percent}%"
   hide: Hide
   update_ready_title: Update ready
-  update_ready_body: "%{version} is downloaded. Restart Rusty Teams to finish the update."
+  update_ready_body: "%{version} is downloaded. Restart BlaBla Teams to finish the update."
   later: Later
   restart_now: Restart now
   open_release: Open release
-  up_to_date: Rusty Teams is up to date
+  up_to_date: BlaBla Teams is up to date
   update_failed: "Update check failed: %{detail}"
   download_failed: "Update download failed: %{detail}"
 calls:
@@ -1624,7 +1624,7 @@ agents:
 auth:
   sign_in: Sign in
   splash:
-    starting: Starting Rusty Teams
+    starting: Starting BlaBla Teams
     signing_in: Signing in
     opening_browser: Opening the browser for sign-in…
     awaiting_browser: Sign in to Teams in the browser window that opened
@@ -3310,7 +3310,7 @@ agent_api:
   not_in_contacts: "%{name} (not in your contacts)"
 errors:
   app:
-    runs_without_window: "Rusty Teams runs without a window on this computer. Quit it first (teams app quit), then start it again."
+    runs_without_window: "BlaBla Teams runs without a window on this computer. Quit it first (teams app quit), then start it again."
   gifs_disabled: "GIFs are disabled by the organization"
   core:
     cannot_write: "cannot write the file: %{error}"
@@ -3395,7 +3395,7 @@ errors:
     delivery_failed: "delivery failed: %{error}"
     exited_with_code: "exited with code %{code}"
   browser:
-    no_window: "this start opens no window to sign in. Start Rusty Teams once with a window"
+    no_window: "this start opens no window to sign in. Start BlaBla Teams once with a window"
     no_browser: "no browser on %{endpoint}"
     chrome_not_found: "chrome not found: %{error}"
     environment: "cannot read Windows environment: %{error}"
