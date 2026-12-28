@@ -30,7 +30,7 @@ RELEASE_JSON="$(curl -fsSL -H "User-Agent: blabla-teams-installer" "https://api.
   echo "Controlla manualmente: https://github.com/$REPO/releases/latest" >&2
   exit 1
 }
-DOWNLOAD_INFO="$(printf '%s' "$RELEASE_JSON" | python3 - "$ASSET_PATTERN" <<'PY'
+DOWNLOAD_INFO="$(printf '%s' "$RELEASE_JSON" | python3 -c '
 import json, sys
 pattern = sys.argv[1]
 data = json.load(sys.stdin)
@@ -41,8 +41,7 @@ for asset in data.get("assets", []):
         print(asset["browser_download_url"])
         sys.exit(0)
 sys.exit(1)
-PY
-)" || {
+' "$ASSET_PATTERN")" || {
   echo "Errore: nessun file '$ASSET_PATTERN' trovato nell'ultima release." >&2
   echo "Controlla manualmente: https://github.com/$REPO/releases/latest" >&2
   exit 1
