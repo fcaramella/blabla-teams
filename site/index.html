@@ -542,10 +542,16 @@
       <h2>Come aprirla la prima volta</h2>
       <div class="steps-grid">
         <div class="step-card">
-          <h3>macOS (Gatekeeper)</h3>
+          <h3>macOS (1 comando: installa &amp; aggiorna)</h3>
           <ol>
-            <li>Decomprimi lo <code>.zip</code> e trascina <strong>BlaBla Teams.app</strong> in <em>Applicazioni</em>.</li>
-            <li>Poiché l'app è firmata ad-hoc (senza certificato Apple a pagamento), esegui una volta nel Terminale:</li>
+            <li>Apri il <strong>Terminale</strong> e incolla questo comando: rileva da solo Apple Silicon o Intel, installa/aggiorna <strong>BlaBla Teams.app</strong>, rimuove il blocco Gatekeeper e la apre:</li>
+          </ol>
+          <div class="cmd-box">
+            <code id="mac-install-cmd">curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | bash</code>
+            <button class="copy-btn" type="button" data-copy="mac-install-cmd">Copia</button>
+          </div>
+          <ol start="2" style="margin-top:12px;">
+            <li>Se preferisci lo <code>.zip</code> manuale, dopo averla trascinata in <em>Applicazioni</em> lancia una volta:</li>
           </ol>
           <div class="cmd-box">
             <code id="mac-cmd">xattr -cr "/Applications/BlaBla Teams.app"</code>
