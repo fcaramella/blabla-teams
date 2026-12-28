@@ -17,30 +17,46 @@ import subprocess
 import sys
 import urllib.parse
 
-# The workflow file of the finished run and the name of its macOS job.
+# The workflow file of the finished run and the name prefix of its macOS job(s).
 JOBS = {"test.yml": "macOS check", "build.yml": "macOS"}
 NOT_ACQUIRED = "was not acquired by Runner"
-MAX_ATTEMPTS = 2
+MAX_ATTEMPTS = 3
 
 
 def gh_api(*args: str) -> str:
     return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
 
 
+def jobs_to_retry(
+    jobs: list[dict], prefix: str, annotations, attempt: int, newest_run: bool
+) -> tuple[list[int], str]:
+    """`annotations(job_id)` returns the job's annotation messages."""
+    matched = [
+        job
+        for job in jobs
+        if job.get("name", "").startswith(prefix) and job.get("conclusion") == "cancelled"
+    ]
+    if not matched:
+        return [], f"no {prefix}* job was cancelled"
+    retry_ids = [
+        job["id"]
+        for job in matched
+        if any(NOT_ACQUIRED in message for message in annotations(job["id"]))
+    ]
+    if not retry_ids:
+        return [], f"{prefix}* was cancelled for another reason than runner capacity"
+    if attempt >= MAX_ATTEMPTS:
+        return [], f"{prefix}* got no runner in {attempt} attempts, giving up"
+    if not newest_run:
+        return [], "a newer run exists for this branch or tag"
+    return retry_ids, f"{prefix}* got no runner, rerunning {len(retry_ids)} job(s)"
+
+
 def job_to_retry(
     jobs: list[dict], name: str, annotations, attempt: int, newest_run: bool
 ) -> tuple[int | None, str]:
-    """`annotations(job_id)` returns the job's annotation messages."""
-    job = next((job for job in jobs if job.get("name") == name), None)
-    if job is None or job.get("conclusion") != "cancelled":
-        return None, f"{name} was not cancelled"
-    if not any(NOT_ACQUIRED in message for message in annotations(job["id"])):
-        return None, f"{name} was cancelled for another reason than runner capacity"
-    if attempt >= MAX_ATTEMPTS:
-        return None, f"{name} got no runner in {attempt} attempts, giving up"
-    if not newest_run:
-        return None, "a newer run exists for this branch or tag"
-    return job["id"], f"{name} got no runner, rerunning it"
+    ids, reason = jobs_to_retry(jobs, name, annotations, attempt, newest_run)
+    return (ids[0] if ids else None), reason
 
 
 def is_newest(runs: list[dict], run_id: int, head_repository: str) -> bool:
@@ -69,9 +85,9 @@ def main() -> int:
         found = json.loads(gh_api(f"repos/{repository}/check-runs/{job_id}/annotations?per_page=100"))
         return [annotation.get("message", "") for annotation in found]
 
-    job_id, reason = job_to_retry(jobs, name, annotations, attempt, newest_run)
+    job_ids, reason = jobs_to_retry(jobs, name, annotations, attempt, newest_run)
     print(reason)
-    if job_id is not None:
+    for job_id in job_ids:
         gh_api("-X", "POST", f"repos/{repository}/actions/jobs/{job_id}/rerun")
     return 0
 

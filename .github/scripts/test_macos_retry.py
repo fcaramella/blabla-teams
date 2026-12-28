@@ -45,7 +45,7 @@ class RetryTests(unittest.TestCase):
         self.assertIsNone(job_to_retry(build, CHECK, lambda _: NO_RUNNER, 1, True)[0])
 
     def test_only_one_automatic_rerun(self):
-        self.assertEqual(MAX_ATTEMPTS, 2)
+        self.assertEqual(MAX_ATTEMPTS, 3)
 
 
 def run(run_id, repository):
