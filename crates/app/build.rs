@@ -59,14 +59,21 @@ fn main() {
         let version = release_tag
             .as_deref()
             .map_or(env!("CARGO_PKG_VERSION"), |tag| &tag[1..]);
-        let numbers = version
+        let mut parts: Vec<&str> = version
             .split('-')
             .next()
             .unwrap_or_default()
-            .replace('.', ",");
+            .split('.')
+            .filter(|part| !part.is_empty())
+            .collect();
+        while parts.len() < 4 {
+            parts.push("0");
+        }
+        parts.truncate(4);
+        let numbers = parts.join(",");
         let macros = [
             format!("APP_VERSION=\"{version}\""),
-            format!("APP_VERSION_NUMBERS={numbers},0"),
+            format!("APP_VERSION_NUMBERS={numbers}"),
         ];
         embed_resource::compile("assets/icon/app.rc", &macros)
             .manifest_optional()
