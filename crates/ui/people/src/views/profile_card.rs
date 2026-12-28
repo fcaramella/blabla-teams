@@ -303,7 +303,7 @@ impl ProfileCard {
         let aliased_from = original_name.clone().filter(|orig| orig != &name);
         let nickname_user_id = self.user_id.clone();
         let nickname_email = profile.and_then(|profile| profile.email.clone());
-        let show_nickname = self.anchor.is_some();
+        let show_nickname = true;
         let presence = self.presence(profile, cx);
         let directory = &self.app.read(cx).directory;
         let photo = with_presence(
