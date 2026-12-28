@@ -31,7 +31,7 @@ use crate::views::actions::{COMPOSER_KEY_CONTEXT, PastePlainText};
 use crate::views::shortcuts::{OpenSettings, ZoomIn, ZoomOut, ZoomReset};
 
 /// "BlaBla Teams Help" opens the download page.
-const HELP_URL: &str = "https://fcaramella.github.io/rusty-teams/";
+const HELP_URL: &str = "https://fcaramella.github.io/blabla-teams/";
 
 actions!(
     app_menu,

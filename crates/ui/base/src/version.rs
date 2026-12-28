@@ -32,6 +32,6 @@ pub fn third_party_notice_url() -> String {
     let tag = running_release();
     let version = tag.trim_start_matches('v');
     format!(
-        "https://github.com/fcaramella/rusty-teams/releases/download/{tag}/rusty-teams-{version}-THIRD_PARTY_LICENSES.txt"
+        "https://github.com/fcaramella/blabla-teams/releases/download/{tag}/rusty-teams-{version}-THIRD_PARTY_LICENSES.txt"
     )
 }

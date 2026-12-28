@@ -10,7 +10,7 @@ pub const CALL_DUMPS_DIR: &str = "call-dumps";
 pub const CRASH_LOG_FILE: &str = "crash.log";
 
 /// Upstream tracker — fork mirror has Issues disabled.
-pub const GITHUB_ISSUES_NEW: &str = "https://github.com/fcaramella/rusty-teams/issues/new";
+pub const GITHUB_ISSUES_NEW: &str = "https://github.com/fcaramella/blabla-teams/issues/new";
 
 /// Runtime facts for Help, `client.md`, clipboard, and issue drafts. English keys only.
 #[derive(Debug, Clone, PartialEq, Eq)]

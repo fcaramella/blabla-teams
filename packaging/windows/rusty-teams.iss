@@ -1,4 +1,4 @@
-﻿; Setup program for Windows (#961, ADR 0111), compiled with Inno Setup 6 by build.yml:
+; Setup program for Windows (#961, ADR 0111), compiled with Inno Setup 6 by build.yml:
 ;   ISCC /DVersion=0.13.0 /DArch=amd64 /DBinary=C:\path\teams.exe /O<folder> rusty-teams.iss
 ; The file name must not end like the bare binary, which the update looks for: `-windows-amd64.exe`.
 ; `crates/ui/base/src/installed_app.rs` knows the AppId.
@@ -14,7 +14,7 @@ AppName=BlaBla Teams
 AppVersion={#Version}
 AppVerName=BlaBla Teams
 AppPublisher=BlaBla Teams
-AppPublisherURL=https://fcaramella.github.io/rusty-teams/
+AppPublisherURL=https://fcaramella.github.io/blabla-teams/
 VersionInfoVersion={#Numbers}
 OutputBaseFilename=rusty-teams-{#Version}-windows-{#Arch}-setup
 PrivilegesRequired=lowest

@@ -215,7 +215,7 @@ jobs:
           - **Windows**: al primo avvio di SmartScreen clicca *Ulteriori informazioni → Esegui comunque*.
 
           ### Download rapido
-          Pagina dedicata: https://fcaramella.github.io/rusty-teams/
+          Pagina dedicata: https://fcaramella.github.io/blabla-teams/
           EOF
           sed -i "s/__TAG__/${TAG}/g" notes.md
 

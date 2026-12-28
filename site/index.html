@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BlaBla Teams — Il Teams nativo che poteva essere una mail</title>
-  <meta name="description" content="Scarica BlaBla Teams per macOS (Apple Silicon e Intel) e Windows (x64 e ARM64). Client nativo Microsoft Teams in Rust con Italiano Fun, controllo remoto e AI locale." />
+  <meta name="description" content="Scarica BlaBla Teams per macOS (Apple Silicon e Intel) e Windows (x64 e ARM64). Client nativo Microsoft Teams in Rust (GPUI): zero Electron, Italiano Fun, Give / Take Control e AI locale." />
   <link rel="icon" type="image/png" href="assets/img/favicon-48.png" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
   <style>
     :root {
-      --bg: #0f1117;
-      --bg-card: #181b25;
-      --bg-card-hover: #202432;
+      --bg: #0e1016;
+      --bg-card: #161923;
+      --bg-card-hover: #1d212f;
       --border: rgba(255, 255, 255, 0.09);
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #e06c38;
       --accent-hover: #ef7d48;
-      --accent-soft: rgba(224, 108, 56, 0.14);
-      --code-bg: #11131a;
+      --accent-soft: rgba(224, 108, 56, 0.15);
+      --code-bg: #101219;
       --ok: #34d399;
       --radius: 16px;
     }
@@ -38,58 +38,65 @@
       }
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
       background:
-        radial-gradient(900px 420px at 50% -120px, var(--accent-soft), transparent 70%),
+        radial-gradient(1000px 460px at 50% -140px, var(--accent-soft), transparent 72%),
         var(--bg);
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
     .wrap {
-      max-width: 980px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 40px 20px 80px;
+      padding: 36px 20px 84px;
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 56px;
+      margin-bottom: 52px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
+      text-decoration: none;
+      color: inherit;
     }
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .gh-link {
+    nav a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.92rem;
-      padding: 8px 14px;
-      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      padding: 7px 12px;
       border-radius: 999px;
       transition: all 0.15s ease;
     }
-    .gh-link:hover {
-      color: var(--text);
-      border-color: var(--accent);
+    nav a:hover { color: var(--text); }
+    nav a.pill {
+      border: 1px solid var(--border);
+      padding: 7px 14px;
     }
+    nav a.pill:hover { border-color: var(--accent); }
+
     .hero {
       text-align: center;
-      max-width: 720px;
-      margin: 0 auto 48px;
+      max-width: 780px;
+      margin: 0 auto 36px;
     }
     .badge {
       display: inline-flex;
@@ -104,23 +111,23 @@
       margin-bottom: 20px;
     }
     .hero-icon {
-      width: 96px;
-      height: 96px;
+      width: 92px;
+      height: 92px;
       border-radius: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-      margin-bottom: 20px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      margin-bottom: 18px;
     }
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      line-height: 1.08;
+      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
+      line-height: 1.06;
       letter-spacing: -0.035em;
       margin: 0 0 16px;
     }
     .subtitle {
       font-size: 1.12rem;
       color: var(--muted);
-      margin: 0 auto 30px;
-      max-width: 580px;
+      margin: 0 auto 28px;
+      max-width: 620px;
     }
     .cta-primary {
       display: inline-flex;
@@ -130,11 +137,11 @@
       background: var(--accent);
       color: #fff;
       font-weight: 650;
-      font-size: 1.02rem;
-      padding: 15px 28px;
+      font-size: 1.03rem;
+      padding: 15px 30px;
       border-radius: 12px;
       text-decoration: none;
-      box-shadow: 0 10px 26px rgba(224, 108, 56, 0.32);
+      box-shadow: 0 10px 26px rgba(224, 108, 56, 0.34);
       transition: transform 0.12s ease, background 0.15s ease;
     }
     .cta-primary:hover {
@@ -146,11 +153,38 @@
       font-size: 0.86rem;
       color: var(--muted);
     }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin: 28px auto 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .stats strong { color: var(--text); }
+
+    .hero-shot {
+      margin: 34px auto 46px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
+      background: var(--bg-card);
+    }
+    .hero-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+    }
+
     .downloads {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 14px;
-      margin: 36px 0 56px;
+      margin: 24px 0 64px;
     }
     .dl-card {
       background: var(--bg-card);
@@ -191,47 +225,68 @@
       padding: 2px 7px;
       border-radius: 999px;
     }
-    .dl-sub {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-    .dl-action {
-      margin-top: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
+    .dl-sub { color: var(--muted); font-size: 0.85rem; }
+    .dl-action { margin-top: 8px; font-size: 0.88rem; font-weight: 600; color: var(--accent); }
+
+    section { margin-bottom: 64px; }
     h2 {
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
-      margin: 0 0 18px;
+      font-size: 1.65rem;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
     }
+    .section-lead {
+      color: var(--muted);
+      margin: 0 0 22px;
+      max-width: 680px;
+      font-size: 0.98rem;
+    }
+
     .features {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 14px;
-      margin-bottom: 56px;
     }
     .feature {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 20px;
     }
-    .feature h3 {
-      margin: 0 0 6px;
-      font-size: 1rem;
+    .feature h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .feature p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
     }
-    .feature p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
+    .shot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
+    .shot-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: top left;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot-caption {
+      padding: 14px 16px;
+    }
+    .shot-caption strong { display: block; font-size: 0.95rem; margin-bottom: 2px; }
+    .shot-caption span { color: var(--muted); font-size: 0.86rem; }
+
     .steps-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
-      margin-bottom: 48px;
     }
     .step-card {
       background: var(--bg-card);
@@ -239,16 +294,8 @@
       border-radius: var(--radius);
       padding: 22px;
     }
-    .step-card h3 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-    }
-    .step-card ol {
-      margin: 0;
-      padding-left: 18px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+    .step-card h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .step-card ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
     .step-card li { margin-bottom: 8px; }
     .cmd-box {
       margin-top: 12px;
@@ -278,6 +325,26 @@
     }
     .copy-btn:hover { border-color: var(--accent); }
     .copy-btn.copied { color: var(--ok); border-color: var(--ok); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding-top: 24px;
@@ -295,11 +362,16 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="brand">
+      <a class="brand" href="#">
         <img src="assets/img/icon-192.png" alt="BlaBla Teams" />
         <span>BlaBla Teams</span>
-      </div>
-      <a class="gh-link" href="https://github.com/fcaramella/rusty-teams/releases/latest">Tutte le release →</a>
+      </a>
+      <nav>
+        <a href="#features">Funzionalità</a>
+        <a href="#preview">Anteprima</a>
+        <a href="#install">Installazione</a>
+        <a class="pill" href="https://github.com/fcaramella/blabla-teams/releases/latest">Release →</a>
+      </nav>
     </header>
 
     <section class="hero">
@@ -307,40 +379,53 @@
       <div><img class="hero-icon" src="assets/img/icon-192.png" alt="Icona BlaBla Teams" /></div>
       <h1>BlaBla Teams</h1>
       <p class="subtitle">
-        Il client Microsoft Teams nativo in Rust (GPUI), velocissimo e con <strong>Italiano Fun</strong>,
-        <strong>Give / Take Control</strong> dello schermo e <strong>AI locale</strong>.
+        Il client Microsoft Teams <strong>nativo in Rust (GPUI)</strong> — zero Electron, zero bloat,
+        con <strong>Italiano Fun</strong>, <strong>Give / Take Control</strong> e <strong>AI locale</strong>.
       </p>
-      <a class="cta-primary" id="primary-cta" href="https://github.com/fcaramella/rusty-teams/releases/latest">
+      <a class="cta-primary" id="primary-cta" href="https://github.com/fcaramella/blabla-teams/releases/latest">
         Scarica l'ultima versione
       </a>
       <div class="cta-meta" id="cta-meta">macOS (Apple Silicon &amp; Intel) · Windows (x64 &amp; ARM64)</div>
+      <div class="stats">
+        <span>⚡ <strong>Zero Electron</strong> (GPU nativa)</span>
+        <span>📞 <strong>WebRTC nativo</strong> + Give/Take Control</span>
+        <span>🎭 <strong>Italiano Fun</strong> integrato</span>
+        <span>🤖 <strong>AI locale</strong> con <code>agy</code> &amp; MCP</span>
+      </div>
     </section>
 
-    <section class="downloads" id="downloads">
-      <a class="dl-card" data-platform="mac-arm64" href="https://github.com/fcaramella/rusty-teams/releases/latest">
+    <div class="hero-shot">
+      <img src="assets/img/hero-1600.webp" alt="Anteprima di BlaBla Teams" loading="eager" />
+    </div>
+
+    <section id="downloads" class="downloads">
+      <a class="dl-card" data-platform="mac-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
         <div class="dl-os"><span>macOS Apple Silicon</span><span class="dl-tag">M1–M4</span></div>
         <div class="dl-sub">.app compressa in .zip · macOS 14+</div>
         <div class="dl-action">Scarica macOS ARM64 →</div>
       </a>
-      <a class="dl-card" data-platform="mac-x86_64" href="https://github.com/fcaramella/rusty-teams/releases/latest">
+      <a class="dl-card" data-platform="mac-x86_64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
         <div class="dl-os"><span>macOS Intel</span><span class="dl-tag">x86_64</span></div>
         <div class="dl-sub">.app compressa in .zip · macOS 14+</div>
         <div class="dl-action">Scarica macOS Intel →</div>
       </a>
-      <a class="dl-card" data-platform="win-amd64" href="https://github.com/fcaramella/rusty-teams/releases/latest">
+      <a class="dl-card" data-platform="win-amd64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
         <div class="dl-os"><span>Windows x64</span><span class="dl-tag">Setup</span></div>
         <div class="dl-sub">Installer guidato · Windows 10/11</div>
         <div class="dl-action">Scarica Windows x64 →</div>
       </a>
-      <a class="dl-card" data-platform="win-arm64" href="https://github.com/fcaramella/rusty-teams/releases/latest">
+      <a class="dl-card" data-platform="win-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
         <div class="dl-os"><span>Windows ARM64</span><span class="dl-tag">Setup</span></div>
         <div class="dl-sub">Installer guidato · Snapdragon / ARM</div>
         <div class="dl-action">Scarica Windows ARM64 →</div>
       </a>
     </section>
 
-    <section>
-      <h2>Cosa c'è dentro</h2>
+    <section id="features">
+      <h2>Le chicche di BlaBla Teams</h2>
+      <p class="section-lead">
+        Tutta la velocità del motore nativo <strong>rusty-teams</strong>, più le personalizzazioni pensate per sopravvivere alle giornate piene di call.
+      </p>
       <div class="features">
         <div class="feature">
           <h3>Italiano Fun coerente</h3>
@@ -351,25 +436,59 @@
           <p>Chiedi o concedi il controllo dello schermo durante le call, con consenso esplicito, rate limit e kill-switch immediato.</p>
         </div>
         <div class="feature">
-          <h3>AI locale &amp; veloce</h3>
-          <p>Riscrittura lampo nel composer con <code>agy</code> (modello low) e pannello AI con cronologia multi-turno + tasto Annulla reale.</p>
+          <h3>AI locale &amp; istantanea</h3>
+          <p>Riscrittura lampo nel composer con <code>agy</code> (modello low), pannello AI con cronologia multi-turno e vero tasto Annulla.</p>
         </div>
         <div class="feature">
           <h3>Soprannomi locali</h3>
-          <p>Rinomina i contatti solo per te (chat, @menzioni, chiamate, promemoria e org chart) senza toccare Microsoft Teams.</p>
+          <p>Rinomina i colleghi solo per te (chat, popup hover e clic, @menzioni, chiamate e promemoria) senza toccare Microsoft Teams.</p>
         </div>
         <div class="feature">
           <h3>Menu bar macOS &amp; snooze</h3>
-          <p>Controlli call live, badge mute/mic, sospendi notifiche (30m/1h/2h) e promemoria rapidi sui messaggi.</p>
+          <p>Controlli call live, badge mute/mic, sospendi notifiche (30m/1h/2h) e promemoria rapidi direttamente sui messaggi.</p>
         </div>
         <div class="feature">
           <h3>Export Markdown &amp; cache</h3>
-          <p>Esporta chat e canali in Markdown, controlla il peso del DB SQLite e svuota la cache media locale in un clic.</p>
+          <p>Esporta chat e canali in Markdown, controlla quanto pesa SQLite e svuota la cache media locale in un clic senza perdere il login.</p>
         </div>
       </div>
     </section>
 
-    <section>
+    <section id="preview">
+      <h2>Uno sguardo all'app</h2>
+      <p class="section-lead">
+        Interfaccia nativa renderizzata su GPU, reattiva anche con decine di chat, canali, calendari multi-account e Adaptive Card complesse.
+        Clicca qualsiasi immagine per ingrandirla.
+      </p>
+      <div class="gallery">
+        <div class="shot-card">
+          <img src="assets/img/channels-1600.webp" alt="Canali e thread" loading="lazy" />
+          <div class="shot-caption"><strong>Canali e thread</strong><span>Post, risposte in thread e file organizzati senza latenza.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/img/calendar-800.webp" alt="Calendario e riunioni" loading="lazy" />
+          <div class="shot-caption"><strong>Calendario (Incastri)</strong><span>Vista giorno/settimana/mese, Teams, Google Calendar e CalDAV insieme.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/img/activity-800.webp" alt="Feed attività" loading="lazy" />
+          <div class="shot-caption"><strong>Attività (Drammi)</strong><span>Menzioni, reazioni, risposte e promemoria in un colpo d'occhio.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/img/composer-800.webp" alt="Composer avanzato" loading="lazy" />
+          <div class="shot-caption"><strong>Composer &amp; AI locale</strong><span>Formattazione ricca, emoji, bozze persistenti e riscrittura rapida.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/img/cards-1600.webp" alt="Adaptive Card" loading="lazy" />
+          <div class="shot-caption"><strong>Adaptive Card native</strong><span>Approva richieste, moduli e bot direttamente dentro la chat.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="assets/img/charts-1600.webp" alt="Grafici e diagrammi" loading="lazy" />
+          <div class="shot-caption"><strong>Grafici &amp; Switcher</strong><span>Grafici inline e salto istantaneo tra chat, persone e organizzazioni.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
       <h2>Come aprirla la prima volta</h2>
       <div class="steps-grid">
         <div class="step-card">
@@ -391,7 +510,7 @@
           <ol>
             <li>Avvia il file <code>blabla-teams-…-setup.exe</code>.</li>
             <li>Se Windows mostra “PC protetto da Windows”, clicca <strong>Ulteriori informazioni</strong> e poi <strong>Esegui comunque</strong>.</li>
-            <li>Completata l'installazione, troverai <strong>BlaBla Teams</strong> nel menu Start (e gli aggiornamenti futuri arriveranno da questa release).</li>
+            <li>Troverai <strong>BlaBla Teams</strong> nel menu Start e gli aggiornamenti arriveranno automaticamente da queste release.</li>
           </ol>
         </div>
       </div>
@@ -399,13 +518,17 @@
 
     <footer>
       <span>BlaBla Teams — fork personale basato su <a href="https://github.com/danieldaeschle/rusty-teams">rusty-teams</a>.</span>
-      <span><a href="https://github.com/fcaramella/rusty-teams">Codice su GitHub</a></span>
+      <span><a href="https://github.com/fcaramella/blabla-teams">Codice su GitHub</a></span>
     </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Anteprima ingrandita">
+    <img id="lightbox-img" alt="" />
   </div>
 
   <script>
     (function () {
-      const REPO = "fcaramella/rusty-teams";
+      const REPO = "fcaramella/blabla-teams";
       const RELEASES_FALLBACK = `https://github.com/${REPO}/releases/latest`;
 
       function detectPlatform() {
@@ -436,9 +559,7 @@
         .then((release) => {
           if (!release || !Array.isArray(release.assets)) return;
           const badge = document.getElementById("version-badge");
-          if (release.tag_name) {
-            badge.textContent = `Ultima release · ${release.tag_name}`;
-          }
+          if (release.tag_name) badge.textContent = `Ultima release · ${release.tag_name}`;
           const matchers = {
             "mac-arm64": /macos-arm64\.zip$/i,
             "mac-x86_64": /macos-x86_64\.zip$/i,
@@ -474,6 +595,20 @@
             }, 1600);
           });
         });
+      });
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      document.querySelectorAll(".hero-shot img, .shot-card img").forEach((img) => {
+        img.addEventListener("click", () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add("open");
+        });
+      });
+      lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") lightbox.classList.remove("open");
       });
     })();
   </script>
