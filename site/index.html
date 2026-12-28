@@ -3,133 +3,216 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>BlaBla Teams — Il Teams nativo che poteva essere una mail</title>
-  <meta name="description" content="Scarica BlaBla Teams per macOS (Apple Silicon e Intel) e Windows (x64 e ARM64). Client nativo Microsoft Teams in Rust (GPUI): zero Electron, Italiano Fun, Give / Take Control e AI locale." />
+  <title>BlaBla Teams — Il Teams nativo che dice la verità</title>
+  <meta name="description" content="Client Microsoft Teams nativo in Rust (GPUI): zero Electron, Italiano Fun, Give / Take Control, AI locale con agy, soprannomi locali e menu bar macOS." />
   <link rel="icon" type="image/png" href="assets/img/favicon-48.png" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0e1016;
-      --bg-card: #161923;
-      --bg-card-hover: #1d212f;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #0c0e13;
+      --bg-elev: #13161f;
+      --bg-panel: #171b26;
+      --bg-panel-hover: #1d2230;
+      --bg-app: #11131a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f3ef;
+      --text-soft: #c7c9d1;
+      --muted: #8b91a1;
       --accent: #e06c38;
-      --accent-hover: #ef7d48;
-      --accent-soft: rgba(224, 108, 56, 0.15);
-      --code-bg: #101219;
+      --accent-hover: #ef7c47;
+      --accent-soft: rgba(224, 108, 56, 0.14);
+      --accent-border: rgba(224, 108, 56, 0.36);
       --ok: #34d399;
-      --radius: 16px;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --code-bg: #0b0d12;
+      --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --header-bg: rgba(12, 14, 19, 0.78);
     }
+
     @media (prefers-color-scheme: light) {
       :root {
-        --bg: #f6f4f0;
-        --bg-card: #ffffff;
-        --bg-card-hover: #fbfaf8;
-        --border: rgba(15, 17, 23, 0.09);
-        --text: #16181d;
-        --muted: #5a606c;
-        --accent: #cf5622;
-        --accent-hover: #b84919;
-        --accent-soft: rgba(207, 86, 34, 0.11);
-        --code-bg: #efece6;
+        --bg: #f6f3ee;
+        --bg-elev: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-panel-hover: #faf8f5;
+        --bg-app: #f1ede6;
+        --border: rgba(22, 24, 30, 0.085);
+        --border-strong: rgba(22, 24, 30, 0.15);
+        --text: #15171c;
+        --text-soft: #3a3f4a;
+        --muted: #626875;
+        --accent: #cb531e;
+        --accent-hover: #b44717;
+        --accent-soft: rgba(203, 83, 30, 0.1);
+        --accent-border: rgba(203, 83, 30, 0.32);
         --ok: #059669;
+        --ok-soft: rgba(5, 150, 105, 0.12);
+        --danger: #dc2626;
+        --danger-soft: rgba(220, 38, 38, 0.1);
+        --code-bg: #ebe6dd;
+        --shadow-lg: 0 28px 68px rgba(20, 22, 30, 0.14);
+        --shadow-sm: 0 8px 24px rgba(20, 22, 30, 0.08);
+        --header-bg: rgba(246, 243, 238, 0.82);
       }
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      font-family: var(--font-sans);
       background:
-        radial-gradient(1000px 460px at 50% -140px, var(--accent-soft), transparent 72%),
+        radial-gradient(900px 440px at 78% -40px, var(--accent-soft), transparent 68%),
         var(--bg);
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .wrap {
-      max-width: 1080px;
+
+    a { color: inherit; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 36px 20px 84px;
+      padding: 0 24px;
     }
-    header {
+
+    /* Sticky frosted header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 52px;
+      gap: 20px;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 700;
-      font-size: 1.12rem;
+      gap: 10px;
+      font-weight: 750;
+      font-size: 0.98rem;
       letter-spacing: -0.02em;
       text-decoration: none;
-      color: inherit;
+      white-space: nowrap;
     }
-    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
     nav {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 6px;
     }
     nav a {
-      color: var(--muted);
       text-decoration: none;
-      font-size: 0.9rem;
-      padding: 7px 12px;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 12px;
       border-radius: 999px;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
     }
-    nav a:hover { color: var(--text); }
-    nav a.pill {
-      border: 1px solid var(--border);
+    nav a:hover {
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.08);
+    }
+    nav a.nav-cta {
+      margin-left: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
       padding: 7px 14px;
     }
-    nav a.pill:hover { border-color: var(--accent); }
-
-    .hero {
-      text-align: center;
-      max-width: 780px;
-      margin: 0 auto 36px;
+    nav a.nav-cta:hover {
+      background: var(--accent-hover);
+      color: #fff;
     }
-    .badge {
+
+    /* Split asymmetric Hero */
+    .hero {
+      padding: 58px 0 64px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--accent);
-      background: var(--accent-soft);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-    .hero-icon {
-      width: 92px;
-      height: 92px;
-      border-radius: 22px;
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
       margin-bottom: 18px;
     }
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
     h1 {
-      font-size: clamp(2.3rem, 5.2vw, 3.6rem);
-      line-height: 1.06;
-      letter-spacing: -0.035em;
-      margin: 0 0 16px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.85rem, 5.2vw, 4.35rem);
+      line-height: 0.98;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px;
     }
-    .subtitle {
-      font-size: 1.12rem;
-      color: var(--muted);
-      margin: 0 auto 28px;
-      max-width: 620px;
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
     }
-    .cta-primary {
+    .hero-lead {
+      font-size: 1.04rem;
+      line-height: 1.6;
+      color: var(--text-soft);
+      margin: 0 0 28px;
+      max-width: 46ch;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -137,153 +220,539 @@
       background: var(--accent);
       color: #fff;
       font-weight: 650;
-      font-size: 1.03rem;
-      padding: 15px 30px;
+      font-size: 0.96rem;
+      padding: 13px 22px;
       border-radius: 12px;
       text-decoration: none;
-      box-shadow: 0 10px 26px rgba(224, 108, 56, 0.34);
-      transition: transform 0.12s ease, background 0.15s ease;
+      box-shadow: 0 10px 26px rgba(224, 108, 56, 0.28);
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
-    .cta-primary:hover {
+    .btn-primary:hover {
       background: var(--accent-hover);
       transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(224, 108, 56, 0.34);
     }
-    .cta-meta {
-      margin-top: 12px;
-      font-size: 0.86rem;
-      color: var(--muted);
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
     }
-
-    .stats {
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .hero-meta {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
       display: flex;
-      justify-content: center;
       flex-wrap: wrap;
-      gap: 24px;
-      margin: 28px auto 0;
+      gap: 10px 22px;
+      font-size: 0.82rem;
       color: var(--muted);
-      font-size: 0.88rem;
     }
-    .stats strong { color: var(--text); }
+    .hero-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
 
-    .hero-shot {
-      margin: 34px auto 46px;
-      border-radius: 18px;
+    /* App window frame */
+    .window-frame {
+      border-radius: 16px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
-      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow-lg);
     }
-    .hero-shot img {
+    .window-bar {
+      height: 32px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 999px; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .window-title {
+      margin-left: 6px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .window-frame img {
       display: block;
       width: 100%;
       height: auto;
       cursor: zoom-in;
     }
 
-    .downloads {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin: 24px 0 64px;
+    /* Section headers */
+    .section {
+      padding: 76px 0;
+      border-top: 1px solid var(--border);
     }
-    .dl-card {
-      background: var(--bg-card);
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .section-head-left { max-width: 620px; }
+    h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+    .section-lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    /* Exclusive features: alternating spotlight rows */
+    .spotlight {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: 36px;
+      align-items: center;
+      margin-bottom: 36px;
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 18px 16px;
-      text-decoration: none;
-      color: inherit;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+    .spotlight.reverse {
+      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    }
+    .spotlight.reverse .spotlight-visual { order: 2; }
+    .spotlight-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .spotlight h3 {
+      font-size: 1.48rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+    .spotlight p {
+      margin: 0 0 16px;
+      color: var(--text-soft);
+      font-size: 0.95rem;
+      line-height: 1.62;
+    }
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
       display: flex;
       flex-direction: column;
+      gap: 8px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .check-list li::before {
+      content: "✓";
+      color: var(--ok);
+      font-weight: 800;
+      flex: none;
+      margin-top: 1px;
+    }
+
+    /* Native UI mockups (razor sharp, dark/light adaptive) */
+    .mockup-stage {
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .mockup-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px 180px at 85% 0%, var(--accent-soft), transparent 72%);
+      pointer-events: none;
+    }
+    .mockup-inner { position: relative; z-index: 1; }
+
+    /* Mockup 1: Give / Take Control */
+    .rc-screen {
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      overflow: hidden;
+    }
+    .rc-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--accent-border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      flex-wrap: wrap;
+    }
+    .rc-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+    .rc-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ok);
+      box-shadow: 0 0 0 3px var(--ok-soft);
+    }
+    .rc-btn-row { display: flex; gap: 6px; }
+    .ui-chip {
+      font-size: 0.72rem;
+      font-weight: 650;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .ui-chip.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .ui-chip.danger {
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--danger);
+    }
+    .rc-canvas {
+      padding: 20px;
+      min-height: 146px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      background:
+        linear-gradient(rgba(128,128,128,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(128,128,128,0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .rc-code-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 78%;
+    }
+    .rc-line {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(128, 128, 128, 0.2);
+    }
+    .rc-line.accent { background: var(--accent-soft); border: 1px solid var(--accent-border); width: 62%; }
+    .rc-cursor {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      min-width: 0;
-      height: 100%;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
-    }
-    .dl-card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .dl-card.recommended {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent) inset;
-    }
-    .dl-os {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.7rem;
       font-weight: 700;
-      font-size: 0.96rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(224, 108, 56, 0.4);
+    }
+    .rc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      font-size: 0.73rem;
+      color: var(--muted);
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .rc-bar strong { color: var(--text); }
+
+    /* Mockup 2: Italiano Fun rail + mapping */
+    .fun-layout {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+    .fun-rail {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .rail-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+    .rail-item span:first-child { font-size: 0.92rem; line-height: 1; }
+    .fun-table {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      justify-content: center;
+    }
+    .fun-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .fun-old {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: rgba(128,128,128,0.45);
+    }
+    .fun-arrow { color: var(--muted); font-size: 0.78rem; }
+    .fun-new {
+      font-weight: 700;
+      color: var(--text);
+      margin-left: auto;
+    }
+
+    /* Bento 2x2 exclusive features */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .bento-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bento-card h3 {
+      margin: 0 0 5px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .bento-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .mini-stage {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 142px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .mini-composer {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+    .mini-composer-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-width: 0;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    .dl-os > span:first-child {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .profile-pop {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
     }
-    .dl-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 8px;
+    .avatar-circle {
+      width: 42px;
+      height: 42px;
       border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .dl-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.4; }
-    .dl-action {
-      margin-top: auto;
-      padding-top: 10px;
+      background: linear-gradient(135deg, var(--accent), #f59e0b);
+      color: #fff;
+      font-weight: 800;
       font-size: 0.86rem;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .profile-info { min-width: 0; flex: 1; }
+    .profile-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .profile-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .edit-pill {
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 4px 8px;
+      border-radius: 7px;
       white-space: nowrap;
     }
-
-    section { margin-bottom: 64px; }
-    h2 {
-      font-size: 1.65rem;
-      letter-spacing: -0.025em;
-      margin: 0 0 8px;
+    .menubar-pop {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .section-lead {
+    .mb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .snooze-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .storage-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(128,128,128,0.16);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-sql { width: 22%; background: var(--ok); }
+    .bar-media { width: 58%; background: var(--accent); }
+    .storage-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin: 0 0 22px;
-      max-width: 680px;
-      font-size: 0.98rem;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .features {
+    /* Upstream gallery */
+    .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-    .feature {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-    .feature h3 { margin: 0 0 6px; font-size: 1.02rem; }
-    .feature p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
     .shot-card {
-      background: var(--bg-card);
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .shot-card.wide {
+      grid-column: span 2;
     }
     .shot-card img {
       display: block;
@@ -294,59 +763,181 @@
       cursor: zoom-in;
       border-bottom: 1px solid var(--border);
     }
-    .shot-caption {
-      padding: 14px 16px;
+    .shot-card.wide img {
+      aspect-ratio: 21 / 10;
     }
-    .shot-caption strong { display: block; font-size: 0.95rem; margin-bottom: 2px; }
-    .shot-caption span { color: var(--muted); font-size: 0.86rem; }
+    .shot-cap {
+      padding: 13px 15px;
+    }
+    .shot-cap strong {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .shot-cap span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
-    .steps-grid {
+    /* Downloads */
+    .dl-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
     }
-    .step-card {
-      background: var(--bg-card);
+    .dl-card {
+      background: var(--bg-panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
+      border-radius: 16px;
+      padding: 18px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      height: 100%;
+      transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease;
     }
-    .step-card h3 { margin: 0 0 12px; font-size: 1.05rem; }
-    .step-card ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
-    .step-card li { margin-bottom: 8px; }
-    .cmd-box {
-      margin-top: 12px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .dl-card:hover {
+      border-color: var(--accent-border);
+      background: var(--bg-panel-hover);
+      transform: translateY(-2px);
+    }
+    .dl-card.recommended {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+    .dl-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.8rem;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .dl-head > span:first-child { white-space: nowrap; }
+    .dl-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dl-sub { font-size: 0.82rem; color: var(--muted); }
+    .dl-go {
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 0.84rem;
+      font-weight: 650;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* Interactive OS install switcher */
+    .install-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding: 6px;
+      gap: 6px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-panel);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+    }
+    .tab-pane {
+      display: none;
+      padding: 24px;
+    }
+    .tab-pane.active { display: block; }
+    .tab-pane ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+    }
+    .tab-pane li { margin-bottom: 12px; }
+    .cmd-box {
+      margin: 10px 0 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       overflow-x: auto;
     }
-    .cmd-box code { white-space: nowrap; }
+    .cmd-box code {
+      white-space: nowrap;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
     .copy-btn {
       flex: none;
-      background: var(--bg-card);
+      background: var(--bg-panel);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 650;
       cursor: pointer;
     }
     .copy-btn:hover { border-color: var(--accent); }
     .copy-btn.copied { color: var(--ok); border-color: var(--ok); }
 
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--text-soft); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    /* Lightbox */
     .lightbox {
       position: fixed;
       inset: 0;
-      background: rgba(8, 10, 14, 0.88);
+      background: rgba(6, 8, 12, 0.9);
       display: none;
       align-items: center;
       justify-content: center;
@@ -359,224 +950,405 @@
       max-width: 96vw;
       max-height: 92vh;
       border-radius: 12px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
     }
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding-top: 24px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    footer a { color: var(--muted); }
-    footer a:hover { color: var(--text); }
-
-    @media (max-width: 1024px) {
-      .downloads {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 680px) {
-      .wrap { padding: 24px 16px 56px; }
-      header {
-        flex-wrap: wrap;
-        margin-bottom: 32px;
-      }
-      nav {
-        width: 100%;
-        justify-content: flex-start;
-        gap: 4px;
-      }
-      nav a { font-size: 0.84rem; padding: 6px 10px; }
-      nav a.pill { margin-left: auto; }
-      .hero-icon { width: 76px; height: 76px; border-radius: 18px; }
-      .cta-primary { width: 100%; max-width: 340px; }
-      .stats { gap: 10px 16px; font-size: 0.82rem; }
-      section { margin-bottom: 48px; }
-    }
-    @media (max-width: 520px) {
-      .downloads,
-      .features,
-      .gallery,
-      .steps-grid {
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .spotlight,
+      .spotlight.reverse {
         grid-template-columns: 1fr;
       }
-      .cmd-box { font-size: 0.74rem; }
+      .spotlight.reverse .spotlight-visual { order: 0; }
+      .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shot-card.wide { grid-column: span 2; }
+    }
+    @media (max-width: 680px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 36px 0 48px; }
+      .section { padding: 54px 0; }
+      nav a:not(.nav-cta):not(.keep-mobile) { display: none; }
+      .bento-grid,
+      .gallery-grid { grid-template-columns: 1fr; }
+      .shot-card.wide { grid-column: span 1; }
+      .shot-card.wide img { aspect-ratio: 16 / 10; }
+      .fun-layout { grid-template-columns: 1fr; }
+      .fun-rail { flex-direction: row; overflow-x: auto; justify-content: space-between; }
+      .rail-item { min-width: 56px; }
+    }
+    @media (max-width: 480px) {
+      .dl-grid { grid-template-columns: 1fr; }
+      .hero-actions .btn-primary,
+      .hero-actions .btn-ghost { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
+  <header class="topbar">
+    <div class="container topbar-inner">
       <a class="brand" href="#">
         <img src="assets/img/icon-192.png" alt="BlaBla Teams" />
         <span>BlaBla Teams</span>
       </a>
       <nav>
-        <a href="#features">Funzionalità</a>
-        <a href="#preview">Anteprima</a>
-        <a href="#install">Installazione</a>
-        <a class="pill" href="https://github.com/fcaramella/blabla-teams/releases/latest">Release →</a>
+        <a href="#esclusive">In più</a>
+        <a href="#motore">Motore nativo</a>
+        <a href="#download" class="keep-mobile">Installazione</a>
+        <a href="#download" class="nav-cta">Scarica</a>
       </nav>
-    </header>
-
-    <section class="hero">
-      <div class="badge" id="version-badge">Edizione custom · v0.12.0</div>
-      <div><img class="hero-icon" src="assets/img/icon-192.png" alt="Icona BlaBla Teams" /></div>
-      <h1>BlaBla Teams</h1>
-      <p class="subtitle">
-        Il client Microsoft Teams <strong>nativo in Rust (GPUI)</strong> — zero Electron, zero bloat,
-        con <strong>Italiano Fun</strong>, <strong>Give / Take Control</strong> e <strong>AI locale</strong>.
-      </p>
-      <a class="cta-primary" id="primary-cta" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        Scarica l'ultima versione
-      </a>
-      <div class="cta-meta" id="cta-meta">macOS (Apple Silicon &amp; Intel) · Windows (x64 &amp; ARM64)</div>
-      <div class="stats">
-        <span>⚡ <strong>Zero Electron</strong> (GPU nativa)</span>
-        <span>📞 <strong>WebRTC nativo</strong> + Give/Take Control</span>
-        <span>🎭 <strong>Italiano Fun</strong> integrato</span>
-        <span>🤖 <strong>AI locale</strong> con <code>agy</code> &amp; MCP</span>
-      </div>
-    </section>
-
-    <div class="hero-shot">
-      <img src="assets/img/hero-1600.webp" alt="Anteprima di BlaBla Teams" loading="eager" />
     </div>
+  </header>
 
-    <section id="downloads" class="downloads">
-      <a class="dl-card" data-platform="mac-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        <div class="dl-os"><span>macOS Silicon</span><span class="dl-tag">M1–M4</span></div>
-        <div class="dl-sub">.app compressa in .zip · macOS 14+</div>
-        <div class="dl-action">Scarica macOS ARM64 →</div>
-      </a>
-      <a class="dl-card" data-platform="mac-x86_64" href="https://github.com/fcaramella/blabla-teams/releases/tag/v0.12.0.1">
-        <div class="dl-os"><span>macOS Intel</span><span class="dl-tag">x86_64</span></div>
-        <div class="dl-sub">Su richiesta · macOS 14+</div>
-        <div class="dl-action">Scarica macOS Intel →</div>
-      </a>
-      <a class="dl-card" data-platform="win-amd64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        <div class="dl-os"><span>Windows x64</span><span class="dl-tag">Setup</span></div>
-        <div class="dl-sub">Installer guidato · Windows 10/11</div>
-        <div class="dl-action">Scarica Windows x64 →</div>
-      </a>
-      <a class="dl-card" data-platform="win-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        <div class="dl-os"><span>Windows ARM</span><span class="dl-tag">Setup</span></div>
-        <div class="dl-sub">Installer guidato · Snapdragon / ARM</div>
-        <div class="dl-action">Scarica Win ARM64 →</div>
-      </a>
-    </section>
-
-    <section id="features">
-      <h2>Le chicche di BlaBla Teams</h2>
-      <p class="section-lead">
-        Tutta la velocità del motore nativo <strong>rusty-teams</strong>, più le personalizzazioni pensate per sopravvivere alle giornate piene di call.
-      </p>
-      <div class="features">
-        <div class="feature">
-          <h3>Italiano Fun coerente</h3>
-          <p>Drammi, Blabla, Banda, Incastri, Disturbi, Schiavi AI e “Poteva essere una mail”: finalmente Teams dice la verità.</p>
-        </div>
-        <div class="feature">
-          <h3>Give / Take Control</h3>
-          <p>Chiedi o concedi il controllo dello schermo durante le call, con consenso esplicito, rate limit e kill-switch immediato.</p>
-        </div>
-        <div class="feature">
-          <h3>AI locale &amp; istantanea</h3>
-          <p>Riscrittura lampo nel composer con <code>agy</code> (modello low), pannello AI con cronologia multi-turno e vero tasto Annulla.</p>
-        </div>
-        <div class="feature">
-          <h3>Soprannomi locali</h3>
-          <p>Rinomina i colleghi solo per te (chat, popup hover e clic, @menzioni, chiamate e promemoria) senza toccare Microsoft Teams.</p>
-        </div>
-        <div class="feature">
-          <h3>Menu bar macOS &amp; snooze</h3>
-          <p>Controlli call live, badge mute/mic, sospendi notifiche (30m/1h/2h) e promemoria rapidi direttamente sui messaggi.</p>
-        </div>
-        <div class="feature">
-          <h3>Export Markdown &amp; cache</h3>
-          <p>Esporta chat e canali in Markdown, controlla quanto pesa SQLite e svuota la cache media locale in un clic senza perdere il login.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="preview">
-      <h2>Uno sguardo all'app</h2>
-      <p class="section-lead">
-        Interfaccia nativa renderizzata su GPU, reattiva anche con decine di chat, canali, calendari multi-account e Adaptive Card complesse.
-        Clicca qualsiasi immagine per ingrandirla.
-      </p>
-      <div class="gallery">
-        <div class="shot-card">
-          <img src="assets/img/channels-1600.webp" alt="Canali e thread" loading="lazy" />
-          <div class="shot-caption"><strong>Canali e thread</strong><span>Post, risposte in thread e file organizzati senza latenza.</span></div>
-        </div>
-        <div class="shot-card">
-          <img src="assets/img/calendar-800.webp" alt="Calendario e riunioni" loading="lazy" />
-          <div class="shot-caption"><strong>Calendario (Incastri)</strong><span>Vista giorno/settimana/mese, Teams, Google Calendar e CalDAV insieme.</span></div>
-        </div>
-        <div class="shot-card">
-          <img src="assets/img/activity-800.webp" alt="Feed attività" loading="lazy" />
-          <div class="shot-caption"><strong>Attività (Drammi)</strong><span>Menzioni, reazioni, risposte e promemoria in un colpo d'occhio.</span></div>
-        </div>
-        <div class="shot-card">
-          <img src="assets/img/composer-800.webp" alt="Composer avanzato" loading="lazy" />
-          <div class="shot-caption"><strong>Composer &amp; AI locale</strong><span>Formattazione ricca, emoji, bozze persistenti e riscrittura rapida.</span></div>
-        </div>
-        <div class="shot-card">
-          <img src="assets/img/cards-1600.webp" alt="Adaptive Card" loading="lazy" />
-          <div class="shot-caption"><strong>Adaptive Card native</strong><span>Approva richieste, moduli e bot direttamente dentro la chat.</span></div>
-        </div>
-        <div class="shot-card">
-          <img src="assets/img/charts-1600.webp" alt="Grafici e diagrammi" loading="lazy" />
-          <div class="shot-caption"><strong>Grafici &amp; Switcher</strong><span>Grafici inline e salto istantaneo tra chat, persone e organizzazioni.</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="install">
-      <h2>Come aprirla la prima volta</h2>
-      <div class="steps-grid">
-        <div class="step-card">
-          <h3>macOS (1 comando: installa &amp; aggiorna)</h3>
-          <ol>
-            <li>Apri il <strong>Terminale</strong> e incolla questo comando: rileva da solo Apple Silicon o Intel, installa/aggiorna <strong>BlaBla Teams.app</strong>, rimuove il blocco Gatekeeper e la apre:</li>
-          </ol>
-          <div class="cmd-box">
-            <code id="mac-install-cmd">curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | bash</code>
-            <button class="copy-btn" type="button" data-copy="mac-install-cmd">Copia</button>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span id="version-badge">Edizione custom · v0.12.0</span>
           </div>
-          <ol start="2" style="margin-top:12px;">
-            <li>Se preferisci lo <code>.zip</code> manuale, dopo averla trascinata in <em>Applicazioni</em> lancia una volta:</li>
-          </ol>
-          <div class="cmd-box">
-            <code id="mac-cmd">xattr -cr "/Applications/BlaBla Teams.app"</code>
-            <button class="copy-btn" type="button" data-copy="mac-cmd">Copia</button>
+          <h1>Teams nativo, ma finalmente <em>onesto</em>.</h1>
+          <p class="hero-lead">
+            <strong>BlaBla Teams</strong> porta il motore in Rust (GPUI) di <em>rusty-teams</em> oltre l'originale:
+            <strong>Give / Take Control</strong> in chiamata, <strong>AI locale</strong> istantanea con <code>agy</code>,
+            soprannomi solo per te e <strong>Italiano Fun</strong> senza filtri.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" id="primary-cta" href="https://github.com/fcaramella/blabla-teams/releases/latest">
+              Scarica l'ultima versione
+            </a>
+            <a class="btn-ghost" href="#esclusive">Scopri cosa c'è in più ↓</a>
           </div>
-          <ol start="3" style="margin-top:10px;">
-            <li>Per usare <strong>Concedi controllo</strong> abilita <em>Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams</em>.</li>
-          </ol>
+          <div class="hero-meta">
+            <span id="cta-meta"><strong>macOS 14+</strong> &amp; <strong>Windows 10/11</strong></span>
+            <span><strong>Zero Electron</strong> · GPU nativa</span>
+            <span><strong>Fork di</strong> rusty-teams</span>
+          </div>
         </div>
-        <div class="step-card">
-          <h3>Windows (SmartScreen)</h3>
-          <ol>
-            <li>Avvia il file <code>blabla-teams-…-setup.exe</code>.</li>
-            <li>Se Windows mostra “PC protetto da Windows”, clicca <strong>Ulteriori informazioni</strong> e poi <strong>Esegui comunque</strong>.</li>
-            <li>Troverai <strong>BlaBla Teams</strong> nel menu Start e gli aggiornamenti arriveranno automaticamente da queste release.</li>
-          </ol>
+
+        <div class="window-frame">
+          <div class="window-bar">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+            <span class="window-title">BlaBla Teams — Chat &amp; Call</span>
+          </div>
+          <img src="assets/img/hero-1600.webp" alt="Anteprima di BlaBla Teams" loading="eager" />
         </div>
       </div>
     </section>
 
-    <footer>
+    <section id="esclusive" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="eyebrow">In più rispetto a rusty-teams</div>
+            <h2>Non solo un tema. Funzioni vere.</h2>
+            <p class="section-lead">
+              Ogni aggiunta risolve un attrito reale di Teams: condividere il controllo dello schermo, riscrivere messaggi al volo, ricordare chi è davvero un collega e sapere cosa occupa spazio.
+            </p>
+          </div>
+        </div>
+
+        <!-- Spotlight 1: Give / Take Control -->
+        <article class="spotlight">
+          <div class="mockup-stage spotlight-visual">
+            <div class="mockup-inner">
+              <div class="rc-screen">
+                <div class="rc-banner">
+                  <span class="rc-status">
+                    <span class="rc-live-dot"></span>
+                    <span>Controllo concesso · 200 ev/s</span>
+                  </span>
+                  <div class="rc-btn-row">
+                    <span class="ui-chip">Pausa</span>
+                    <span class="ui-chip danger">Revoca subito</span>
+                  </div>
+                </div>
+                <div class="rc-canvas">
+                  <div class="rc-code-lines">
+                    <div class="rc-line" style="width: 48%"></div>
+                    <div class="rc-line accent"></div>
+                    <div class="rc-line" style="width: 82%"></div>
+                    <div class="rc-line" style="width: 34%"></div>
+                  </div>
+                  <div class="rc-cursor">▲ Marco · sta controllando</div>
+                </div>
+              </div>
+              <div class="rc-bar">
+                <span>Stai condividendo</span>
+                <span class="ui-chip accent">Concedi controllo</span>
+                <span class="ui-chip danger">Stop</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="spotlight-tag">Esclusiva Call</span>
+            <h3>Give / Take Control dello schermo</h3>
+            <p>
+              Durante una condivisione schermo puoi chiedere o concedere il controllo di mouse e tastiera usando lo stesso protocollo di Microsoft Teams — senza passare al browser.
+            </p>
+            <ul class="check-list">
+              <li>Consenso esplicito prima di accettare ogni richiesta</li>
+              <li>Coordinate validate sui bordi reali dello schermo/finestra</li>
+              <li>Rate limit (200 eventi/s), timeout automatico e kill-switch immediato</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Spotlight 2: Italiano Fun -->
+        <article class="spotlight reverse">
+          <div class="mockup-stage spotlight-visual">
+            <div class="mockup-inner fun-layout">
+              <div class="fun-rail" aria-label="Anteprima sidebar Italiano Fun">
+                <div class="rail-item"><span>🔔</span><span>Drammi</span></div>
+                <div class="rail-item active"><span>💬</span><span>Blabla</span></div>
+                <div class="rail-item"><span>👥</span><span>Banda</span></div>
+                <div class="rail-item"><span>📅</span><span>Incastri</span></div>
+                <div class="rail-item"><span>📞</span><span>Disturbi</span></div>
+                <div class="rail-item"><span>🤖</span><span>Schiavi AI</span></div>
+              </div>
+              <div class="fun-table">
+                <div class="fun-row"><span class="fun-old">Attività</span><span class="fun-arrow">→</span><span class="fun-new">Drammi</span></div>
+                <div class="fun-row"><span class="fun-old">Chat</span><span class="fun-arrow">→</span><span class="fun-new">Blabla</span></div>
+                <div class="fun-row"><span class="fun-old">Calendario</span><span class="fun-arrow">→</span><span class="fun-new">Incastri</span></div>
+                <div class="fun-row"><span class="fun-old">Chiamate</span><span class="fun-arrow">→</span><span class="fun-new">Disturbi</span></div>
+                <div class="fun-row"><span class="fun-old">Riunione</span><span class="fun-arrow">→</span><span class="fun-new">Poteva essere una mail</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <span class="spotlight-tag">Localizzazione 0.12</span>
+            <h3>Italiano Fun, coerente ovunque</h3>
+            <p>
+              Una vera traduzione completa selezionabile dalle impostazioni — estesa anche a calendario, ricerca, promemoria, riscrittura AI e diagnostica.
+            </p>
+            <ul class="check-list">
+              <li>Attivabile come lingua dedicata senza toccare l'italiano standard</li>
+              <li>Copy coerente su barra laterale, toolbar, menu contestuali e call</li>
+              <li>Disponibile in tema scuro e chiaro</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Bento 2x2: the other 4 exclusives with crisp UI previews -->
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="mini-stage">
+              <div class="mini-composer">
+                “Scusa il ritardo, riesco a guardare il ticket entro stasera.”
+                <div class="mini-composer-foot">
+                  <span style="display:inline-flex; gap:6px; align-items:center;">
+                    <span class="ui-chip accent">Scrivi con agy</span>
+                    <span class="ui-chip">low · lampo</span>
+                  </span>
+                  <span class="ui-chip danger">Annulla</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3>AI locale &amp; tasto Annulla reale</h3>
+              <p>
+                Riscritture veloci nel composer con <code>gemini-helium-low</code> e analisi/recap multi-turno nel pannello AI con <code>medium</code>. Premendo <strong>Annulla</strong> il sottoprocesso viene terminato subito.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="mini-stage">
+              <div class="profile-pop">
+                <div class="avatar-circle">GR</div>
+                <div class="profile-info">
+                  <div class="profile-name">Peppe (Backend)</div>
+                  <div class="profile-sub">Giuseppe Rossi · visibile solo a te</div>
+                </div>
+                <span class="edit-pill">✎ Modifica</span>
+              </div>
+            </div>
+            <div>
+              <h3>Soprannomi locali ovunque</h3>
+              <p>
+                Rinomina i colleghi direttamente dalla scheda profilo (sia su clic che su hover). Il nome vale in chat, @menzioni, chiamate e promemoria senza modificare nulla su Teams.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="mini-stage">
+              <div class="menubar-pop">
+                <div class="mb-row">
+                  <span class="rc-status"><span class="rc-live-dot"></span><strong>In call · 12:48</strong></span>
+                  <span style="display:inline-flex; gap:6px;">
+                    <span class="ui-chip">Mutato</span>
+                    <span class="ui-chip danger">Esci</span>
+                  </span>
+                </div>
+                <div class="snooze-row">
+                  <span class="ui-chip">Snooze 30m</span>
+                  <span class="ui-chip accent">1h</span>
+                  <span class="ui-chip">2h</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3>Menu bar macOS &amp; snooze</h3>
+              <p>
+                Controlla la chiamata live, vedi lo stato mute/mic al volo, sospendi le notifiche per 30 minuti, 1 o 2 ore e imposta promemoria rapidi direttamente sui messaggi.
+              </p>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="mini-stage">
+              <div class="storage-box">
+                <div class="storage-legend">
+                  <span><strong>Diagnostica spazio</strong></span>
+                  <span>SQLite 42 MB · Media 318 MB</span>
+                </div>
+                <div class="bar-track">
+                  <span class="bar-sql"></span>
+                  <span class="bar-media"></span>
+                </div>
+                <div class="storage-legend">
+                  <span class="ui-chip">Esporta .md</span>
+                  <span class="ui-chip danger">Pulisci cache media</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h3>Export Markdown &amp; cache pulita</h3>
+              <p>
+                Esporta chat e canali in Markdown, controlla quanto pesa SQLite rispetto ai media scaricati e svuota la cache locale in un clic senza perdere login né cronologia.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="motore" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="eyebrow">Il motore sotto il cofano</div>
+            <h2>Tutta la velocità di rusty-teams</h2>
+            <p class="section-lead">
+              Rendering nativo su GPU con GPUI, zero browser incorporato, thread, calendari multi-account, Adaptive Card e grafici inline. Clicca per ingrandire.
+            </p>
+          </div>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="shot-card wide" style="margin:0;">
+            <img src="assets/img/channels-1600.webp" alt="Canali e thread" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Canali e thread</strong><span>Post, risposte in thread e file organizzati senza latenza.</span></figcaption>
+          </figure>
+          <figure class="shot-card" style="margin:0;">
+            <img src="assets/img/calendar-800.webp" alt="Calendario e riunioni" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Calendario (Incastri)</strong><span>Teams, Google Calendar e CalDAV insieme.</span></figcaption>
+          </figure>
+          <figure class="shot-card" style="margin:0;">
+            <img src="assets/img/activity-800.webp" alt="Feed attività" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Attività (Drammi)</strong><span>Menzioni, reazioni e promemoria in un colpo d'occhio.</span></figcaption>
+          </figure>
+          <figure class="shot-card wide" style="margin:0;">
+            <img src="assets/img/cards-1600.webp" alt="Adaptive Card" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Adaptive Card native</strong><span>Approva richieste, moduli e bot direttamente dentro la chat.</span></figcaption>
+          </figure>
+          <figure class="shot-card wide" style="margin:0;">
+            <img src="assets/img/charts-1600.webp" alt="Grafici e diagrammi" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Grafici &amp; switcher istantaneo</strong><span>Grafici inline e salto rapido tra chat, persone e organizzazioni.</span></figcaption>
+          </figure>
+          <figure class="shot-card" style="margin:0;">
+            <img src="assets/img/composer-800.webp" alt="Composer avanzato" loading="lazy" />
+            <figcaption class="shot-cap"><strong>Composer avanzato</strong><span>Formattazione ricca, emoji e bozze persistenti.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-left">
+            <div class="eyebrow">Download</div>
+            <h2>Scarica e apri in 30 secondi</h2>
+            <p class="section-lead">
+              Binari pronti per macOS e Windows, con installer guidato su Windows e comando unico di installazione/aggiornamento su macOS.
+            </p>
+          </div>
+        </div>
+
+        <div class="dl-grid">
+          <a class="dl-card" data-platform="mac-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
+            <div class="dl-head"><span>macOS Silicon</span><span class="dl-tag">M1–M4</span></div>
+            <div class="dl-sub">.app in .zip · macOS 14+</div>
+            <div class="dl-go">Scarica ARM64 →</div>
+          </a>
+          <a class="dl-card" data-platform="mac-x86_64" href="https://github.com/fcaramella/blabla-teams/releases/tag/v0.12.0.1">
+            <div class="dl-head"><span>macOS Intel</span><span class="dl-tag">x86_64</span></div>
+            <div class="dl-sub">Su richiesta · macOS 14+</div>
+            <div class="dl-go">Scarica Intel →</div>
+          </a>
+          <a class="dl-card" data-platform="win-amd64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
+            <div class="dl-head"><span>Windows x64</span><span class="dl-tag">Setup</span></div>
+            <div class="dl-sub">Installer guidato · Win 10/11</div>
+            <div class="dl-go">Scarica x64 →</div>
+          </a>
+          <a class="dl-card" data-platform="win-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
+            <div class="dl-head"><span>Windows ARM</span><span class="dl-tag">Setup</span></div>
+            <div class="dl-sub">Snapdragon / ARM64</div>
+            <div class="dl-go">Scarica ARM64 →</div>
+          </a>
+        </div>
+
+        <div class="install-panel">
+          <div class="tabs" role="tablist" aria-label="Istruzioni prima apertura">
+            <button class="tab-btn" type="button" role="tab" data-tab="mac" aria-selected="true">macOS</button>
+            <button class="tab-btn" type="button" role="tab" data-tab="win" aria-selected="false">Windows</button>
+          </div>
+          <div class="tab-pane active" data-pane="mac">
+            <ol>
+              <li>
+                <strong>Installa o aggiorna in un comando</strong> dal Terminale (rileva Apple Silicon/Intel, rimuove Gatekeeper e apre l'app):
+                <div class="cmd-box">
+                  <code id="mac-install-cmd">curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | bash</code>
+                  <button class="copy-btn" type="button" data-copy="mac-install-cmd">Copia</button>
+                </div>
+              </li>
+              <li>
+                Oppure scarica lo <code>.zip</code>, trascina <strong>BlaBla Teams.app</strong> in <em>Applicazioni</em> e lancia una volta:
+                <div class="cmd-box">
+                  <code id="mac-cmd">xattr -cr "/Applications/BlaBla Teams.app"</code>
+                  <button class="copy-btn" type="button" data-copy="mac-cmd">Copia</button>
+                </div>
+              </li>
+              <li>Per usare <strong>Concedi controllo</strong> abilita <em>Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams</em>.</li>
+            </ol>
+          </div>
+          <div class="tab-pane" data-pane="win">
+            <ol>
+              <li>Avvia il file <code>blabla-teams-…-setup.exe</code> scaricato sopra.</li>
+              <li>Se SmartScreen mostra “PC protetto da Windows”, clicca <strong>Ulteriori informazioni</strong> → <strong>Esegui comunque</strong>.</li>
+              <li>Troverai <strong>BlaBla Teams</strong> nel menu Start. Quando esce una nuova versione riceverai una notifica con il link diretto a questa pagina.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
       <span>BlaBla Teams — fork personale basato su <a href="https://github.com/danieldaeschle/rusty-teams">rusty-teams</a>.</span>
-      <span><a href="https://github.com/fcaramella/blabla-teams">Codice su GitHub</a></span>
-    </footer>
-  </div>
+      <span style="display:flex; gap:16px;">
+        <a href="https://github.com/fcaramella/blabla-teams/releases">Release</a>
+        <a href="https://github.com/fcaramella/blabla-teams">GitHub</a>
+      </span>
+    </div>
+  </footer>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-label="Anteprima ingrandita">
     <img id="lightbox-img" alt="" />
@@ -590,32 +1362,46 @@
       function detectPlatform() {
         const ua = navigator.userAgent || "";
         const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
-        const isMac = /Mac/i.test(plat) || /Macintosh/i.test(ua);
         const isWin = /Win/i.test(plat) || /Windows/i.test(ua);
+        const isMac = /Mac/i.test(plat) || /Macintosh/i.test(ua);
         const isArm = /arm64|aarch64/i.test(ua);
         if (isWin) return isArm ? "win-arm64" : "win-amd64";
         if (isMac) return "mac-arm64";
         return null;
       }
 
+      function activateTab(tab) {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.dataset.pane === tab);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+      });
+
       const detected = detectPlatform();
       if (detected) {
         const card = document.querySelector(`.dl-card[data-platform="${detected}"]`);
         if (card) {
           card.classList.add("recommended");
-          const label = card.querySelector(".dl-os span").textContent;
-          const cta = document.getElementById("primary-cta");
-          cta.textContent = `Scarica per ${label}`;
-          document.getElementById("cta-meta").textContent = `Rilevato automaticamente: ${label} · Altre versioni qui sotto`;
+          const label = card.querySelector(".dl-head span").textContent;
+          document.getElementById("primary-cta").textContent = `Scarica per ${label}`;
+          document.getElementById("cta-meta").innerHTML = `<strong>${label}</strong> rilevato · Altre versioni sotto`;
         }
+        activateTab(detected.startsWith("win") ? "win" : "mac");
       }
 
       fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
         .then((r) => (r.ok ? r.json() : null))
         .then((release) => {
           if (!release || !Array.isArray(release.assets)) return;
-          const badge = document.getElementById("version-badge");
-          if (release.tag_name) badge.textContent = `Ultima release · ${release.tag_name}`;
+          if (release.tag_name) {
+            document.getElementById("version-badge").textContent = `Ultima release · ${release.tag_name}`;
+          }
           const matchers = {
             "mac-arm64": /macos-arm64\.zip$/i,
             "mac-x86_64": /macos-x86_64\.zip$/i,
@@ -655,7 +1441,7 @@
 
       const lightbox = document.getElementById("lightbox");
       const lightboxImg = document.getElementById("lightbox-img");
-      document.querySelectorAll(".hero-shot img, .shot-card img").forEach((img) => {
+      document.querySelectorAll(".window-frame img, .shot-card img").forEach((img) => {
         img.addEventListener("click", () => {
           lightboxImg.src = img.src;
           lightboxImg.alt = img.alt;
