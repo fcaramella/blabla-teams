@@ -24,15 +24,16 @@ case "$ARCH" in
 esac
 
 echo "→ Cerco l'ultima release di BlaBla Teams per macOS ($ARCH)..."
-DOWNLOAD_INFO="$(python3 - "$REPO" "$ASSET_PATTERN" <<'PY'
-import json, sys, urllib.request
-repo, pattern = sys.argv[1], sys.argv[2]
-req = urllib.request.Request(
-    f"https://api.github.com/repos/{repo}/releases/latest",
-    headers={"User-Agent": "blabla-teams-installer"},
-)
-with urllib.request.urlopen(req, timeout=20) as resp:
-    data = json.load(resp)
+# Fetch via curl (uses macOS system CA bundle); python.org Python lacks local certs by default.
+RELEASE_JSON="$(curl -fsSL -H "User-Agent: blabla-teams-installer" "https://api.github.com/repos/$REPO/releases/latest")" || {
+  echo "Errore: impossibile contattare GitHub per leggere l'ultima release." >&2
+  echo "Controlla manualmente: https://github.com/$REPO/releases/latest" >&2
+  exit 1
+}
+DOWNLOAD_INFO="$(printf '%s' "$RELEASE_JSON" | python3 - "$ASSET_PATTERN" <<'PY'
+import json, sys
+pattern = sys.argv[1]
+data = json.load(sys.stdin)
 tag = data.get("tag_name", "unknown")
 for asset in data.get("assets", []):
     if asset.get("name", "").endswith(pattern):
