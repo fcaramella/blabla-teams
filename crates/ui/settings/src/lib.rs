@@ -17,4 +17,5 @@ use app_widgets::{active_appearance, active_locale, i18n, main_window};
 use state::{
     app_state, call, chat_settings_actions, data, external_browser, google_oauth_client,
     out_of_office, presence_follow, quick_view_display, settings_section, spellcheck,
+    support_actions,
 };

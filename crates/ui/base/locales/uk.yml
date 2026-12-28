@@ -139,6 +139,11 @@ settings:
     clear_logs: Очистити журнали
     clear_logs_detail: "Видаляє діагностику, журнали збоїв і дампи викликів на цьому комп’ютері"
     clear_logs_button: Очистити
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Коренева папка журналів
     bundles_path: Пакети підтримки
     detail: "Створіть локальний пакет підтримки, потім створіть звіт про проблему (issue) в основному репозиторії на GitHub і вкладіть файли. Нічого не вивантажується автоматично."

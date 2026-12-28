@@ -78,6 +78,11 @@ settings:
     clear_logs: Logboeken wissen
     clear_logs_detail: Verwijdert diagnostiek, crashlogboeken en gespreksdumps op deze computer
     clear_logs_button: Wissen
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Hoofdmap van logboeken
     bundles_path: Ondersteuningspakketten
     detail: Maak een lokaal ondersteuningspakket, open daarna een GitHub-issue bij de bronrepository en voeg de bestanden toe. Er wordt niets automatisch geüpload.

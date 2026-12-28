@@ -131,6 +131,11 @@ settings:
     clear_logs: ログを消去
     clear_logs_detail: "このコンピューター上の診断情報、クラッシュ ログ、通話ダンプを削除します"
     clear_logs_button: 消去
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: ログのルート
     bundles_path: サポート パッケージ
     detail: "ローカルにサポート パッケージを作成してから、アップストリームの GitHub で Issue を作成し、ファイルを添付してください。自動でアップロードされるものはありません。"

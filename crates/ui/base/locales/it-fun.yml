@@ -51,27 +51,27 @@ notice:
   personal_library_download_unavailable: "Non ancora disponibile in Teams Free personale: i download dalla raccolta file non sono supportati"
   personal_link_download_unavailable: "Non ancora disponibile in Teams Free personale: questo collegamento al file non può essere scaricato"
 search_page:
-  all: "Tutti"
-  channel: "Canale"
-  clear: "Cancella"
-  clear_all: "Cancella tutto"
+  all: "Tutto il calderone"
+  channel: "Piazza"
+  clear: "Svuota"
+  clear_all: "Tabula rasa"
   from_day: "Dal"
-  hide_apps: "Nascondi app e bot"
+  hide_apps: "Nascondi bot e app"
   in: "In"
-  messages: "Messaggi"
-  more_channels: "Altri canali"
-  more_files: "Altri file"
-  more_group_chats: "Altre chat di gruppo"
-  more_meetings: "Altre riunioni"
-  images: "Immagini"
-  go_to_message: "Vai al messaggio"
-  more_messages: "Altri messaggi"
-  more_people: "Altre persone"
-  no_results: "Impossibile trovare risultati per '%{term}'"
-  person: "Persona"
-  select_date: "Seleziona una data"
+  messages: "Blabla"
+  more_channels: "Altre piazze"
+  more_files: "Altre scartoffie"
+  more_group_chats: "Altri covi"
+  more_meetings: "Altre call infinite"
+  images: "Meme e foto"
+  go_to_message: "Teletrasportami lì"
+  more_messages: "Altro blabla"
+  more_people: "Altri colleghi"
+  no_results: "Zero assoluto per '%{term}'"
+  person: "Tizio"
+  select_date: "Scegli una data"
   to_day: "Al"
-  type: "Tipo"
+  type: "Genere"
 settings:
   files:
     office: "Apri sempre i file Word, PowerPoint ed Excel in"
@@ -139,6 +139,11 @@ settings:
     clear_logs: Cancella log
     clear_logs_detail: "Rimuove diagnostica, log degli arresti anomali e dump delle chiamate da questo computer"
     clear_logs_button: Cancella
+    media_cache: "Zavorra e cache"
+    media_cache_detail: "Database SQLite: %{db} · Zavorra media locale: %{media} (%{count} file). Chat e login restano intatti."
+    clear_media_cache_button: "Svuota zavorra media"
+    clear_media_cache_done: "Fatti fuori %{size} di zavorra media (%{count} file)"
+    clear_media_cache_empty: "Già pulitissimo, niente da svuotare"
     logs_path: Cartella radice dei log
     bundles_path: Pacchetti di supporto
     detail: "Crea un pacchetto di supporto locale, quindi apri una segnalazione GitHub upstream e allega i file. Nulla viene caricato automaticamente."
@@ -1344,48 +1349,48 @@ calls:
     only_while_sharing: Solo mentre qualcuno condivide
 calendar:
   peek:
-    edit: "Modifica"
-    all_day: Tutto il giorno
-    teams_meeting: Riunione di Microsoft Teams
+    edit: "Sistema 'sto disastro"
+    all_day: Tutta la santa giornata
+    teams_meeting: Call di Teams
     google_meet: Google Meet
-    series: Serie
-    accepted: Accettato
-    declined: Rifiutato
-    tentative: Provvisorio
-    no_response: Nessuna risposta
-    email_organizer: "Scrivi all'organizzatore"
-    message_placeholder: Aggiungi un messaggio (facoltativo)
-    accept: Accetta
-    decline: Rifiuta
-    tentative_action: Provvisoria
-    this_occurrence: Questa occorrenza
-    entire_series: Intera serie
-    join_link: Collegamento per partecipare
-    tracking: Rilevamento
-    rsvp: Risposta
-    accepted_of: "%{accepted} su %{total} hanno accettato"
+    series: Saga infinita
+    accepted: Ci sono (forse)
+    declined: Passo volentieri
+    tentative: Vediamo come gira
+    no_response: Fantasma
+    email_organizer: "Scrivi a chi ha avuto l'idea"
+    message_placeholder: Aggiungi una scusa (facoltativa)
+    accept: Mi sacrifico
+    decline: Scusa, ho un'altra call
+    tentative_action: Ci penso
+    this_occurrence: Solo stavolta
+    entire_series: Tutta la saga
+    join_link: Link di accesso al supplizio
+    tracking: Risposte
+    rsvp: Verdetto
+    accepted_of: "%{accepted} su %{total} si sono immolati"
     you_responded: "Hai risposto \"%{reply}\""
-    more_people: "e altri %{count}"
-    attendees: Partecipanti
-    organizer: Organizzatore
-    required: Obbligatorio
-    optional: Facoltativo
-    attendees_unknown: Elenco dei partecipanti non disponibile.
-    when_starts: "All'inizio dell'evento"
+    more_people: "e altri %{count} superstiti"
+    attendees: Vittime invitate
+    organizer: Il colpevole
+    required: Precettato
+    optional: Imbucabile
+    attendees_unknown: Lista dei presenti top secret.
+    when_starts: "Quando inizia il dramma"
     minute_before: "%{count} minuto prima"
     minutes_before: "%{count} minuti prima"
     hour_before: "%{count} ora prima"
     hours_before: "%{count} ore prima"
     day_before: "%{count} giorno prima"
     days_before: "%{count} giorni prima"
-    view_source: Visualizza origine
+    view_source: Apri originale
     open_in_google: Apri in Google Calendar
-    email_guests: Scrivi agli invitati
-    canceled_prefix: "Annullato: "
-    no_title: (Nessun titolo)
-    forward: Inoltra
-    forward_occurrence: Inoltra occorrenza
-    forward_series: Inoltra serie
+    email_guests: Scrivi a tutti
+    canceled_prefix: "Scampata: "
+    no_title: (Call misteriosa)
+    forward: Scarica barile
+    forward_occurrence: Inoltra solo questa
+    forward_series: Inoltra tutta la saga
   view:
     title: "Incastri & Call"
     today: "Sopravvivi oggi"
@@ -1393,35 +1398,35 @@ calendar:
     span_work_week: "Settimana di fatica"
     span_week: "Tutta la settimana"
     span_month: "Mese infinito"
-    previous_day: Vai al giorno precedente
-    previous_week: Vai alla settimana precedente
-    previous_month: Vai al mese precedente
-    next_day: Vai al giorno successivo
-    next_week: Vai alla settimana successiva
-    next_month: Vai al mese successivo
+    previous_day: Giorno prima
+    previous_week: Settimana prima
+    previous_month: Mese prima
+    next_day: Giorno dopo
+    next_week: Settimana dopo
+    next_month: Mese dopo
     join_with_id: "Imbucati con ID"
     meet_now: "Call a tradimento"
     new_meeting: "Poteva essere una mail"
-    toggle_pane: "Mostra o nascondi l'elenco dei calendari"
-    loading: Caricamento…
-    source_failed: "Non è stato possibile caricare %{source}."
-    more: "+ altri %{count}"
-    copy_join_info: Copia le informazioni di partecipazione
-    chat_with_participants: Chatta con i partecipanti
-    previous_month_short: Mese precedente
-    next_month_short: Mese successivo
-    add_calendar: Aggiungi calendario
+    toggle_pane: "Mostra o nascondi i calendari"
+    loading: Caricamento incastri…
+    source_failed: "Niente da fare per %{source}."
+    more: "+ altri %{count} guai"
+    copy_join_info: Copia coordinate call
+    chat_with_participants: Apri il blabla coi presenti
+    previous_month_short: Mese prima
+    next_month_short: Mese dopo
+    add_calendar: Aggiungi un altro calendario
     my_calendars: "I miei incastri"
     outlook_groups: Gruppi
-    people_calendars: "Calendari delle persone"
-    other_calendars: "Altri calendari"
-    show_this_only: "Mostra solo questo"
-    hide_calendar: "Nascondi questo calendario"
-    people_not_saved: "La modifica non è stata salvata nel tuo account."
-    person_not_loaded: "Impossibile caricare questo calendario."
+    people_calendars: "Agende altrui"
+    other_calendars: "Altri casini"
+    show_this_only: "Solo questo"
+    hide_calendar: "Nascondi"
+    people_not_saved: "Modifica persa nell'etere."
+    person_not_loaded: "Agenda inaccessibile."
     color: "Colore"
     color_automatic: "Automatico"
-    color_custom: "Personalizzato"
+    color_custom: "A modo tuo"
     color_hue: "Tonalità"
     color_saturation: "Saturazione"
     color_brightness: "Luminosità"
@@ -1430,34 +1435,34 @@ calendar:
     move_to: "Sposta in"
     rename_group: "Rinomina"
     delete_group: "Elimina"
-    delete_group_text: "Il gruppo %{name} verrà eliminato."
-    new_group: "Nuovo gruppo di calendari"
+    delete_group_text: "Il gruppo %{name} finirà nel cestino."
+    new_group: "Nuovo gruppo di incastri"
     group_name: "Nome del gruppo"
-    arrange_by_name: "Disponi per nome"
-    add_from_directory: "Aggiungi dalla directory"
-    add_from_directory_hint: "Seleziona persone della tua organizzazione per vederne i calendari."
+    arrange_by_name: "Ordina per nome"
+    add_from_directory: "Pesca dalla rubrica"
+    add_from_directory_hint: "Scegli colleghi per sbirciare quando sono incastrati."
     add_other_calendar: "Altri calendari"
-    merge: "Unisci"
-    merge_tip: "Mostra tutti i calendari selezionati in un'unica vista"
-    split_tip: "Mostra i calendari affiancati"
-    outlook_no_access: Nessun accesso
+    merge: "Mescola tutto"
+    merge_tip: "Sovrapponi tutti gli incastri in un solo colpo"
+    split_tip: "Metti i calendari uno accanto all'altro"
+    outlook_no_access: Porta chiusa
     show_all: Mostra tutto
     show_fewer: Mostra meno
-    series: Serie
+    series: Saga
   filter:
-    all: "Tutti"
-    meetings: "Riunioni"
-    private: "Privato"
-    title: "Filtro"
+    all: "Tutto"
+    meetings: "Call"
+    private: "Fatti miei"
+    title: "Filtra il caos"
     appointments: "Appuntamenti"
-    organizer: "Sono l’organizzatore"
-    attendee: "Sono un partecipante"
-    canceled: "Annullati"
-    categories: "Categorie"
+    organizer: "Colpa mia"
+    attendee: "Mi hanno incastrato"
+    canceled: "Scampati"
+    categories: "Etichette"
     recurrence: "Ricorrenza"
-    single: "Singolo"
+    single: "Una tantum"
     privacy: "Privacy"
-    not_private: "Non privato"
+    not_private: "Alla luce del sole"
   weekday:
     mon: lunedì
     tue: martedì
@@ -2310,26 +2315,26 @@ composer:
     plain_text: testo semplice
     replying_to: "Risposta a %{name}"
   rewrite:
-    adjust: Regola
-    adjust_casual: Informale
-    adjust_concise: Conciso
-    adjust_confident: Sicuro
-    adjust_enthusiastic: Entusiasta
-    adjust_longer: Più lungo
-    adjust_professional: Professionale
-    button: Scrivi con Copilot
-    custom: Personalizzato
-    custom_placeholder: "Descrivi come modificarlo, ad es. rendi il tono più amichevole"
-    disclaimer: "Il contenuto generato dall'IA potrebbe non essere corretto"
-    empty: "Digita prima un messaggio, poi lascia che %{name} lo riscriva."
-    failed: "%{name} non ha potuto riscrivere questo testo:"
-    proofread: Correggi
-    replace: Sostituisci
-    rewrite: Riscrivi
-    switch_hint: "Scegli un altro modello in Impostazioni > Agenti, Scrivi con."
-    text_only: "%{name} riscrive solo il testo. Rimuovi prima immagini e tabelle dal messaggio."
+    adjust: Rifinisci
+    adjust_casual: Da bar
+    adjust_concise: Sintetico
+    adjust_confident: Sicuro di sé
+    adjust_enthusiastic: Gasato
+    adjust_longer: Più prolisso
+    adjust_professional: Aziendalese
+    button: Scrivi con lo schiavo AI
+    custom: Su misura
+    custom_placeholder: "Spiega come riscriverlo (es. più gentile, zero passivo-aggressivo)"
+    disclaimer: "Se l'AI spara una sciocchezza, rileggi prima di inviare"
+    empty: "Scrivi prima qualcosa, poi %{name} ci pensa lui."
+    failed: "%{name} si è impuntato:"
+    proofread: Togli strafalcioni
+    replace: Usa questo
+    rewrite: Riscrivi meglio
+    switch_hint: "Cambia modello in Impostazioni > Schiavi AI, Scrivi con."
+    text_only: "%{name} mastica solo testo. Togli prima foto e tabelle."
     with: "Riscrivi con %{name}"
-    writing: "%{name} sta scrivendo..."
+    writing: "%{name} sta cucinando la risposta..."
   schedule:
     bad_time: "Inserisci un orario come 14:30."
     blocked_blank: Ancora nulla da pianificare
@@ -3041,13 +3046,13 @@ profile_card:
   unknown_person: Persona sconosciuta
   video_call_with: "Avvia una videochiamata con %{name}"
 quick_view:
-  complete: "Completa"
-  reminder_due: "Scaduto"
-  reminder_upcoming: "Imminenti"
-  reminder_completed: "Completati"
-  unknown_author: Sconosciuto
-  unsave: Rimuovi dai salvati
-  saved_detail_empty: "Quando selezioni un messaggio di chat salvato, verrà visualizzato qui."
+  complete: "Fatto!"
+  reminder_due: "In ritardo!"
+  reminder_upcoming: "In arrivo"
+  reminder_completed: "Liquidati"
+  unknown_author: Mister X
+  unsave: Toglimi 'sta roba
+  saved_detail_empty: "Clicca un messaggio salvato e spunta qui."
 reactions:
   choose_emoji: "Scegli un'emoji"
   customize_description: "Fai clic su una reazione qui sotto, quindi scegli un'emoji con cui sostituirla."
@@ -3059,28 +3064,28 @@ reactions:
   search_emoji: Cerca emoji
   skin_tone_text: "Scegli una tonalità della pelle. Dopo la selezione, le reazioni e le emoji appariranno con questa tonalità."
 recap:
-  remove_expiration: "Rimuovi scadenza"
-  attendance: Partecipazione
-  audio_only: Solo audio
+  remove_expiration: "Togli scadenza"
+  attendance: Chi c'era davvero
+  audio_only: Solo voce
   download_docx: Scarica .docx
   download_vtt: Scarica .vtt
-  duration: Durata
-  files: File
-  joined: Entrata
-  left: Uscita
-  loading_attendance: Caricamento partecipazione...
-  loading_recording: Caricamento registrazione...
-  loading_transcript: Caricamento trascrizione...
+  duration: Quanto è durata
+  files: Scartoffie
+  joined: Entrato
+  left: Fuggito
+  loading_attendance: Conto i presenti...
+  loading_recording: Recupero la registrazione...
+  loading_transcript: Recupero il verbale...
   name: Nome
-  no_attendees: Nessun partecipante registrato.
-  no_lines: Nessuna riga corrispondente.
-  play: Riproduci
+  no_attendees: Nessuno si è presentato.
+  no_lines: Nessuna riga trovata.
+  play: Guarda il replay
   recording: Registrazione
-  recording_unavailable: "Registrazione non disponibile: %{reason}"
-  transcript: Trascrizione
-  transcript_unavailable: "Trascrizione non disponibile: %{reason}"
+  recording_unavailable: "Registrazione sparita: %{reason}"
+  transcript: Verbale
+  transcript_unavailable: "Verbale non pervenuto: %{reason}"
 rsvp:
-  send_response: Invia una risposta
+  send_response: Manda il verdetto
 scheduled_toolbar:
   edit: Modifica
 section_dialog:
@@ -3091,8 +3096,8 @@ section_dialog:
   icon_change: "Cambia icona"
   icon_remove: "Rimuovi icona"
 share_bar:
-  keep_visible: Mantieni visibile la barra
-  unpin: Non fissare più la barra
+  keep_visible: Incolla la barra qui
+  unpin: Lascia sparire la barra
 shared_tab:
   folder_archive_download: "Scarica cartella (ZIP)"
   folder_archive_destination: "Scegli una cartella per lo ZIP (%{count} file, %{size})"

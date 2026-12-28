@@ -139,6 +139,11 @@ settings:
     clear_logs: Logs leeren
     clear_logs_detail: "Entfernt Diagnosen, Absturzprotokolle und Anruf-Dumps auf diesem Computer"
     clear_logs_button: Leeren
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Log-Root
     bundles_path: Support-Pakete
     detail: "Erstellen Sie ein lokales Support-Paket, öffnen Sie danach ein Upstream-GitHub-Issue und hängen Sie die Dateien an. Es wird nichts automatisch hochgeladen."

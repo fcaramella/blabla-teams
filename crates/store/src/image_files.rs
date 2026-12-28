@@ -148,6 +148,35 @@ impl ImageFileCache {
             .map_or(0, |entries| entries.values().map(|entry| entry.size).sum())
     }
 
+    /// Removes all cached media files in this directory (skipping in-flight `.part` writes)
+    /// and clears the in-memory index. Returns `(removed_files, removed_bytes)`.
+    pub fn clear(&self) -> (usize, u64) {
+        let mut removed_files = 0usize;
+        let mut removed_bytes = 0u64;
+        if let Ok(mut entries) = self.entries.lock() {
+            for (_, entry) in entries.drain() {
+                if fs::remove_file(&entry.path).is_ok() {
+                    removed_files += 1;
+                    removed_bytes += entry.size;
+                }
+            }
+        }
+        if let Ok(dir) = fs::read_dir(&self.directory) {
+            for file in dir.flatten() {
+                let path = file.path();
+                if path.extension().is_some_and(|ext| ext == TEMP_EXTENSION) || !path.is_file() {
+                    continue;
+                }
+                let size = file.metadata().map(|m| m.len()).unwrap_or(0);
+                if fs::remove_file(&path).is_ok() {
+                    removed_files += 1;
+                    removed_bytes += size;
+                }
+            }
+        }
+        (removed_files, removed_bytes)
+    }
+
     fn evict(&self, entries: &mut HashMap<String, Entry>, keep: &str) {
         let mut total: u64 = entries.values().map(|entry| entry.size).sum();
         if total <= self.max_total_bytes {
@@ -334,5 +363,24 @@ mod tests {
         let old = cache.put("k", b"a", "png").unwrap();
         let new = cache.put("k", b"b", "jpg").unwrap();
         assert!(!old.exists() && new.exists());
+    }
+
+    #[test]
+    fn clear_removes_cached_and_stray_files_but_keeps_partial_writes() {
+        let directory = tempfile::tempdir().unwrap();
+        let cache = ImageFileCache::open(directory.path(), 1024).unwrap();
+        let first = cache.put("a", b"hello", "png").unwrap();
+        let second = cache.put("b", b"world!", "jpg").unwrap();
+        let stray = directory.path().join("stray.webp");
+        fs::write(&stray, b"1234").unwrap();
+        let partial = directory.path().join("in_flight.part");
+        fs::write(&partial, b"zz").unwrap();
+
+        let (count, bytes) = cache.clear();
+        assert_eq!(count, 3);
+        assert_eq!(bytes, 5 + 6 + 4);
+        assert_eq!(cache.total_bytes(), 0);
+        assert!(!first.exists() && !second.exists() && !stray.exists());
+        assert!(partial.exists(), "in-flight .part files must be preserved");
     }
 }

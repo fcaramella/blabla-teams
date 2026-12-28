@@ -139,6 +139,11 @@ settings:
     clear_logs: Günlükleri temizle
     clear_logs_detail: Bu bilgisayardaki tanılama verilerini, çökme günlüklerini ve arama dökümlerini kaldırır
     clear_logs_button: Temizle
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Günlük kök klasörü
     bundles_path: Destek paketleri
     detail: Yerel bir destek paketi oluşturun, ardından upstream'de bir GitHub issue açıp dosyaları ekleyin. Hiçbir şey otomatik olarak karşıya yüklenmez.

@@ -89,6 +89,11 @@ settings:
     clear_logs: Borrar registros
     clear_logs_detail: Quita los diagnósticos, los registros de fallos y los volcados de llamadas de este equipo
     clear_logs_button: Borrar
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Carpeta de registros
     bundles_path: Paquetes de soporte
     detail: Crea un paquete de soporte local, abre después una incidencia de GitHub en el repositorio de origen y adjunta los archivos. No se sube nada automáticamente.

@@ -14,10 +14,11 @@ use gpui_kit::*;
 
 use crate::app_state::AppState;
 use crate::external_browser;
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_with};
 use crate::theme::{self, ElevatedSurface as _};
 use crate::views::settings_rows::{ROW_INSET, caption, control_row, text_button, toggle_row};
 use crate::views::widgets::icon;
+use crate::support_actions::StorageUsage;
 
 const COPY_ICON_SIZE: f32 = 14.;
 const PREVIEW_LIMIT: usize = 256 * 1024;
@@ -43,19 +44,21 @@ pub struct HelpView {
     expanded: Option<PathBuf>,
     expanded_files: Vec<BundleFileEntry>,
     preview: Option<FilePreview>,
+    storage: StorageUsage,
 }
 
 impl HelpView {
     pub fn new(app: Entity<AppState>, cx: &mut Context<Self>) -> Self {
+        let storage = app.read(cx).storage_usage();
         let mut view = HelpView {
             app,
             bundles: Vec::new(),
             expanded: None,
             expanded_files: Vec::new(),
             preview: None,
+            storage,
         };
         view.reload_bundles();
-        let _ = cx;
         view
     }
 
@@ -483,6 +486,31 @@ impl HelpView {
                     )
                     .on_click(cx.listener(move |_, _, _, cx| {
                         clear_app.update(cx, |state, cx| state.clear_diagnostic_logs(cx));
+                        cx.notify();
+                    })),
+                )
+            })
+            .child({
+                let clear_media_app = self.app.clone();
+                let db_size = format_bytes(self.storage.sqlite_bytes);
+                let media_size = format_bytes(self.storage.media_cache_bytes);
+                let count = self.storage.media_file_count.to_string();
+                control_row(
+                    tr("settings.help.media_cache"),
+                    tr_with(
+                        "settings.help.media_cache_detail",
+                        &[("db", &db_size), ("media", &media_size), ("count", &count)],
+                    ),
+                    text_button(
+                        "settings-help-clear-media-cache",
+                        tr("settings.help.clear_media_cache_button"),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        let next_usage = clear_media_app.update(cx, |state, cx| {
+                            state.clear_media_cache(cx);
+                            state.storage_usage()
+                        });
+                        this.storage = next_usage;
                         cx.notify();
                     })),
                 )

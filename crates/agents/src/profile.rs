@@ -194,6 +194,18 @@ impl AgentProfile {
         }
     }
 
+    /// Returns a copy configured for low-latency short rewrites (e.g. `agy` uses
+    /// `gemini-helium-low` instead of `gemini-helium-medium`).
+    pub fn for_fast_rewrite(&self) -> Self {
+        let mut copy = self.clone();
+        if copy.is_command() && copy.command.contains("gemini-helium-medium") {
+            copy.command = copy
+                .command
+                .replace("gemini-helium-medium", "gemini-helium-low");
+        }
+        copy
+    }
+
     pub fn dsh_host() -> Self {
         Self {
             id: "dsh".to_string(),
@@ -300,5 +312,22 @@ impl AgentProfile {
             mcp_config_flag: "--additional-mcp-config".to_string(),
             backend: AgentBackend::Command,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fast_rewrite_uses_low_model_for_agy_and_keeps_others() {
+        let agy = AgentProfile::agy_host();
+        assert!(agy.command.contains("gemini-helium-medium"));
+        let fast = agy.for_fast_rewrite();
+        assert!(fast.command.contains("gemini-helium-low"));
+        assert!(!fast.command.contains("gemini-helium-medium"));
+
+        let cursor = AgentProfile::cursor_host();
+        assert_eq!(cursor.for_fast_rewrite().command, cursor.command);
     }
 }

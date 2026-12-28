@@ -49,6 +49,7 @@ pub(super) struct CopilotPane {
     input: Option<Entity<InputState>>,
     scroll: ScrollHandle,
     generation: u64,
+    cancel: Option<tokio::sync::oneshot::Sender<()>>,
     _input_events: Option<Subscription>,
 }
 
@@ -153,16 +154,26 @@ impl ConversationView {
         self.copilot.open
     }
 
+    fn cancel_copilot(&mut self) {
+        if let Some(cancel) = self.copilot.cancel.take() {
+            let _ = cancel.send(());
+        }
+        self.copilot.generation += 1;
+    }
+
     pub(super) fn close_copilot(&mut self) {
         self.copilot.open = false;
+        self.cancel_copilot();
     }
 
     pub(super) fn reset_copilot(&mut self) {
+        self.cancel_copilot();
         let input = self.copilot.input.take();
         let events = self.copilot._input_events.take();
+        let next_gen = self.copilot.generation;
         self.copilot = CopilotPane {
             input,
-            generation: self.copilot.generation + 1,
+            generation: next_gen,
             _input_events: events,
             ..CopilotPane::default()
         };
@@ -181,8 +192,9 @@ impl ConversationView {
                 _ => None,
             })
             .collect();
-        let index = self.copilot.turns.len();
+        self.cancel_copilot();
         let generation = self.copilot.generation;
+        let index = self.copilot.turns.len();
         self.copilot.turns.push(CopilotTurn {
             prompt: prompt.clone(),
             answer: CopilotAnswer::Waiting,
@@ -200,10 +212,11 @@ impl ConversationView {
                 .collect();
             let user =
                 message_context::ask_prompt_with_history(&chat, &thread, &history_refs, &prompt);
-            let receiver =
-                runtime::spawn(
-                    async move { agents::complete_text(&profile, ASK_SYSTEM, &user).await },
-                );
+            let (cancel_tx, cancel_rx) = tokio::sync::oneshot::channel();
+            self.copilot.cancel = Some(cancel_tx);
+            let receiver = runtime::spawn(async move {
+                agents::complete_text_cancellable(&profile, ASK_SYSTEM, &user, cancel_rx).await
+            });
             cx.spawn(async move |this, cx| {
                 let answer = match receiver.await {
                     Ok(Ok(text)) => Ok(text),
@@ -264,6 +277,7 @@ impl ConversationView {
         if generation != self.copilot.generation {
             return;
         }
+        self.copilot.cancel = None;
         let Some(turn) = self.copilot.turns.get_mut(index) else {
             return;
         };
@@ -437,7 +451,7 @@ impl ConversationView {
                                                     &[("name", writer_display_name(cx).as_str())],
                                                 ))
                                                 .on_click(cx.listener(|this, _, _, cx| {
-                                                    this.copilot.open = false;
+                                                    this.close_copilot();
                                                     cx.notify();
                                                 })),
                                         ),
@@ -493,12 +507,49 @@ fn prompt_bubble(prompt: &str) -> Div {
     )
 }
 
-fn answer_view(index: usize, answer: &CopilotAnswer, working: &str, cx: &App) -> AnyElement {
+fn answer_view(
+    index: usize,
+    answer: &CopilotAnswer,
+    working: &str,
+    cx: &mut Context<ConversationView>,
+) -> AnyElement {
     match answer {
-        CopilotAnswer::Waiting => div()
-            .text_size(theme::text_label())
-            .text_color(theme::text_muted())
-            .child(working.to_owned())
+        CopilotAnswer::Waiting => h_flex()
+            .w_full()
+            .gap(px(8.))
+            .items_center()
+            .justify_between()
+            .child(
+                div()
+                    .text_size(theme::text_label())
+                    .text_color(theme::text_muted())
+                    .child(working.to_owned()),
+            )
+            .child(
+                div()
+                    .id(("copilot-cancel", index))
+                    .flex_none()
+                    .px(px(10.))
+                    .py(px(3.))
+                    .rounded_full()
+                    .bg(theme::surface_raised())
+                    .text_size(theme::text_small())
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(theme::text())
+                    .cursor_pointer()
+                    .hover(|b| b.bg(theme::row_hover()))
+                    .child(tr("common.cancel"))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.cancel_copilot();
+                        if matches!(
+                            this.copilot.turns.last().map(|t| &t.answer),
+                            Some(CopilotAnswer::Waiting)
+                        ) {
+                            this.copilot.turns.pop();
+                        }
+                        cx.notify();
+                    })),
+            )
             .into_any_element(),
         CopilotAnswer::Failed(error) => div()
             .text_size(theme::text_label())

@@ -139,6 +139,11 @@ settings:
     clear_logs: 清除記錄
     clear_logs_detail: "移除這台電腦上的診斷記錄、當機記錄與通話傾印檔"
     clear_logs_button: 清除
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: 記錄根目錄
     bundles_path: 支援套件
     detail: "建立本機支援套件，然後在上游 GitHub 開啟 Issue 並附上這些檔案。系統不會自動上傳任何資料。"

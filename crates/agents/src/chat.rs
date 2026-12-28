@@ -79,19 +79,36 @@ pub async fn complete_text(
     system: &str,
     user: &str,
 ) -> Result<String, String> {
-    if profile.is_command() {
-        return complete_command(profile, system, user).await;
-    }
-    match next_turn(profile, system, &[ChatMessage::user(user)], &[], None).await? {
-        ChatReply::Text(text) => Ok(text),
-        ChatReply::Tools { text, .. } => Ok(text),
-    }
+    let (_tx, rx) = tokio::sync::oneshot::channel();
+    complete_text_cancellable(profile, system, user, rx).await
 }
 
-async fn complete_command(
+pub async fn complete_text_cancellable(
     profile: &AgentProfile,
     system: &str,
     user: &str,
+    cancel: tokio::sync::oneshot::Receiver<()>,
+) -> Result<String, String> {
+    if profile.is_command() {
+        return complete_command_cancellable(profile, system, user, cancel).await;
+    }
+    let messages = [ChatMessage::user(user)];
+    tokio::select! {
+        _ = cancel => Err("cancelled".to_owned()),
+        result = next_turn(profile, system, &messages, &[], None) => {
+            match result? {
+                ChatReply::Text(text) => Ok(text),
+                ChatReply::Tools { text, .. } => Ok(text),
+            }
+        }
+    }
+}
+
+async fn complete_command_cancellable(
+    profile: &AgentProfile,
+    system: &str,
+    user: &str,
+    cancel: tokio::sync::oneshot::Receiver<()>,
 ) -> Result<String, String> {
     use std::process::Stdio;
     use tokio::io::AsyncWriteExt as _;
@@ -139,10 +156,17 @@ async fn complete_command(
         let _ = stdin.write_all(prompt.as_bytes()).await;
     }
 
-    let output = tokio::time::timeout(TURN_TIMEOUT, child.wait_with_output())
-        .await
-        .map_err(|_| format!("{program} timed out"))?
-        .map_err(|error| format!("failed waiting for {program}: {error}"))?;
+    let output = tokio::select! {
+        _ = cancel => {
+            // `child.wait_with_output()` is dropped below, triggering `kill_on_drop(true)`.
+            return Err("cancelled".to_owned());
+        }
+        result = tokio::time::timeout(TURN_TIMEOUT, child.wait_with_output()) => {
+            result
+                .map_err(|_| format!("{program} timed out"))?
+                .map_err(|error| format!("failed waiting for {program}: {error}"))?
+        }
+    };
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
         if stderr.is_empty() {
@@ -829,5 +853,30 @@ mod tests {
         };
         let reply = complete_text(&profile, "SYS", "USER").await.unwrap();
         assert_eq!(reply, "SYS\n\nUSER");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn complete_text_cancellable_kills_running_command_promptly() {
+        let profile = AgentProfile {
+            id: "sleep-cli".to_owned(),
+            name: "Sleep CLI".to_owned(),
+            command: "sleep 30".to_owned(),
+            output: crate::profile::OutputFormat::Text,
+            ..AgentProfile::default()
+        };
+        let (tx, rx) = tokio::sync::oneshot::channel();
+        tokio::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            let _ = tx.send(());
+        });
+        let started = std::time::Instant::now();
+        let result = complete_text_cancellable(&profile, "", "", rx).await;
+        assert_eq!(result, Err("cancelled".to_owned()));
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(2),
+            "cancel took too long: {:?}",
+            started.elapsed()
+        );
     }
 }

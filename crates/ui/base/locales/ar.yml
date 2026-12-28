@@ -139,6 +139,11 @@ settings:
     clear_logs: مسح السجلات
     clear_logs_detail: "يزيل التشخيصات وسجلات الأعطال وملفات تفريغ المكالمات على هذا الحاسوب"
     clear_logs_button: مسح
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: جذر السجلات
     bundles_path: حزم الدعم
     detail: "أنشئ حزمة دعم محلية، ثم افتح مشكلة على GitHub وأرفق الملفات. لا يتم رفع أي شيء تلقائياً."

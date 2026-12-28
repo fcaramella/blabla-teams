@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use gpui_kit::Context;
 
@@ -7,6 +7,135 @@ use crate::notice::NoticeAction;
 use crate::support::{self, ClientInfo, SupportBundlePaths};
 use crate::support_bundle::{self, SupportBundle};
 use calling::DeviceChoice;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct StorageUsage {
+    pub sqlite_bytes: u64,
+    pub media_cache_bytes: u64,
+    pub media_file_count: usize,
+}
+
+const DATA_MEDIA_DIRS: &[&str] = &[
+    "images",
+    "images-personal",
+    "opened-pictures",
+    "opened-pictures-personal",
+    "agent-files",
+];
+const OS_CACHE_MEDIA_DIRS: &[&str] = &["demo-emoticons", "mermaid"];
+const SQLITE_FILES: &[&str] = &[
+    "cache.sqlite3",
+    "cache.sqlite3-wal",
+    "cache.sqlite3-shm",
+    "cache-personal.sqlite3",
+    "cache-personal.sqlite3-wal",
+    "cache-personal.sqlite3-shm",
+];
+
+fn media_cache_dirs(account: &store::account::Account) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    if let Some(data_dir) = account.data_local_dir() {
+        for name in DATA_MEDIA_DIRS {
+            dirs.push(data_dir.join(name));
+        }
+    }
+    if let Some(os_dirs) = account.dirs() {
+        let cache = os_dirs.cache_dir();
+        for name in OS_CACHE_MEDIA_DIRS {
+            dirs.push(cache.join(name));
+        }
+    }
+    dirs
+}
+
+fn dir_usage(path: &Path) -> (usize, u64) {
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return (0, 0);
+    };
+    let mut files = 0usize;
+    let mut bytes = 0u64;
+    for entry in entries.flatten() {
+        let entry_path = entry.path();
+        if entry_path.is_dir() {
+            let (f, b) = dir_usage(&entry_path);
+            files += f;
+            bytes += b;
+        } else if entry_path.extension().is_none_or(|ext| ext != "part")
+            && let Ok(meta) = entry.metadata()
+        {
+            files += 1;
+            bytes += meta.len();
+        }
+    }
+    (files, bytes)
+}
+
+fn clear_dir(path: &Path) -> (usize, u64) {
+    let Ok(entries) = std::fs::read_dir(path) else {
+        return (0, 0);
+    };
+    let mut files = 0usize;
+    let mut bytes = 0u64;
+    for entry in entries.flatten() {
+        let entry_path = entry.path();
+        if entry_path.is_dir() {
+            let (f, b) = clear_dir(&entry_path);
+            files += f;
+            bytes += b;
+            let _ = std::fs::remove_dir(&entry_path);
+        } else if entry_path.extension().is_none_or(|ext| ext != "part") {
+            let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
+            if std::fs::remove_file(&entry_path).is_ok() {
+                files += 1;
+                bytes += size;
+            }
+        }
+    }
+    (files, bytes)
+}
+
+fn sqlite_usage(account: &store::account::Account, database: Option<&Path>) -> u64 {
+    if let Some(db) = database {
+        let mut total = 0u64;
+        for suffix in ["", "-wal", "-shm"] {
+            let path = PathBuf::from(format!("{}{suffix}", db.display()));
+            if let Ok(meta) = std::fs::metadata(&path) {
+                total += meta.len();
+            }
+        }
+        return total;
+    }
+    let Some(data_dir) = account.data_local_dir() else {
+        return 0;
+    };
+    SQLITE_FILES
+        .iter()
+        .filter_map(|name| std::fs::metadata(data_dir.join(name)).ok())
+        .map(|meta| meta.len())
+        .sum()
+}
+
+fn compute_storage_usage(
+    account: &store::account::Account,
+    database: Option<&Path>,
+) -> StorageUsage {
+    let sqlite_bytes = sqlite_usage(account, database);
+    let (media_file_count, media_cache_bytes) = media_cache_dirs(account)
+        .into_iter()
+        .map(|dir| dir_usage(&dir))
+        .fold((0usize, 0u64), |(f1, b1), (f2, b2)| (f1 + f2, b1 + b2));
+    StorageUsage {
+        sqlite_bytes,
+        media_cache_bytes,
+        media_file_count,
+    }
+}
+
+fn clear_media_dirs(dirs: &[PathBuf]) -> (usize, u64) {
+    dirs.iter()
+        .map(|dir| clear_dir(dir))
+        .fold((0usize, 0u64), |(f1, b1), (f2, b2)| (f1 + f2, b1 + b2))
+}
 
 impl AppState {
     pub fn client_info(&self) -> ClientInfo {
@@ -108,6 +237,31 @@ impl AppState {
         }
         self.changed(cx);
     }
+
+    pub fn storage_usage(&self) -> StorageUsage {
+        compute_storage_usage(&self.account, self.database.as_deref())
+    }
+
+    pub fn clear_media_cache(&mut self, cx: &mut Context<Self>) -> (usize, u64) {
+        let (indexed_files, indexed_bytes) = self.saved_pictures.clear();
+        let (dir_files, dir_bytes) = clear_media_dirs(&media_cache_dirs(&self.account));
+        let total_files = indexed_files + dir_files;
+        let total_bytes = indexed_bytes + dir_bytes;
+        let message = if total_files == 0 {
+            app_base::ui_locale::tr("settings.help.clear_media_cache_empty")
+        } else {
+            app_base::ui_locale::tr_with(
+                "settings.help.clear_media_cache_done",
+                &[
+                    ("size", &support::format_bytes(total_bytes)),
+                    ("count", &total_files.to_string()),
+                ],
+            )
+        };
+        self.raise_notice(message, None, cx);
+        self.changed(cx);
+        (total_files, total_bytes)
+    }
 }
 
 fn device_label(choice: &DeviceChoice) -> String {
@@ -125,7 +279,37 @@ mod tests {
     use gpui_kit::{AppContext as _, TestAppContext};
     use store::Store;
 
+    use super::{clear_media_dirs, dir_usage};
     use crate::app_state::{AppState, Mode};
+
+    #[test]
+    fn measures_and_clears_only_media_cache_preserving_sqlite_and_contacts() {
+        let temp = tempfile::tempdir().unwrap();
+        let data = temp.path();
+        let db = data.join("cache.sqlite3");
+        let contacts = data.join("contacts.toml");
+        let images = data.join("images");
+        let opened = data.join("opened-pictures");
+        std::fs::create_dir_all(&images).unwrap();
+        std::fs::create_dir_all(&opened).unwrap();
+        std::fs::write(&db, vec![1u8; 4096]).unwrap();
+        std::fs::write(&contacts, b"alias = 'test'").unwrap();
+        std::fs::write(images.join("pic1.png"), vec![2u8; 1000]).unwrap();
+        std::fs::write(images.join("downloading.part"), vec![3u8; 50]).unwrap();
+        std::fs::write(opened.join("view.jpg"), vec![4u8; 2500]).unwrap();
+
+        let (count, bytes) = clear_media_dirs(&[images.clone(), opened.clone()]);
+        assert_eq!(count, 2);
+        assert_eq!(bytes, 3500);
+        assert!(db.exists(), "SQLite DB must never be deleted");
+        assert!(contacts.exists(), "contacts.toml must never be deleted");
+        assert!(
+            images.join("downloading.part").exists(),
+            ".part files in flight must be preserved"
+        );
+        assert_eq!(dir_usage(&images), (0, 0));
+        assert_eq!(dir_usage(&opened), (0, 0));
+    }
 
     #[gpui_kit::test]
     fn an_unavailable_folder_raises_a_notice(cx: &mut TestAppContext) {

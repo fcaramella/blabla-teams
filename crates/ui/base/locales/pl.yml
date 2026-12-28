@@ -139,6 +139,11 @@ settings:
     clear_logs: Wyczyść logi
     clear_logs_detail: "Usuwa diagnostykę, logi awarii i zrzuty połączeń z tego komputera"
     clear_logs_button: Wyczyść
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Folder logów
     bundles_path: Pakiety diagnostyczne
     detail: "Utwórz lokalny pakiet diagnostyczny, a potem otwórz zgłoszenie na GitHubie projektu i dołącz pliki. Nic nie jest wysyłane automatycznie."

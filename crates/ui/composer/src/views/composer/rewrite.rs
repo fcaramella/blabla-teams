@@ -54,6 +54,7 @@ pub(super) struct RewritePanel {
     pub(super) adjust_menu: bool,
     result: Option<RewriteResult>,
     generation: u64,
+    cancel: Option<tokio::sync::oneshot::Sender<()>>,
     custom_input: Option<Entity<InputState>>,
     custom_open: bool,
     _custom_events: Option<Subscription>,
@@ -162,19 +163,26 @@ impl Composer {
         )
     }
 
+    fn cancel_rewrite(&mut self) {
+        if let Some(cancel) = self.rewrite.cancel.take() {
+            let _ = cancel.send(());
+        }
+        self.rewrite.generation += 1;
+    }
+
     pub(super) fn close_rewrite(&mut self) -> bool {
         let was_open = self.rewrite.open;
         self.rewrite.open = false;
         self.rewrite.adjust_menu = false;
         self.rewrite.custom_open = false;
         self.rewrite.result = None;
-        self.rewrite.generation += 1;
+        self.cancel_rewrite();
         was_open
     }
 
     fn request_rewrite(&mut self, action: ComposeAction, cx: &mut Context<Self>) {
         self.rewrite.adjust_menu = false;
-        self.rewrite.generation += 1;
+        self.cancel_rewrite();
         let generation = self.rewrite.generation;
         let draft = self.current_draft(cx);
         let demo = self.app.read(cx).mode.demo;
@@ -210,8 +218,17 @@ impl Composer {
         let plain = draft.plain_text();
         if !demo && let Some(profile) = local_writer(cx) {
             let instruction = rewrite_instruction(&action, &plain);
+            let fast_profile = profile.for_fast_rewrite();
+            let (cancel_tx, cancel_rx) = tokio::sync::oneshot::channel();
+            self.rewrite.cancel = Some(cancel_tx);
             let receiver = runtime::spawn(async move {
-                agents::complete_text(&profile, REWRITE_SYSTEM, &instruction).await
+                agents::complete_text_cancellable(
+                    &fast_profile,
+                    REWRITE_SYSTEM,
+                    &instruction,
+                    cancel_rx,
+                )
+                .await
             });
             cx.spawn(async move |this, cx| {
                 let answer = match receiver.await {
@@ -220,11 +237,12 @@ impl Composer {
                     Err(error) => RewriteAnswer::Failed(format!("{failed} {error}")),
                 };
                 this.update(cx, |this, cx| {
-                    if this.rewrite.generation == generation
-                        && let Some(result) = this.rewrite.result.as_mut()
-                    {
-                        result.answer = answer;
-                        cx.notify();
+                    if this.rewrite.generation == generation {
+                        this.rewrite.cancel = None;
+                        if let Some(result) = this.rewrite.result.as_mut() {
+                            result.answer = answer;
+                            cx.notify();
+                        }
                     }
                 })
                 .ok();
@@ -566,14 +584,43 @@ impl Composer {
         Some(match &result.answer {
             RewriteAnswer::Waiting => card.child(
                 h_flex()
+                    .w_full()
                     .gap(px(8.))
                     .items_center()
-                    .child(spinner(16.))
+                    .justify_between()
+                    .child(
+                        h_flex()
+                            .gap(px(8.))
+                            .items_center()
+                            .child(spinner(16.))
+                            .child(
+                                div()
+                                    .text_size(theme::text_body())
+                                    .text_color(theme::text_soft())
+                                    .child(working_message(&writer_display_name(cx))),
+                            ),
+                    )
                     .child(
                         div()
-                            .text_size(theme::text_body())
-                            .text_color(theme::text_soft())
-                            .child(working_message(&writer_display_name(cx))),
+                            .id("composer-copilot-cancel")
+                            .flex_none()
+                            .h(px(28.))
+                            .px(px(12.))
+                            .flex()
+                            .items_center()
+                            .rounded_full()
+                            .bg(theme::surface())
+                            .text_size(theme::text_small())
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(theme::text())
+                            .cursor_pointer()
+                            .hover(|button| button.bg(theme::popup_hover()))
+                            .child(tr("common.cancel"))
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.cancel_rewrite();
+                                this.rewrite.result = None;
+                                cx.notify();
+                            })),
                     ),
             ),
             RewriteAnswer::Failed(reason) => card.child(

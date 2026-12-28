@@ -139,6 +139,11 @@ settings:
     clear_logs: 清除日志
     clear_logs_detail: "清除此计算机上的诊断日志、崩溃日志和通话转储文件"
     clear_logs_button: 清除
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: 日志根目录
     bundles_path: 支持包
     detail: "先在本地创建支持包，再到上游仓库新建 GitHub Issue 并附上这些文件。不会自动上传任何内容。"

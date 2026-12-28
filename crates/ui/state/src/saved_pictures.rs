@@ -91,6 +91,18 @@ impl SavedPictures {
         let index = folder.open()?;
         Some(folder.index.get_or_init(|| index).clone())
     }
+
+    /// Clears the loaded in-memory index and deletes cached image files on disk (preserving `.part`).
+    pub(crate) fn clear(&self) -> (usize, u64) {
+        let Some(folder) = self.folder.as_ref() else {
+            return (0, 0);
+        };
+        if let Some(index) = folder.index.get() {
+            index.clear()
+        } else {
+            (0, 0)
+        }
+    }
 }
 
 impl Folder {

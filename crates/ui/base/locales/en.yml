@@ -139,6 +139,11 @@ settings:
     clear_logs: Clear logs
     clear_logs_detail: "Removes diagnostics, crash logs, and call dumps on this computer"
     clear_logs_button: Clear
+    media_cache: "Cache and storage"
+    media_cache_detail: "Database: %{db} · Local media cache: %{media} (%{count} files). Clearing media keeps your chats and sign-in."
+    clear_media_cache_button: "Clear media cache"
+    clear_media_cache_done: "Cleared %{size} of cached media (%{count} files)"
+    clear_media_cache_empty: "Media cache is already empty"
     logs_path: Logs root
     bundles_path: Support packages
     detail: "Create a local support package, then open an upstream GitHub issue and attach the files. Nothing is uploaded automatically."

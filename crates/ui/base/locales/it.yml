@@ -139,6 +139,11 @@ settings:
     clear_logs: Cancella log
     clear_logs_detail: "Rimuove diagnostica, log degli arresti anomali e dump delle chiamate da questo computer"
     clear_logs_button: Cancella
+    media_cache: "Cache e memoria"
+    media_cache_detail: "Database SQLite: %{db} · Cache media locale: %{media} (%{count} file). La pulizia mantiene chat e login."
+    clear_media_cache_button: "Pulisci cache media"
+    clear_media_cache_done: "Liberati %{size} di cache media (%{count} file)"
+    clear_media_cache_empty: "La cache media è già vuota"
     logs_path: Cartella radice dei log
     bundles_path: Pacchetti di supporto
     detail: "Crea un pacchetto di supporto locale, quindi apri una segnalazione GitHub upstream e allega i file. Nulla viene caricato automaticamente."
