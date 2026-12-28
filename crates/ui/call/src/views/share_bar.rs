@@ -1,4 +1,4 @@
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_args};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{h_flex, tooltip::Tooltip};
 use gpui_kit::*;
@@ -168,6 +168,96 @@ impl Render for ShareBarView {
         let Some(call) = state.call.as_ref() else {
             return div().into_any_element();
         };
+        let rc = &call.model.remote_control;
+        let control_item = if rc.pending_requester_name.is_some() {
+            let accept_app = self.app.clone();
+            let deny_app = self.app.clone();
+            let name = rc.pending_requester_name.clone().unwrap_or_default();
+            Some(
+                h_flex()
+                    .gap(px(4.))
+                    .items_center()
+                    .child(
+                        round_control(
+                            "share-bar-rc-accept",
+                            IconName::Check,
+                            theme::accent(),
+                            theme::on_accent(),
+                        )
+                        .size(px(BUTTON_SIZE))
+                        .tooltip(move |window, cx| {
+                            Tooltip::new(tr_args(
+                                "calls.remote_control.allow_from",
+                                &std::collections::HashMap::from([(
+                                    "name".to_owned(),
+                                    name.clone(),
+                                )]),
+                            ))
+                            .build(window, cx)
+                        })
+                        .on_click(move |_, _, cx| {
+                            accept_app
+                                .update(cx, |state, cx| state.accept_call_control_request(cx));
+                        }),
+                    )
+                    .child(
+                        round_control(
+                            "share-bar-rc-deny",
+                            IconName::X,
+                            theme::red(),
+                            theme::white(),
+                        )
+                        .size(px(BUTTON_SIZE))
+                        .tooltip(|window, cx| {
+                            Tooltip::new(tr("calls.remote_control.deny")).build(window, cx)
+                        })
+                        .on_click(move |_, _, cx| {
+                            deny_app.update(cx, |state, cx| state.deny_call_control_request(cx));
+                        }),
+                    )
+                    .into_any_element(),
+            )
+        } else if rc.state == calling::ControlState::RemoteControlling {
+            let stop_app = self.app.clone();
+            let name = rc.controller_name.clone().unwrap_or_default();
+            Some(
+                round_control(
+                    "share-bar-rc-stop",
+                    IconName::Hand,
+                    theme::red(),
+                    theme::white(),
+                )
+                .size(px(BUTTON_SIZE))
+                .tooltip(move |window, cx| {
+                    Tooltip::new(format!("{} ({name})", tr("calls.remote_control.take_back")))
+                        .build(window, cx)
+                })
+                .on_click(move |_, _, cx| {
+                    stop_app.update(cx, |state, cx| state.stop_call_control(cx));
+                })
+                .into_any_element(),
+            )
+        } else if rc.state == calling::ControlState::WaitingForControlAck {
+            let stop_app = self.app.clone();
+            Some(
+                round_control(
+                    "share-bar-rc-cancel",
+                    IconName::X,
+                    theme::surface(),
+                    theme::text(),
+                )
+                .size(px(BUTTON_SIZE))
+                .tooltip(|window, cx| {
+                    Tooltip::new(tr("calls.remote_control.cancel")).build(window, cx)
+                })
+                .on_click(move |_, _, cx| {
+                    stop_app.update(cx, |state, cx| state.stop_call_control(cx));
+                })
+                .into_any_element(),
+            )
+        } else {
+            None
+        };
         h_flex()
             .id("share-bar")
             .size_full()
@@ -183,6 +273,7 @@ impl Render for ShareBarView {
             .font_weight(FontWeight::SEMIBOLD)
             .on_mouse_move(wake_on_move)
             .child(grip(text.into(), cx.compositor_name() == "Wayland"))
+            .children(control_item)
             .child(mute_button(
                 &self.app,
                 &call.model,

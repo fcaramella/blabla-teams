@@ -103,6 +103,9 @@ pub struct ActiveCall {
     pub alone_watch: crate::alone::AloneWatch,
     /// Everybody else left and the user is asked whether to stay: the minutes left to answer.
     pub alone_minutes: Option<u64>,
+    pub last_remote_move: Option<Instant>,
+    pub last_remote_modifiers: gpui_kit::Modifiers,
+    pub control_picker_open: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -211,6 +214,9 @@ impl ActiveCall {
             timer_counting: None,
             alone_watch: Default::default(),
             alone_minutes: None,
+            last_remote_move: None,
+            last_remote_modifiers: gpui_kit::Modifiers::default(),
+            control_picker_open: false,
         }
     }
 
@@ -412,6 +418,7 @@ pub struct CallModel {
     pub health: HealthState,
     pub whiteboard: Option<ContentShare>,
     pub meeting_timer: Option<MeetingTimerState>,
+    pub remote_control: calling::RemoteControlSnapshot,
     pub breakout: Option<BreakoutState>,
     pub main_meeting: Option<MeetingTarget>,
     pub reactions: Vec<ReactionChip>,
@@ -495,6 +502,7 @@ impl CallModel {
             health: HealthState::default(),
             whiteboard: None,
             meeting_timer: None,
+            remote_control: calling::RemoteControlSnapshot::default(),
             breakout: None,
             main_meeting: None,
             reactions: Vec::new(),
@@ -714,6 +722,9 @@ impl CallModel {
             }
             CallUpdate::MeetingTimer(timer) => {
                 self.meeting_timer = timer.is_active().then_some(timer);
+            }
+            CallUpdate::RemoteControl(snapshot) => {
+                self.remote_control = snapshot;
             }
             CallUpdate::Capability(capability) => self.capability = capability,
             CallUpdate::BreakoutRoom { main } => self.main_meeting = Some(main),

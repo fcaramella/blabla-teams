@@ -11,6 +11,7 @@ pub(super) enum PeerEvent {
         track: RtcVideoTrack,
     },
     Data(Vec<u8>),
+    DataChannelOpen,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -349,6 +350,12 @@ pub(super) fn open_data_channel(
     let channel = peer
         .create_data_channel(DATA_CHANNEL_LABEL, DataChannelInit::default())
         .map_err(|error| Error::Webrtc(error.to_string()))?;
+    let state_sender = sender.clone();
+    channel.on_state_change(Some(Box::new(move |state| {
+        if state == libwebrtc::data_channel::DataChannelState::Open {
+            let _ = state_sender.send(PeerEvent::DataChannelOpen);
+        }
+    })));
     channel.on_message(Some(Box::new(move |buffer| {
         let _ = sender.send(PeerEvent::Data(buffer.data.to_vec()));
     })));

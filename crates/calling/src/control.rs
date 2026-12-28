@@ -20,6 +20,7 @@ use crate::mute::MuteCommand;
 use crate::organizer::{MeetingCapability, Modality};
 use crate::reaction::Reaction;
 use crate::recording::{RecordingKind, StopScope};
+use crate::remote_control::{RemoteControlSnapshot, RemoteInputEvent};
 use crate::roster::{MeetingRole, RosterEntry};
 use crate::screen::{ShareKind, SharePicker, ShareSource};
 use crate::signaling::{Callee, MeetingTarget};
@@ -133,6 +134,15 @@ pub enum CallCommand {
         title: String,
     },
     MeetingTimer(MeetingTimerAction),
+    RequestControl,
+    CancelControlRequest,
+    GiveControl {
+        mri: String,
+    },
+    AcceptControlRequest,
+    DenyControlRequest,
+    StopControl,
+    SendRemoteInput(RemoteInputEvent),
     Hangup,
     EndMeeting,
 }
@@ -242,6 +252,7 @@ pub enum CallUpdate {
     },
     MeetingTenant(String),
     MeetingTimer(MeetingTimerState),
+    RemoteControl(RemoteControlSnapshot),
     Notice(String),
 }
 

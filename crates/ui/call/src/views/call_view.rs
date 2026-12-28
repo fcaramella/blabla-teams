@@ -1015,6 +1015,167 @@ fn share_button(
         .into_any_element()
 }
 
+fn remote_control_banner(app: &Entity<AppState>, model: &CallModel) -> Option<AnyElement> {
+    model.local_share_source.as_ref()?;
+    let rc = &model.remote_control;
+    if rc.accessibility_missing {
+        return Some(
+            call_banner(
+                "call-rc-accessibility-banner",
+                theme::surface_raised(),
+                theme::text(),
+            )
+            .child(banner_text(tr(
+                "calls.remote_control.accessibility_missing",
+            )))
+            .into_any_element(),
+        );
+    }
+    if let Some(name) = rc.pending_requester_name.as_deref() {
+        let allow_app = app.clone();
+        let deny_app = app.clone();
+        return Some(
+            call_banner(
+                "call-rc-request-banner",
+                theme::accent(),
+                theme::on_accent(),
+            )
+            .child(banner_text(tr_args(
+                "calls.remote_control.request_from",
+                &HashMap::from([("name".to_owned(), name.to_owned())]),
+            )))
+            .child(
+                banner_buttons()
+                    .child(
+                        div()
+                            .id("call-rc-allow")
+                            .px(px(12.))
+                            .py(px(3.))
+                            .rounded_full()
+                            .bg(theme::on_accent())
+                            .text_color(theme::accent())
+                            .cursor_pointer()
+                            .hover(|b| b.opacity(0.9))
+                            .child(tr("calls.remote_control.allow"))
+                            .on_click(move |_, _, cx| {
+                                allow_app
+                                    .update(cx, |state, cx| state.accept_call_control_request(cx));
+                            }),
+                    )
+                    .child(
+                        div()
+                            .id("call-rc-deny")
+                            .px(px(12.))
+                            .py(px(3.))
+                            .rounded_full()
+                            .bg(theme::on_accent().opacity(0.2))
+                            .cursor_pointer()
+                            .hover(|b| b.opacity(0.9))
+                            .child(tr("calls.remote_control.deny"))
+                            .on_click(move |_, _, cx| {
+                                deny_app
+                                    .update(cx, |state, cx| state.deny_call_control_request(cx));
+                            }),
+                    ),
+            )
+            .into_any_element(),
+        );
+    }
+    if rc.state == calling::ControlState::RemoteControlling {
+        let stop_app = app.clone();
+        let name = rc.controller_name.as_deref().unwrap_or("");
+        return Some(
+            call_banner("call-rc-active-banner", theme::red(), theme::white())
+                .child(banner_text(tr_args(
+                    "calls.remote_control.controlled_by",
+                    &HashMap::from([("name".to_owned(), name.to_owned())]),
+                )))
+                .child(
+                    banner_buttons().child(
+                        div()
+                            .id("call-rc-take-back")
+                            .px(px(12.))
+                            .py(px(3.))
+                            .rounded_full()
+                            .bg(theme::white())
+                            .text_color(theme::red())
+                            .cursor_pointer()
+                            .hover(|b| b.opacity(0.9))
+                            .child(tr("calls.remote_control.take_back"))
+                            .on_click(move |_, _, cx| {
+                                stop_app.update(cx, |state, cx| state.stop_call_control(cx));
+                            }),
+                    ),
+                )
+                .into_any_element(),
+        );
+    }
+    if rc.state == calling::ControlState::WaitingForControlAck {
+        let stop_app = app.clone();
+        return Some(
+            call_banner(
+                "call-rc-waiting-banner",
+                theme::surface_raised(),
+                theme::text(),
+            )
+            .child(banner_text(tr("calls.remote_control.waiting_ack")))
+            .child(
+                banner_buttons().child(
+                    div()
+                        .id("call-rc-cancel-give")
+                        .px(px(12.))
+                        .py(px(3.))
+                        .rounded_full()
+                        .bg(theme::surface())
+                        .cursor_pointer()
+                        .hover(|b| b.opacity(0.9))
+                        .child(tr("calls.remote_control.cancel"))
+                        .on_click(move |_, _, cx| {
+                            stop_app.update(cx, |state, cx| state.stop_call_control(cx));
+                        }),
+                ),
+            )
+            .into_any_element(),
+        );
+    }
+    if !rc.capable_participants.is_empty() {
+        let mut buttons = banner_buttons();
+        for participant in &rc.capable_participants {
+            let give_app = app.clone();
+            let mri = participant.mri.clone();
+            buttons = buttons.child(
+                div()
+                    .id(SharedString::from(format!(
+                        "call-rc-give-{}",
+                        participant.data_source_id
+                    )))
+                    .px(px(10.))
+                    .py(px(3.))
+                    .rounded_full()
+                    .bg(theme::accent().opacity(0.15))
+                    .text_color(theme::accent())
+                    .cursor_pointer()
+                    .hover(|b| b.opacity(0.85))
+                    .child(participant.name.clone())
+                    .on_click(move |_, _, cx| {
+                        give_app.update(cx, |state, cx| state.give_call_control(mri.clone(), cx));
+                    }),
+            );
+        }
+        return Some(
+            call_banner(
+                "call-rc-give-banner",
+                theme::surface_raised(),
+                theme::text(),
+            )
+            .child(banner_text(tr("calls.remote_control.give_to")))
+            .child(buttons)
+            .into_any_element(),
+        );
+    }
+    None
+}
+
 fn sharing_banner(app: &Entity<AppState>, model: &CallModel, sound: bool) -> Option<AnyElement> {
     let label = model.local_share_source.as_ref()?.label();
     let sound_app = app.clone();
@@ -1786,6 +1947,7 @@ pub fn render_call_view(
             },
         )
         .children(sharing_banner(app, model, state.call_share_sound))
+        .children(remote_control_banner(app, model))
         .children(held_meeting_banner(app, state))
         .children(consult_banner(app, state));
     let (stage_banners, chrome_banners) = if fullscreen {

@@ -1305,6 +1305,21 @@ calls:
     spoken_language: Lingua parlata
     speaker_name: "Nome del relatore"
     stop_detail: "Il file viene salvato su OneDrive dell'organizzatore e il link viene condiviso nella chat della riunione."
+  remote_control:
+    accessibility_missing: "Abilita il permesso di Accessibilità in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità per concedere il controllo remoto"
+    active_controlling: "Controllo attivo"
+    allow: Consenti
+    allow_from: "Consenti a %{name} il controllo"
+    cancel: Annulla
+    controlled_by: "%{name} sta controllando il tuo schermo"
+    deny: Rifiuta
+    give_to: "Concedi controllo:"
+    request: Richiedi controllo
+    request_from: "%{name} chiede il controllo del tuo schermo"
+    request_sent: "Richiesta inviata…"
+    stop: Interrompi controllo
+    take_back: Riprendi controllo
+    waiting_ack: "In attesa di conferma del controllo…"
   stage:
     bring_back: Ripristina
     full_window_hint: Fai doppio clic o premi Esc per uscire dalla finestra intera

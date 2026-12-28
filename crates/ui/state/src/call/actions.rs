@@ -1106,6 +1106,8 @@ impl AppState {
         let app_icons = matches!(update, CallUpdate::ShareApps(_))
             .then(|| std::mem::take(&mut call.model.share_apps));
         call.model.apply(update);
+        let ensure_focus =
+            call.model.remote_control.state == calling::ControlState::LocalControlling;
         for image in app_icons
             .into_iter()
             .flatten()
@@ -1118,6 +1120,9 @@ impl AppState {
             if !kept.iter().any(|(_, shown)| Arc::ptr_eq(shown, &image)) {
                 cx.drop_image(image, None);
             }
+        }
+        if ensure_focus && self.call_stage_focus.is_none() {
+            self.call_stage_focus = Some(cx.focus_handle());
         }
         if call.model.someone_entered_the_lobby(&lobby_before)
             && call
@@ -1469,6 +1474,99 @@ impl AppState {
     pub fn stop_call_share(&mut self, _cx: &mut Context<Self>) {
         crate::diagnostics::record("calls: stop_call_share");
         self.send_call_command(CallCommand::StopShare);
+    }
+
+    pub fn request_call_control(&mut self, _cx: &mut Context<Self>) {
+        self.send_call_command(CallCommand::RequestControl);
+    }
+
+    pub fn cancel_call_control_request(&mut self, _cx: &mut Context<Self>) {
+        self.send_call_command(CallCommand::CancelControlRequest);
+    }
+
+    pub fn give_call_control(&mut self, mri: String, cx: &mut Context<Self>) {
+        if let Some(call) = &mut self.call {
+            call.control_picker_open = false;
+        }
+        self.send_call_command(CallCommand::GiveControl { mri });
+        cx.notify();
+    }
+
+    pub fn accept_call_control_request(&mut self, _cx: &mut Context<Self>) {
+        self.send_call_command(CallCommand::AcceptControlRequest);
+    }
+
+    pub fn deny_call_control_request(&mut self, _cx: &mut Context<Self>) {
+        self.send_call_command(CallCommand::DenyControlRequest);
+    }
+
+    pub fn stop_call_control(&mut self, _cx: &mut Context<Self>) {
+        if let Some(call) = &mut self.call {
+            call.last_remote_move = None;
+            call.last_remote_modifiers = gpui_kit::Modifiers::default();
+            call.control_picker_open = false;
+        }
+        self.send_call_command(CallCommand::StopControl);
+    }
+
+    pub fn sync_remote_modifiers(
+        &mut self,
+        modifiers: gpui_kit::Modifiers,
+        _cx: &mut Context<Self>,
+    ) {
+        let Some(call) = &mut self.call else {
+            return;
+        };
+        let prev = call.last_remote_modifiers;
+        call.last_remote_modifiers = modifiers;
+        let diffs = [
+            (16u8, prev.shift, modifiers.shift),
+            (17u8, prev.control, modifiers.control),
+            (18u8, prev.alt, modifiers.alt),
+            (91u8, prev.platform, modifiers.platform),
+        ];
+        for (vk_code, old, new) in diffs {
+            if old != new {
+                let _ = call.commands.send(CallCommand::SendRemoteInput(
+                    calling::RemoteInputEvent::Keyboard(calling::RemoteKeyboardEvent {
+                        code_type: 1,
+                        vk_code,
+                        key_up: !new,
+                        repeat: false,
+                    }),
+                ));
+            }
+        }
+    }
+
+    pub fn send_remote_input(&mut self, event: calling::RemoteInputEvent, _cx: &mut Context<Self>) {
+        if let calling::RemoteInputEvent::Mouse(mouse) = event
+            && mouse.kind == calling::RemoteMouseKind::Move
+        {
+            let now = Instant::now();
+            let min_gap = if mouse.button_down {
+                Duration::from_millis(30)
+            } else {
+                Duration::from_millis(50)
+            };
+            if let Some(call) = &mut self.call {
+                if call
+                    .last_remote_move
+                    .is_some_and(|prev| now.duration_since(prev) < min_gap)
+                {
+                    return;
+                }
+                call.last_remote_move = Some(now);
+            }
+        }
+        self.send_call_command(CallCommand::SendRemoteInput(event));
+    }
+
+    pub fn toggle_control_picker(&mut self, cx: &mut Context<Self>) {
+        if let Some(call) = &mut self.call {
+            call.control_picker_open = !call.control_picker_open;
+            cx.notify();
+        }
     }
 
     /// Captures a thumbnail of every screen and window for the Share menu. Only when the menu

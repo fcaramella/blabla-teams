@@ -8,6 +8,7 @@ use crate::transfer::Replacement;
 const ACTIVE: &str = "active";
 const AUDIO: &str = "audio";
 const VIDEO: &str = "video";
+const DATA: &str = "data";
 const SCREEN: &str = "applicationsharing-video";
 const X_SCREEN: &str = "xapplicationsharing-video";
 const RECVONLY: &str = "recvonly";
@@ -168,6 +169,7 @@ pub struct Member {
     pub(crate) confirmed_at: u64,
     pub audio_sources: Vec<u32>,
     pub video_source: Option<u32>,
+    pub data_source_id: Option<u32>,
     pub screen_source: Option<u32>,
     pub screen_streams: Vec<ScreenStream>,
     pub streams: Vec<String>,
@@ -938,6 +940,23 @@ impl Roster {
             .map(|member| member.mri.clone())
             .collect()
     }
+
+    pub fn data_source_id_of(&self, mri: &str) -> Option<u32> {
+        self.members
+            .iter()
+            .find(|member| member.mri == mri)
+            .and_then(|member| member.data_source_id)
+    }
+
+    pub fn member_by_data_source_id(&self, source_id: u32) -> Option<&Member> {
+        self.members
+            .iter()
+            .find(|member| member.data_source_id == Some(source_id))
+    }
+
+    pub fn own_data_source_id(&self, own_mri: &str) -> Option<u32> {
+        self.data_source_id_of(own_mri)
+    }
 }
 
 /// The roster line of the call report. Teams sends roster updates for changes
@@ -1118,6 +1137,11 @@ fn member_from(mri: &str, participant: &Value, version: u64, previous: Option<&M
             (!on_hold)
                 .then(|| sending_source(&in_call, VIDEO))
                 .flatten()
+        },
+        data_source_id: if !has_endpoints {
+            previous.and_then(|member| member.data_source_id)
+        } else {
+            sending_source(&in_call, DATA)
         },
         screen_source: if !has_endpoints {
             (!on_hold)
@@ -2858,5 +2882,59 @@ mod tests {
                     source_id: Some(412),
                 })
         );
+    }
+
+    #[test]
+    fn parses_data_source_id_and_looks_up_by_mri_or_source_id() {
+        let mut roster = Roster::for_self("8:orgid:me");
+        roster.apply_snapshot(&json!({
+            "type": "MultiPartyEndpoint",
+            "sequenceNumber": 1,
+            "participants": {
+                "8:orgid:me": {
+                    "version": 1,
+                    "state": ACTIVE,
+                    "details": { "displayName": "Me" },
+                    "endpoints": {
+                        "ep-me": {
+                            "call": {
+                                "mediaStreams": [
+                                    { "type": "data", "direction": "sendrecv", "sourceId": 5001 }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "8:orgid:alice": {
+                    "version": 1,
+                    "state": ACTIVE,
+                    "details": { "displayName": "Alice" },
+                    "endpoints": {
+                        "ep-alice": {
+                            "call": {
+                                "mediaStreams": [
+                                    { "type": "data", "direction": "sendrecv", "sourceId": 6002 }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }));
+        assert_eq!(roster.own_data_source_id("8:orgid:me"), Some(5001));
+        assert_eq!(roster.data_source_id_of("8:orgid:alice"), Some(6002));
+        assert_eq!(
+            roster
+                .member_by_data_source_id(6002)
+                .map(|m| m.display_name.as_str()),
+            Some("Alice")
+        );
+        assert!(roster.member_by_data_source_id(9999).is_none());
+
+        // Reduced delta omitting endpoints retains data_source_id.
+        roster.apply(&delta(json!({
+            "8:orgid:alice": { "version": 2, "state": ACTIVE, "meetingRole": "presenter" }
+        })));
+        assert_eq!(roster.data_source_id_of("8:orgid:alice"), Some(6002));
     }
 }

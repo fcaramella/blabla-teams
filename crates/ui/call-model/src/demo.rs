@@ -936,7 +936,14 @@ async fn speak_until_hangup(
                 Some(
                     CallCommand::StartPortalShare(_)
                     | CallCommand::AbandonPortalShare { .. }
-                    | CallCommand::FinishPortalShare { .. },
+                    | CallCommand::FinishPortalShare { .. }
+                    | CallCommand::RequestControl
+                    | CallCommand::CancelControlRequest
+                    | CallCommand::GiveControl { .. }
+                    | CallCommand::AcceptControlRequest
+                    | CallCommand::DenyControlRequest
+                    | CallCommand::StopControl
+                    | CallCommand::SendRemoteInput(_),
                 ) => {}
                 Some(CallCommand::Hangup | CallCommand::EndMeeting) | None => {
                     end(&control, EndReason::LocalHangup);

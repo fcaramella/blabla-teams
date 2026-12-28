@@ -439,6 +439,21 @@ install:
   update_failed: "La búsqueda de actualizaciones ha fallado: %{detail}"
   download_failed: "La descarga de la actualización ha fallado: %{detail}"
 calls:
+  remote_control:
+    accessibility_missing: "Enable Accessibility permission in System Settings → Privacy & Security → Accessibility to give remote control"
+    active_controlling: "Controlling screen"
+    allow: "Allow"
+    allow_from: "Allow %{name} to control"
+    cancel: "Cancel"
+    controlled_by: "%{name} is controlling your screen"
+    deny: "Deny"
+    give_to: "Give control:"
+    request: "Request control"
+    request_from: "%{name} is requesting control of your screen"
+    request_sent: "Control requested…"
+    stop: "Stop control"
+    take_back: "Take back control"
+    waiting_ack: "Waiting for control confirmation…"
   notice:
     not_connected: Aún no hay conexión con Teams
     already_in_call: "Ya estás en una llamada"

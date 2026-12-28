@@ -4,12 +4,57 @@ const FIXED_HEADER: usize = 11;
 const START_FLAG: u8 = 0x80;
 const DATA_ID_MASK: u8 = 0x3f;
 const LENGTH_HIGH_MASK: u8 = 0x0f;
+pub const MAX_CHUNK_PAYLOAD: usize = 1200;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DataMessage {
     pub data_id: u8,
     pub source_id: u32,
     pub payload: Vec<u8>,
+}
+
+/// Frames outgoing payloads with the Teams `main-channel` SCTP data channel header.
+#[derive(Debug, Default)]
+pub struct Packetizer {
+    seq: u16,
+}
+
+impl Packetizer {
+    pub fn frame(
+        &mut self,
+        data_id: u8,
+        source_id: u32,
+        recipients: &[u32],
+        payload: &[u8],
+    ) -> Vec<Vec<u8>> {
+        let recipients = &recipients[..recipients.len().min(u8::MAX as usize)];
+        let header_len = FIXED_HEADER + 4 * recipients.len();
+        let chunks: Vec<&[u8]> = if payload.is_empty() {
+            vec![&[]]
+        } else {
+            payload.chunks(MAX_CHUNK_PAYLOAD).collect()
+        };
+        let total = chunks.len();
+        let mut frames = Vec::with_capacity(total);
+        for (i, chunk) in chunks.into_iter().enumerate() {
+            let mut bytes = Vec::with_capacity(header_len + chunk.len());
+            bytes.push(0x10 | (((header_len >> 8) & 0x0f) as u8));
+            bytes.push((header_len & 0xff) as u8);
+            let start = if i == 0 { START_FLAG } else { 0 };
+            bytes.push((data_id & DATA_ID_MASK) | start);
+            bytes.extend_from_slice(&self.seq.to_be_bytes());
+            self.seq = self.seq.wrapping_add(1);
+            bytes.push((total - 1 - i).min(u8::MAX as usize) as u8);
+            bytes.extend_from_slice(&source_id.to_be_bytes());
+            bytes.push(recipients.len() as u8);
+            for recipient in recipients {
+                bytes.extend_from_slice(&recipient.to_be_bytes());
+            }
+            bytes.extend_from_slice(chunk);
+            frames.push(bytes);
+        }
+        frames
+    }
 }
 
 #[derive(Default)]
@@ -155,5 +200,52 @@ mod tests {
         bytes.extend_from_slice(b"body");
         let message = Depacketizer::default().push(&bytes).unwrap();
         assert_eq!(message.payload, b"body");
+    }
+
+    #[test]
+    fn packetizer_single_and_multi_fragment_round_trip() {
+        let mut p = Packetizer::default();
+        let mut d = Depacketizer::default();
+
+        let small = b"{\"action\":0}";
+        let frames = p.frame(1, 42, &[99], small);
+        assert_eq!(frames.len(), 1);
+        assert_eq!(
+            d.push(&frames[0]),
+            Some(DataMessage {
+                data_id: 1,
+                source_id: 42,
+                payload: small.to_vec(),
+            })
+        );
+
+        let large: Vec<u8> = (0..2600).map(|i| (i % 251) as u8).collect();
+        let frames = p.frame(2, 77, &[10, 20], &large);
+        assert_eq!(frames.len(), 3);
+        let mut out = None;
+        for f in frames {
+            out = d.push(&f);
+        }
+        assert_eq!(
+            out,
+            Some(DataMessage {
+                data_id: 2,
+                source_id: 77,
+                payload: large,
+            })
+        );
+    }
+
+    #[test]
+    fn packetizer_wraps_sequence_numbers() {
+        let mut p = Packetizer { seq: u16::MAX };
+        let mut d = Depacketizer::default();
+        let large = vec![0xab; MAX_CHUNK_PAYLOAD + 10];
+        let frames = p.frame(1, 1, &[2], &large);
+        assert_eq!(frames.len(), 2);
+        assert_eq!(u16::from_be_bytes([frames[0][3], frames[0][4]]), u16::MAX);
+        assert_eq!(u16::from_be_bytes([frames[1][3], frames[1][4]]), 0);
+        assert!(d.push(&frames[0]).is_none());
+        assert_eq!(d.push(&frames[1]).unwrap().payload, large);
     }
 }

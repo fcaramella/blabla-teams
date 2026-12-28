@@ -945,7 +945,11 @@ pub(super) async fn on_command(
             {
                 // While a stop waits, the running change may already withdraw this line.
                 match s.local_video.start_share(&source) {
-                    Ok(()) => announce_share(control, &source),
+                    Ok(()) => {
+                        s.remote_input.set_share_source(Some(source.clone()));
+                        announce_share(control, &source);
+                        super::remote_control_drive::sync_remote_control(s, control, timeline);
+                    }
                     Err(error) => control.send(CallUpdate::Notice(notice_with_detail(
                         SHARING_START_NOTICE,
                         error,
@@ -977,7 +981,9 @@ pub(super) async fn on_command(
             } else if direct {
                 match s.local_video.start_share(&source) {
                     Ok(()) => {
+                        s.remote_input.set_share_source(Some(source.clone()));
                         announce_share(control, &source);
+                        super::remote_control_drive::sync_remote_control(s, control, timeline);
                         sync_share_software_audio(s, options, live, control, timeline);
                         match offer_same_peer(
                             &s.current,
@@ -1071,7 +1077,9 @@ pub(super) async fn on_command(
                                 &s.own_mri,
                             );
                         }
+                        s.remote_input.set_share_source(Some(source.clone()));
                         announce_share(control, &source);
+                        super::remote_control_drive::sync_remote_control(s, control, timeline);
                         tell_mixer_share(s, timeline);
                         sync_share_software_audio(s, options, live, control, timeline);
                     }
@@ -1784,7 +1792,65 @@ pub(super) async fn on_command(
                 }
             }
         }
+        Some(CallCommand::RequestControl) => {
+            let outputs = s.remote_control.request_control(std::time::Instant::now());
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
+        Some(CallCommand::CancelControlRequest) => {
+            let outputs = s.remote_control.cancel_request();
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
+        Some(CallCommand::GiveControl { mri }) => {
+            if !super::remote_control_drive::can_accept_as_sharer(s) {
+                #[cfg(target_os = "macos")]
+                crate::remote_input::prompt_accessibility_permission();
+                control.send(CallUpdate::Notice(
+                    "Abilita il permesso di Accessibilità in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità per concedere il controllo.".into(),
+                ));
+                return Ok(DriveStep::Stay);
+            }
+            let outputs = s
+                .remote_control
+                .give_control(&mri, &s.roster, std::time::Instant::now());
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
+        Some(CallCommand::AcceptControlRequest) => {
+            if !super::remote_control_drive::can_accept_as_sharer(s) {
+                #[cfg(target_os = "macos")]
+                crate::remote_input::prompt_accessibility_permission();
+                control.send(CallUpdate::Notice(
+                    "Abilita il permesso di Accessibilità in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità per concedere il controllo.".into(),
+                ));
+                return Ok(DriveStep::Stay);
+            }
+            let outputs = s.remote_control.accept_request(std::time::Instant::now());
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
+        Some(CallCommand::DenyControlRequest) => {
+            let outputs = s.remote_control.deny_request();
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
+        Some(CallCommand::StopControl) => {
+            super::remote_control_drive::stop_remote_control(s, control, timeline);
+        }
+        Some(CallCommand::SendRemoteInput(event)) => {
+            let outputs = s.remote_control.send_local_input(event);
+            super::remote_control_drive::apply_remote_control_outputs(
+                s, outputs, control, timeline,
+            );
+        }
         Some(CallCommand::EndMeeting) => {
+            super::remote_control_drive::stop_remote_control(s, control, timeline);
             silence_for_hold(true, true, live.audio.as_ref(), s.software_audio.as_ref());
             control.command_done();
             stop_local_publish(
@@ -1828,6 +1894,7 @@ pub(super) async fn hangup(
     timeline: &Timeline,
     state: &mut CallState,
 ) -> DriveStep {
+    super::remote_control_drive::stop_remote_control(s, control, timeline);
     // The window closes now, so nobody may hear the user during the steps below.
     silence_for_hold(true, true, live.audio.as_ref(), s.software_audio.as_ref());
     control.command_done();

@@ -1305,6 +1305,21 @@ calls:
     spoken_language: Konuşma dili
     speaker_name: "Konuşmacı adı"
     stop_detail: Dosya düzenleyenin OneDrive'ına kaydedilir ve bağlantı toplantı sohbetine gelir.
+  remote_control:
+    accessibility_missing: "Enable Accessibility permission in System Settings → Privacy & Security → Accessibility to give remote control"
+    active_controlling: "Controlling screen"
+    allow: "Allow"
+    allow_from: "Allow %{name} to control"
+    cancel: "Cancel"
+    controlled_by: "%{name} is controlling your screen"
+    deny: "Deny"
+    give_to: "Give control:"
+    request: "Request control"
+    request_from: "%{name} is requesting control of your screen"
+    request_sent: "Control requested…"
+    stop: "Stop control"
+    take_back: "Take back control"
+    waiting_ack: "Waiting for control confirmation…"
   stage:
     bring_back: Geri getir
     full_window_hint: Tam pencereden çıkmak için çift tıklayın veya Esc'ye basın

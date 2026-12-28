@@ -74,6 +74,8 @@ pub mod push;
 pub mod reaction;
 pub mod recording;
 pub mod relay;
+pub mod remote_control;
+pub mod remote_input;
 pub mod renegotiation;
 pub mod ring;
 pub mod roster;
@@ -140,6 +142,12 @@ pub use organizer::{MeetingCapability, Modality, RecorderOption, modality_allowe
 pub use push::Caller;
 pub use reaction::{Reaction, ReactionEvent};
 pub use recording::{RecordingKind, StopScope};
+pub use remote_control::{
+    CONTROL_DATA_ID, ControlRole, ControlState, PROTOCOL_DATA_ID, RemoteControlParticipant,
+    RemoteControlSnapshot, RemoteInputEvent, RemoteKeyboardEvent, RemoteMouseButton,
+    RemoteMouseEvent, RemoteMouseKind, gpui_key_to_vk, modifier_release_events,
+};
+pub use remote_input::{accessibility_trusted, prompt_accessibility_permission};
 pub use renegotiation::MediaPath;
 pub use ring::{RING_TIMEOUT, RingEnd, RingSignal, RingState};
 pub use roster::{AttendeeLimits, MeetingRole, PublishedState, RaisedHand, RosterEntry, Spotlight};

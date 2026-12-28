@@ -51,6 +51,8 @@ pub(super) fn settle_ended_share(
     control: &mut CallControl,
     timeline: &Timeline,
 ) {
+    s.remote_input.set_share_source(None);
+    super::remote_control_drive::stop_remote_control(s, control, timeline);
     s.share_takeover.on_local_share_stopped();
     s.share_carry = ShareCarry::Idle;
     sync_share_software_audio(s, options, live, control, timeline);

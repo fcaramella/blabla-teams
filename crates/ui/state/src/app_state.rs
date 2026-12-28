@@ -245,6 +245,8 @@ impl Mode {
 pub struct AppState {
     /// The account whose session this state shows: its folders, browser and keyring entries.
     pub account: Account,
+    /// Focus handle for the screen-share stage while remotely controlling a presenter's screen.
+    pub call_stage_focus: Option<FocusHandle>,
     /// The cache the `--database` flag names. Such a run is not held to one instance per account.
     pub database: Option<std::path::PathBuf>,
     /// The session's sign-in browser: managed Chrome or Firefox on Linux and macOS, WebView2
@@ -828,6 +830,7 @@ impl AppState {
         };
         let mut state = AppState {
             account: Account::default(),
+            call_stage_focus: None,
             database: None,
             browser: None,
             #[cfg(windows)]

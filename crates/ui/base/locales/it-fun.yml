@@ -1305,6 +1305,21 @@ calls:
     spoken_language: Lingua parlata
     speaker_name: "Nome del relatore"
     stop_detail: "Il file viene salvato su OneDrive dell'organizzatore e il link viene condiviso nella chat della riunione."
+  remote_control:
+    accessibility_missing: "Dai il permesso di Accessibilità in Impostazioni di Sistema → Privacy e sicurezza → Accessibilità per far toccare il tuo schermo"
+    active_controlling: "Hai il volante"
+    allow: Vai pure
+    allow_from: "Passa il mouse a %{name}"
+    cancel: Annulla
+    controlled_by: "%{name} ha il volante del tuo schermo"
+    deny: Anche no
+    give_to: "Passa il volante:"
+    request: Chiedi il volante
+    request_from: "%{name} vuole prendere il controllo del tuo schermo"
+    request_sent: "Richiesta inviata…"
+    stop: Molla il volante
+    take_back: Riprendi il volante
+    waiting_ack: "Aspetto che accetti il volante…"
   stage:
     bring_back: Ripristina
     full_window_hint: Fai doppio clic o premi Esc per uscire dalla finestra intera

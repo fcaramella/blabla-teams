@@ -1651,6 +1651,7 @@ pub(super) async fn on_callback(
                     timeline.record("roster", line);
                 }
                 control.send(CallUpdate::Roster(entries));
+                super::remote_control_drive::sync_remote_control(s, control, timeline);
                 follow_roster_consent(s, live, control, timeline);
                 let own_server_muted = s
                     .roster
@@ -2349,16 +2350,46 @@ pub(super) async fn on_peer_event(
                 live.video_counters.clone(),
             ));
         }
+        PeerEvent::DataChannelOpen => {
+            timeline.record("data channel", "main-channel open");
+            super::remote_control_drive::sync_remote_control(s, control, timeline);
+        }
         PeerEvent::Data(frame) => {
-            if let Some(message) = s.depacketizer.push(&frame)
-                && message.data_id == CAPTIONS_DATA_ID
-            {
-                for entry in parse_caption_message(&message.payload) {
-                    if s.caption_flow.text_arrived() {
-                        s.caption_deadline = None;
-                        control.send(CallUpdate::Captions(CaptionState::On));
+            if let Some(message) = s.depacketizer.push(&frame) {
+                match message.data_id {
+                    CAPTIONS_DATA_ID => {
+                        for entry in parse_caption_message(&message.payload) {
+                            if s.caption_flow.text_arrived() {
+                                s.caption_deadline = None;
+                                control.send(CallUpdate::Captions(CaptionState::On));
+                            }
+                            control.send(CallUpdate::Caption(named_caption(entry, &s.roster)));
+                        }
                     }
-                    control.send(CallUpdate::Caption(named_caption(entry, &s.roster)));
+                    PROTOCOL_DATA_ID => {
+                        let can_accept = super::remote_control_drive::can_accept_as_sharer(s);
+                        let outputs = s.remote_control.on_protocol(
+                            message.source_id,
+                            &message.payload,
+                            &s.roster,
+                            can_accept,
+                            std::time::Instant::now(),
+                        );
+                        super::remote_control_drive::apply_remote_control_outputs(
+                            s, outputs, control, timeline,
+                        );
+                    }
+                    CONTROL_DATA_ID => {
+                        let outputs = s.remote_control.on_control_input(
+                            message.source_id,
+                            &message.payload,
+                            std::time::Instant::now(),
+                        );
+                        super::remote_control_drive::apply_remote_control_outputs(
+                            s, outputs, control, timeline,
+                        );
+                    }
+                    _ => {}
                 }
             }
         }

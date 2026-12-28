@@ -314,6 +314,7 @@ pub(super) async fn on_stats(
             inbound_packets: snapshot.inbound_packets,
             outbound_packets: snapshot.outbound_packets,
         });
+        super::remote_control_drive::tick_remote_control(s, control, timeline);
         record_compositor_events(&s.local_video, timeline);
         timeline.record(
                         "stats",

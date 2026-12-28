@@ -20,6 +20,7 @@ mod recovery;
 #[cfg(test)]
 #[path = "tests/recovery_drive.rs"]
 mod recovery_drive;
+mod remote_control_drive;
 #[cfg(test)]
 #[path = "tests/screen_loopback.rs"]
 mod screen_loopback;
@@ -81,7 +82,7 @@ use crate::captions::{
     parse_caption_message,
 };
 use crate::control::{CallCommand, CallControl, CallUpdate, Progress};
-use crate::data_channel::Depacketizer;
+use crate::data_channel::{Depacketizer, Packetizer};
 use crate::device_watch::{self, Debounce};
 use crate::devices::{self, AppliedDevice, AudioDevice, DeviceChoice, Flow, Reselect};
 use crate::diagnostics::{CallDiagnostics, StatsSample};
@@ -124,6 +125,8 @@ use crate::outcome::{embedded_end, failed_participant_count, outcome_summary};
 use crate::push::CallNotification;
 use crate::recording::{Consent, RecordingPlan, RecordingStatus};
 use crate::relay::{DEFAULT_RELAY_HOST, RelayGrant};
+use crate::remote_control::{CONTROL_DATA_ID, PROTOCOL_DATA_ID, RemoteControlSession};
+use crate::remote_input::RemoteInputInjector;
 use crate::renegotiation::{MediaAction, MediaNegotiator, MediaPath, RejectedOffer};
 use crate::roster::{Roster, RosterReport, direct_roster};
 use crate::screen::{
