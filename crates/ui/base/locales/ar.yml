@@ -349,6 +349,8 @@ settings:
     schedule: "جدولة"
     spellcheck: فحص الإملاء
     spellcheck_detail: "ضع خطاً تحت الكلمات الخاطئة إملائياً في مربع الكتابة"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: اللغات
     spellcheck_languages_detail: القواميس التي يفتقر إليها النظام تُنزّل من GitHub (wooorm/dictionaries)
     spellcheck_download_failed: "تعذّر التنزيل: %{languages}"

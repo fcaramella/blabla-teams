@@ -349,6 +349,8 @@ settings:
     schedule: "Planla"
     spellcheck: "Yazım denetimi"
     spellcheck_detail: "Yazma kutusunda yanlış yazılan sözcüklerin altını çiz"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: "Diller"
     spellcheck_languages_detail: "Sistemde bulunmayan sözlükler GitHub'dan (wooorm/dictionaries) indirilir."
     spellcheck_download_failed: "İndirilemeyen diller: %{languages}"

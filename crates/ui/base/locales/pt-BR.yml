@@ -349,6 +349,8 @@ settings:
     schedule: Agendar
     spellcheck: "Verificação ortográfica"
     spellcheck_detail: "Sublinhar palavras com erros ortográficos na caixa de composição"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: "Idiomas"
     spellcheck_languages_detail: "Os dicionários que faltam no sistema são baixados do GitHub (wooorm/dictionaries)"
     spellcheck_download_failed: "Não foi possível baixar: %{languages}"

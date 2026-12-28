@@ -349,6 +349,8 @@ settings:
     schedule: Planen
     spellcheck: Rechtschreibprüfung
     spellcheck_detail: Falsch geschriebene Wörter im Eingabefeld unterstreichen
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: Sprachen
     spellcheck_languages_detail: Wörterbücher, die das System nicht hat, werden von GitHub (wooorm/dictionaries) geladen
     spellcheck_download_failed: "Download fehlgeschlagen: %{languages}"

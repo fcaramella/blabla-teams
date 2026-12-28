@@ -158,6 +158,7 @@ pub fn render(
 fn spellcheck_rows(app: &Entity<AppState>, cx: &App) -> Vec<AnyElement> {
     let spellcheck = &app.read(cx).spellcheck;
     let enabled = spellcheck.enabled;
+    let autocorrect = spellcheck.autocorrect;
     let toggle_app = app.clone();
     let toggle = toggle_row(
         "settings-spellcheck",
@@ -170,8 +171,30 @@ fn spellcheck_rows(app: &Entity<AppState>, cx: &App) -> Vec<AnyElement> {
         toggle_app.update(cx, |state, cx| state.set_spellcheck_enabled(!enabled, cx))
     })
     .into_any_element();
+    let mut rows = vec![toggle];
+    #[cfg(target_os = "macos")]
+    {
+        let autocorrect_app = app.clone();
+        rows.push(
+            toggle_row(
+                "settings-spellcheck-autocorrect",
+                tr("settings.general.autocorrect"),
+                tr("settings.general.autocorrect_detail"),
+                theme::text_muted(),
+                autocorrect,
+            )
+            .on_click(move |_, _, cx| {
+                autocorrect_app.update(cx, |state, cx| {
+                    state.set_autocorrect_enabled(!autocorrect, cx)
+                })
+            })
+            .into_any_element(),
+        );
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = autocorrect;
     if !enabled {
-        return vec![toggle];
+        return rows;
     }
     let failed: Vec<String> = spellcheck
         .failed
@@ -186,15 +209,15 @@ fn spellcheck_rows(app: &Entity<AppState>, cx: &App) -> Vec<AnyElement> {
             &[("languages", &failed.join(", "))],
         )
     };
-    vec![
-        toggle,
+    rows.push(
         control_row(
             tr("settings.general.spellcheck_languages"),
             detail,
             spellcheck_chips(app, cx),
         )
         .into_any_element(),
-    ]
+    );
+    rows
 }
 
 fn language_chip(label: String, remove: Option<(String, Entity<AppState>)>) -> Div {

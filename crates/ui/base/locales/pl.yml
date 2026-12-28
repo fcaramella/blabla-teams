@@ -349,6 +349,8 @@ settings:
     schedule: "Zaplanuj"
     spellcheck: Sprawdzanie pisowni
     spellcheck_detail: Podkreślaj błędnie napisane słowa w polu tworzenia wiadomości
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: Języki
     spellcheck_languages_detail: Słowniki, których brakuje w systemie, są pobierane z GitHuba (wooorm/dictionaries)
     spellcheck_download_failed: "Nie udało się pobrać: %{languages}"

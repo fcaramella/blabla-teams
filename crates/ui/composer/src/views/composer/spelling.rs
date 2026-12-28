@@ -399,6 +399,10 @@ fn run_macos_typing_aid(
 ) -> Option<(Range<usize>, String)> {
     use crate::spellcheck::macos;
 
+    let spellcheck = &app.read(cx).spellcheck;
+    if !spellcheck.autocorrect {
+        return None;
+    }
     let settings = macos::system_settings();
     if !settings.autocorrect
         && !settings.auto_capitalize
@@ -418,7 +422,7 @@ fn run_macos_typing_aid(
             &empty_replacements
         }
     };
-    let spellcheck = &app.read(cx).spellcheck;
+    let allowed_languages = &spellcheck.languages;
     macos::substitute(
         text,
         cursor,
@@ -427,7 +431,7 @@ fn run_macos_typing_aid(
         spellcheck.enabled,
         settings,
         replacements,
-        macos::correction,
+        |text, range| macos::correction(text, range, allowed_languages),
     )
 }
 

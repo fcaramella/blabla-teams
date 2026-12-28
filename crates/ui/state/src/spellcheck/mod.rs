@@ -13,12 +13,14 @@ pub use checker::{Speller, words};
 pub use dictionaries::{DictionaryFiles, decode, download, load, locate};
 
 const ENABLED_KEY: &str = "spellcheck.enabled";
+const AUTOCORRECT_KEY: &str = "spellcheck.autocorrect";
 const LANGUAGES_KEY: &str = "spellcheck.languages";
 const WORDS_KEY: &str = "spellcheck.words";
 
 #[derive(Default)]
 pub struct SpellcheckState {
     pub enabled: bool,
+    pub autocorrect: bool,
     pub languages: Vec<String>,
     pub own_words: HashSet<String>,
     pub speller: Option<Arc<Speller>>,
@@ -51,6 +53,19 @@ pub fn load_enabled(store: &store::Store) -> bool {
 pub fn save_enabled(store: &store::Store, enabled: bool) {
     if let Err(error) = store.set_meta(ENABLED_KEY, if enabled { "1" } else { "0" }) {
         log::warn!("saving {ENABLED_KEY} failed: {error}");
+    }
+}
+
+/// Separate from red underlines (`spellcheck.enabled`): controls macOS automatic typing aids
+/// (autocorrect, auto-capitalization, double-space period, text replacements). Defaults to off
+/// so words are never rewritten unexpectedly while typing.
+pub fn load_autocorrect(store: &store::Store) -> bool {
+    store.meta(AUTOCORRECT_KEY).ok().flatten().as_deref() == Some("1")
+}
+
+pub fn save_autocorrect(store: &store::Store, enabled: bool) {
+    if let Err(error) = store.set_meta(AUTOCORRECT_KEY, if enabled { "1" } else { "0" }) {
+        log::warn!("saving {AUTOCORRECT_KEY} failed: {error}");
     }
 }
 

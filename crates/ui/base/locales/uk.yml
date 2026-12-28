@@ -349,6 +349,8 @@ settings:
     schedule: "Запланувати"
     spellcheck: "Перевірка орфографії"
     spellcheck_detail: "Підкреслювати слова з помилками в полі введення"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: "Мови"
     spellcheck_languages_detail: "Словники, яких немає в системі, завантажуються з GitHub (wooorm/dictionaries)"
     spellcheck_download_failed: "Не вдалося завантажити: %{languages}"

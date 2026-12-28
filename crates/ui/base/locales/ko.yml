@@ -349,6 +349,8 @@ settings:
     schedule: "예약"
     spellcheck: "맞춤법 검사"
     spellcheck_detail: "작성 상자에서 맞춤법이 틀린 단어에 밑줄을 표시합니다"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: "언어"
     spellcheck_languages_detail: "시스템에 없는 사전은 GitHub(wooorm/dictionaries)에서 다운로드합니다"
     spellcheck_download_failed: "다운로드하지 못했습니다: %{languages}"

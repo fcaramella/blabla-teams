@@ -349,6 +349,8 @@ settings:
     schedule: "排程"
     spellcheck: 拼字檢查
     spellcheck_detail: 在撰寫方塊中為拼錯的單字加上底線
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: 語言
     spellcheck_languages_detail: 系統缺少的字典會從 GitHub (wooorm/dictionaries) 下載
     spellcheck_download_failed: "無法下載：%{languages}"

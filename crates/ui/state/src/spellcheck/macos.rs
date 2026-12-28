@@ -372,8 +372,27 @@ pub fn system_settings() -> SystemSettings {
     }
 }
 
+/// Returns whether a language tag detected by macOS `NSSpellChecker` (e.g. `"it"`, `"en_US"`)
+/// matches one of the spellcheck languages configured in the app (e.g. `"it-IT"`, `"en-US"`).
+pub fn language_matches(detected: &str, configured: &[String]) -> bool {
+    let detected = detected.trim().replace('_', "-").to_ascii_lowercase();
+    if detected.is_empty() || detected == "multilingual" {
+        return false;
+    }
+    let detected_primary = detected.split('-').next().unwrap_or("");
+    configured.iter().any(|code| {
+        let code = code.trim().replace('_', "-").to_ascii_lowercase();
+        let code_primary = code.split('-').next().unwrap_or("");
+        code == detected || (!detected_primary.is_empty() && code_primary == detected_primary)
+    })
+}
+
 #[cfg(target_os = "macos")]
-pub fn correction(text: &str, word_range: Range<usize>) -> Option<String> {
+pub fn correction(
+    text: &str,
+    word_range: Range<usize>,
+    allowed_languages: &[String],
+) -> Option<String> {
     use objc2_app_kit::NSSpellChecker;
     use objc2_foundation::{NSRange, NSString};
 
@@ -385,7 +404,11 @@ pub fn correction(text: &str, word_range: Range<usize>) -> Option<String> {
     let language = checker
         .languageForWordRange_inString_orthography(ns_range, &ns_text, None)
         .unwrap_or_else(|| checker.language());
-    if language.to_string() == "Multilingual" {
+    let detected = language.to_string();
+    if detected == "Multilingual" {
+        return None;
+    }
+    if !allowed_languages.is_empty() && !language_matches(&detected, allowed_languages) {
         return None;
     }
     let suggested = checker.correctionForWordRange_inString_language_inSpellDocumentWithTag(
@@ -588,6 +611,17 @@ mod tests {
         assert!(!should_autocorrect("macOS", &own));
         assert!(!should_autocorrect("getUser", &own));
         assert!(!should_autocorrect("Contoso", &own));
+    }
+
+    #[test]
+    fn language_matches_checks_primary_subtag_and_rejects_multilingual() {
+        let configured = vec!["it-IT".to_owned(), "en-US".to_owned()];
+        assert!(super::language_matches("it", &configured));
+        assert!(super::language_matches("it_IT", &configured));
+        assert!(super::language_matches("en_GB", &configured));
+        assert!(!super::language_matches("fr", &configured));
+        assert!(!super::language_matches("Multilingual", &configured));
+        assert!(!super::language_matches("", &configured));
     }
 
     #[test]

@@ -349,6 +349,8 @@ settings:
     schedule: "Programma"
     spellcheck: Controllo ortografico
     spellcheck_detail: Sottolinea le parole con errori ortografici nella casella di composizione
+    autocorrect: "Correzione automatica (macOS)"
+    autocorrect_detail: "Autocorrezione (solo nelle lingue configurate), maiuscola automatica, doppio spazio e sostituzioni testo di macOS"
     spellcheck_languages: Lingue
     spellcheck_languages_detail: I dizionari mancanti nel sistema vengono scaricati da GitHub (wooorm/dictionaries)
     spellcheck_download_failed: "Impossibile scaricare: %{languages}"

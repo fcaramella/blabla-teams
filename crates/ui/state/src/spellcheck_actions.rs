@@ -13,6 +13,7 @@ impl AppState {
             app_base::ui_locale::effective_locale(app_base::ui_locale::load(&self.store));
         let state = &mut self.spellcheck;
         state.enabled = spellcheck::load_enabled(&self.store);
+        state.autocorrect = spellcheck::load_autocorrect(&self.store);
         state.languages = spellcheck::load_languages(&self.store, &[&os_tag, ui_locale]);
         state.own_words = spellcheck::load_own_words(&self.store);
     }
@@ -21,8 +22,9 @@ impl AppState {
     /// so that saving doesn't undo theirs.
     pub(crate) fn reload_spellcheck_settings(&mut self, cx: &mut Context<Self>) {
         let state = &self.spellcheck;
-        let (enabled, languages, own_words) = (
+        let (enabled, autocorrect, languages, own_words) = (
             state.enabled,
+            state.autocorrect,
             state.languages.clone(),
             state.own_words.clone(),
         );
@@ -30,6 +32,7 @@ impl AppState {
         let same_languages = self.spellcheck.languages == languages;
         if same_languages
             && self.spellcheck.enabled == enabled
+            && self.spellcheck.autocorrect == autocorrect
             && self.spellcheck.own_words == own_words
         {
             return;
@@ -97,6 +100,13 @@ impl AppState {
         if enabled {
             self.ensure_speller(cx);
         }
+        cx.emit(AppEvent::Spellcheck);
+        cx.notify();
+    }
+
+    pub fn set_autocorrect_enabled(&mut self, enabled: bool, cx: &mut Context<Self>) {
+        self.spellcheck.autocorrect = enabled;
+        spellcheck::save_autocorrect(&self.store, enabled);
         cx.emit(AppEvent::Spellcheck);
         cx.notify();
     }

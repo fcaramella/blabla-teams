@@ -349,6 +349,8 @@ settings:
     schedule: "Lên lịch"
     spellcheck: "Kiểm tra chính tả"
     spellcheck_detail: "Gạch chân từ sai chính tả trong khung soạn thảo"
+    autocorrect: "Automatic typing fixes (macOS)"
+    autocorrect_detail: "Autocorrect (limited to configured languages), auto-capitalization, double-space period and macOS text replacements"
     spellcheck_languages: "Ngôn ngữ"
     spellcheck_languages_detail: "Từ điển mà hệ thống không có sẽ được tải xuống từ GitHub (wooorm/dictionaries)"
     spellcheck_download_failed: "Không tải xuống được: %{languages}"
