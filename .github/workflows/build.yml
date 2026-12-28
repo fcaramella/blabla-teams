@@ -107,19 +107,9 @@ jobs:
           path: setup/*.exe
 
   macos:
-    name: macOS ${{ matrix.arch }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            target: aarch64-apple-darwin
-            runs-on: macos-15
-          - arch: x86_64
-            target: x86_64-apple-darwin
-            runs-on: macos-14
-    runs-on: ${{ matrix.runs-on }}
-    timeout-minutes: 90
+    name: macOS
+    runs-on: macos-15
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -129,17 +119,27 @@ jobs:
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          key: build-macos-${{ matrix.arch }}
+          key: build-macos
 
-      - name: Build
+      - name: Build Apple Silicon (arm64)
         env:
-          MACOS_TARGET: ${{ matrix.target }}
+          MACOS_TARGET: aarch64-apple-darwin
         run: scripts/build-macos.sh crates/app teams
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: teams-macos-${{ matrix.arch }}
-          path: target/${{ matrix.target }}/release/teams-macos.zip
+          name: teams-macos-arm64
+          path: target/aarch64-apple-darwin/release/teams-macos.zip
+
+      - name: Build Intel (x86_64)
+        env:
+          MACOS_TARGET: x86_64-apple-darwin
+        run: scripts/build-macos.sh crates/app teams
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: teams-macos-x86_64
+          path: target/x86_64-apple-darwin/release/teams-macos.zip
 
   release:
     name: Release
