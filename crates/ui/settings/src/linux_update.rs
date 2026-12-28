@@ -692,6 +692,9 @@ fn build_dialog(dialog: Dialog, window: &mut Window, cx: &mut App) -> Dialog {
                             .primary()
                             .label(tr("install.open_release"))
                             .on_click(move |_, window, cx| {
+                                #[cfg(any(target_os = "macos", windows))]
+                                let url = release_feed::LANDING_URL.to_owned();
+                                #[cfg(not(any(target_os = "macos", windows)))]
                                 let url = release_feed::release_page_url(&open);
                                 decline(&open, cx);
                                 set_stage(Stage::Idle, cx);

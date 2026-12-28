@@ -27,31 +27,23 @@ const RELEASES_URL: &str =
 #[cfg(test)]
 fn asset_suffix_for(os: &str, arch: &str) -> &'static str {
     match (os, arch) {
-        ("windows", "aarch64") => "-windows-arm64.exe",
-        ("windows", _) => "-windows-amd64.exe",
         ("linux", "aarch64") => "-linux-arm64",
         ("linux", _) => "-linux-amd64",
         _ => "-unsupported",
     }
 }
 
-#[cfg(all(windows, target_arch = "aarch64"))]
-const ASSET_SUFFIX: &str = "-windows-arm64.exe";
-#[cfg(all(windows, not(target_arch = "aarch64")))]
-const ASSET_SUFFIX: &str = "-windows-amd64.exe";
-#[cfg(windows)]
-const EXECUTABLE_MAGIC: &[u8] = b"MZ";
 #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
 const ASSET_SUFFIX: &str = "-linux-arm64";
 #[cfg(all(target_os = "linux", not(target_arch = "aarch64")))]
 const ASSET_SUFFIX: &str = "-linux-amd64";
 #[cfg(target_os = "linux")]
 const EXECUTABLE_MAGIC: &[u8] = b"\x7fELF";
-/// macOS and any other target still compile. The suffix matches no release asset,
-/// so the feed stays idle. macOS updates by replacing the `.app`, not a Mach-O in place.
-#[cfg(not(any(windows, target_os = "linux")))]
+/// Windows (W1 installer-only releases) and macOS (`.app` bundle via landing page / `install.sh`)
+/// notify the user and open the BlaBla Teams landing page instead of swapping binaries in place.
+#[cfg(not(target_os = "linux"))]
 const ASSET_SUFFIX: &str = "-unsupported";
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(not(target_os = "linux"))]
 const EXECUTABLE_MAGIC: &[u8] = b"\0unsupported";
 const PARTIAL_SUFFIX: &str = ".partial";
 const DOWNLOAD_CHUNK: usize = 64 * 1024;
@@ -158,6 +150,7 @@ pub fn is_prerelease_tag(tag: &str) -> bool {
 const RELEASE_PAGE: &str = "https://github.com/fcaramella/blabla-teams/releases/tag/";
 const RELEASE_FEED_URL: &str = "https://github.com/fcaramella/blabla-teams/releases.atom";
 const RELEASE_DOWNLOADS: &str = "https://github.com/fcaramella/blabla-teams/releases/download/";
+pub const LANDING_URL: &str = "https://fcaramella.github.io/blabla-teams/";
 
 /// The GitHub page for one tag. Installs that must not replace themselves open this.
 pub fn release_page_url(tag: &str) -> String {

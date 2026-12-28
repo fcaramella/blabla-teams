@@ -1,11 +1,22 @@
-# Builds BlaBla Teams for Windows (amd64 + arm64 + Inno Setup installers)
-# and macOS (Apple Silicon arm64 + Intel x86_64) and publishes a GitHub Release on `v*` tags.
+# Builds BlaBla Teams:
+# - Windows x64 & ARM64 Inno Setup installers ONLY (no duplicate bare .exe assets)
+# - macOS Apple Silicon (arm64) .app zip
+# - macOS Intel (x86_64) .app zip ONLY on request (workflow_dispatch input)
 name: Build
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      include_macos_intel:
+        description: "Build macOS Intel (x86_64) as well"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Optional tag to attach Intel/manual build to (leave empty for CI only)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -46,6 +57,7 @@ jobs:
         with:
           name: teams-windows-amd64
           path: target/release/teams.exe
+          retention-days: 1
 
   windows-arm:
     name: Windows ARM64
@@ -74,6 +86,7 @@ jobs:
         with:
           name: teams-windows-arm64
           path: target/release/teams.exe
+          retention-days: 1
 
   windows-setup:
     name: Windows setup
@@ -92,7 +105,7 @@ jobs:
       - name: Compile
         shell: pwsh
         env:
-          TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.12.0' }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || (inputs.release_tag != '' && inputs.release_tag || 'v0.12.0') }}
         run: |
           foreach ($arch in 'amd64', 'arm64') {
             $binary = "$PWD\dist\teams-windows-$arch\teams.exe"
@@ -105,11 +118,12 @@ jobs:
         with:
           name: teams-setup
           path: setup/*.exe
+          retention-days: 1
 
   macos:
     name: macOS
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -130,21 +144,25 @@ jobs:
         with:
           name: teams-macos-arm64
           path: target/aarch64-apple-darwin/release/teams-macos.zip
+          retention-days: 1
 
-      - name: Build Intel (x86_64)
+      - name: Build Intel (x86_64, on request)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos_intel }}
         env:
           MACOS_TARGET: x86_64-apple-darwin
         run: scripts/build-macos.sh crates/app teams
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_macos_intel }}
         with:
           name: teams-macos-x86_64
           path: target/x86_64-apple-darwin/release/teams-macos.zip
+          retention-days: 1
 
   release:
     name: Release
-    needs: [windows, windows-arm, windows-setup, macos]
-    if: always() && !cancelled() && startsWith(github.ref, 'refs/tags/v')
+    needs: [windows-setup, macos]
+    if: always() && !cancelled() && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -160,7 +178,7 @@ jobs:
       - name: Package
         id: package
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
           ver="${TAG#v}"
@@ -173,8 +191,6 @@ jobs:
               echo "missing $label" >&2
             fi
           }
-          take dist/teams-windows-amd64/teams.exe "release/blabla-teams-$ver-windows-amd64.exe" "windows-amd64"
-          take dist/teams-windows-arm64/teams.exe "release/blabla-teams-$ver-windows-arm64.exe" "windows-arm64"
           for arch in amd64 arm64; do
             setup="rusty-teams-$ver-windows-$arch-setup.exe"
             take "dist/teams-setup/$setup" "release/blabla-teams-$ver-windows-$arch-setup.exe" "windows-setup-$arch"
@@ -206,22 +222,23 @@ jobs:
 
           Client nativo Microsoft Teams in Rust (GPUI) con **Italiano Fun**, **Give / Take Control**, **AI locale (`agy`)**, soprannomi locali, export Markdown, temi dark/light, controlli menu bar macOS e pulizia cache media.
 
-          ### Prima apertura
-          - **macOS**: dopo aver trascinato `BlaBla Teams.app` in *Applicazioni*, esegui:
+          ### Aggiornamento rapido
+          - **Landing page**: https://fcaramella.github.io/blabla-teams/
+          - **macOS (installa/aggiorna in 1 comando)**:
             ```bash
-            xattr -cr "/Applications/BlaBla Teams.app"
+            curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | bash
             ```
-            *(Per concedere il controllo remoto abilita anche Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams.)*
-          - **Windows**: al primo avvio di SmartScreen clicca *Ulteriori informazioni → Esegui comunque*.
-
-          ### Download rapido
-          Pagina dedicata: https://fcaramella.github.io/blabla-teams/
+            *(Per concedere il controllo remoto abilita Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams.)*
+          - **Windows**: scarica `blabla-teams-__VER__-windows-amd64-setup.exe` (o `arm64-setup.exe`). Se SmartScreen avvisa, clicca *Ulteriori informazioni → Esegui comunque*.
           EOF
-          sed -i "s/__TAG__/${TAG}/g" notes.md
+          REAL_TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}"
+          VER="${REAL_TAG#v}"
+          sed -i "s/__TAG__/${REAL_TAG}/g; s/__VER__/${VER}/g" notes.md
 
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         if: steps.package.outputs.publish == 'true'
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
           files: release/*
           body_path: notes.md
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: false
