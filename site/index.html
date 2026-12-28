@@ -182,7 +182,7 @@
 
     .downloads {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
       margin: 24px 0 64px;
     }
@@ -190,12 +190,14 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 18px 18px 16px;
       text-decoration: none;
       color: inherit;
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
+      height: 100%;
       transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
     .dl-card:hover {
@@ -209,24 +211,39 @@
     }
     .dl-os {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+    }
+    .dl-os > span:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .dl-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .dl-sub { color: var(--muted); font-size: 0.85rem; }
-    .dl-action { margin-top: 8px; font-size: 0.88rem; font-weight: 600; color: var(--accent); }
+    .dl-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.4; }
+    .dl-action {
+      margin-top: auto;
+      padding-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
 
     section { margin-bottom: 64px; }
     h2 {
@@ -357,6 +374,39 @@
     }
     footer a { color: var(--muted); }
     footer a:hover { color: var(--text); }
+
+    @media (max-width: 1024px) {
+      .downloads {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      .wrap { padding: 24px 16px 56px; }
+      header {
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+      }
+      nav {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 4px;
+      }
+      nav a { font-size: 0.84rem; padding: 6px 10px; }
+      nav a.pill { margin-left: auto; }
+      .hero-icon { width: 76px; height: 76px; border-radius: 18px; }
+      .cta-primary { width: 100%; max-width: 340px; }
+      .stats { gap: 10px 16px; font-size: 0.82rem; }
+      section { margin-bottom: 48px; }
+    }
+    @media (max-width: 520px) {
+      .downloads,
+      .features,
+      .gallery,
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .cmd-box { font-size: 0.74rem; }
+    }
   </style>
 </head>
 <body>
@@ -400,7 +450,7 @@
 
     <section id="downloads" class="downloads">
       <a class="dl-card" data-platform="mac-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        <div class="dl-os"><span>macOS Apple Silicon</span><span class="dl-tag">M1–M4</span></div>
+        <div class="dl-os"><span>macOS Silicon</span><span class="dl-tag">M1–M4</span></div>
         <div class="dl-sub">.app compressa in .zip · macOS 14+</div>
         <div class="dl-action">Scarica macOS ARM64 →</div>
       </a>
@@ -415,9 +465,9 @@
         <div class="dl-action">Scarica Windows x64 →</div>
       </a>
       <a class="dl-card" data-platform="win-arm64" href="https://github.com/fcaramella/blabla-teams/releases/latest">
-        <div class="dl-os"><span>Windows ARM64</span><span class="dl-tag">Setup</span></div>
+        <div class="dl-os"><span>Windows ARM</span><span class="dl-tag">Setup</span></div>
         <div class="dl-sub">Installer guidato · Snapdragon / ARM</div>
-        <div class="dl-action">Scarica Windows ARM64 →</div>
+        <div class="dl-action">Scarica Win ARM64 →</div>
       </a>
     </section>
 
