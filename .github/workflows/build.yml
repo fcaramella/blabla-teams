@@ -201,8 +201,8 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          cat > notes.md <<EOF
-          ## BlaBla Teams ${TAG}
+          cat > notes.md <<'EOF'
+          ## BlaBla Teams __TAG__
 
           Client nativo Microsoft Teams in Rust (GPUI) con **Italiano Fun**, **Give / Take Control**, **AI locale (`agy`)**, soprannomi locali, export Markdown, temi dark/light, controlli menu bar macOS e pulizia cache media.
 
@@ -217,6 +217,7 @@ jobs:
           ### Download rapido
           Pagina dedicata: https://fcaramella.github.io/rusty-teams/
           EOF
+          sed -i "s/__TAG__/${TAG}/g" notes.md
 
       - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         if: steps.package.outputs.publish == 'true'
