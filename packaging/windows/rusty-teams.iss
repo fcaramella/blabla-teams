@@ -10,15 +10,15 @@
 
 [Setup]
 AppId={{5F0B7C0E-6B0B-4B7E-9C39-8E1D2B6A7C41}
-AppName=Rusty Teams
+AppName=BlaBla Teams
 AppVersion={#Version}
-AppVerName=Rusty Teams
-AppPublisher=Rusty Teams
-AppPublisherURL=https://rusty-teams.app
+AppVerName=BlaBla Teams
+AppPublisher=BlaBla Teams
+AppPublisherURL=https://fcaramella.github.io/rusty-teams/
 VersionInfoVersion={#Numbers}
 OutputBaseFilename=rusty-teams-{#Version}-windows-{#Arch}-setup
 PrivilegesRequired=lowest
-DefaultDirName={autopf}\Rusty Teams
+DefaultDirName={autopf}\BlaBla Teams
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 MinVersion=10.0
@@ -33,7 +33,7 @@ CloseApplications=force
 RestartApplications=no
 SetupIconFile=..\..\crates\app\assets\icon\teams-fast.ico
 UninstallDisplayIcon={app}\teams.exe
-UninstallDisplayName=Rusty Teams
+UninstallDisplayName=BlaBla Teams
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -60,7 +60,7 @@ Name: "zhtw"; MessagesFile: "compiler:Languages\ChineseTraditional.isl"
 #endif
 
 [CustomMessages]
-en.AppRunning=Rusty Teams is running. Close it and remove it?
+en.AppRunning=BlaBla Teams is running. Close it and remove it?
 en.DeleteData=Also delete your messages, settings and sign-in on this PC?%n%nThis cannot be undone. Your data in Microsoft Teams stays.
 ar.AppRunning=Rusty Teams قيد التشغيل. هل تريد إغلاقه وإزالته؟
 ar.DeleteData=هل تريد أيضًا حذف رسائلك وإعداداتك وتسجيل دخولك على هذا الكمبيوتر؟%n%nلا يمكن التراجع عن ذلك. تبقى بياناتك في Microsoft Teams.
@@ -68,7 +68,7 @@ de.AppRunning=Rusty Teams läuft gerade. Beenden und entfernen?
 de.DeleteData=Auch Ihre Nachrichten, Einstellungen und die Anmeldung auf diesem PC löschen?%n%nDas lässt sich nicht rückgängig machen. Ihre Daten in Microsoft Teams bleiben.
 fr.AppRunning=Rusty Teams est en cours d’exécution. Le fermer et le supprimer ?
 fr.DeleteData=Supprimer aussi vos messages, vos paramètres et votre connexion sur ce PC ?%n%nCette action est irréversible. Vos données dans Microsoft Teams sont conservées.
-it.AppRunning=Rusty Teams è in esecuzione. Chiuderlo e rimuoverlo?
+it.AppRunning=BlaBla Teams è in esecuzione. Chiuderlo e rimuoverlo?
 it.DeleteData=Eliminare anche i messaggi, le impostazioni e l’accesso su questo PC?%n%nL’operazione non può essere annullata. I dati in Microsoft Teams restano.
 ko.AppRunning=Rusty Teams가 실행 중입니다. 종료하고 제거할까요?
 ko.DeleteData=이 PC의 메시지, 설정, 로그인 정보도 삭제할까요?%n%n이 작업은 되돌릴 수 없습니다. Microsoft Teams의 데이터는 유지됩니다.
@@ -105,11 +105,11 @@ Type: files; Name: "{app}\update\version.txt"
 Source: "{#Binary}"; DestDir: "{app}"; DestName: "teams.exe"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Rusty Teams"; Filename: "{app}\teams.exe"
-Name: "{autodesktop}\Rusty Teams"; Filename: "{app}\teams.exe"; Tasks: desktopicon
+Name: "{autoprograms}\BlaBla Teams"; Filename: "{app}\teams.exe"
+Name: "{autodesktop}\BlaBla Teams"; Filename: "{app}\teams.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\teams.exe"; Description: "{cm:LaunchProgram,Rusty Teams}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\teams.exe"; Description: "{cm:LaunchProgram,BlaBla Teams}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
 ; What the app and its update put beside the binary.

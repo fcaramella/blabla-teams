@@ -18,9 +18,9 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>Rusty Teams</string>
+    <string>BlaBla Teams</string>
     <key>CFBundleDisplayName</key>
-    <string>Rusty Teams</string>
+    <string>BlaBla Teams</string>
     <key>CFBundleIdentifier</key>
     <string>app.rusty-teams.teams</string>
     <key>CFBundleExecutable</key>
@@ -50,15 +50,15 @@ cat > "$app/Contents/Info.plist" <<PLIST
         </dict>
     </array>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Rusty Teams uses your microphone for calls.</string>
+    <string>BlaBla Teams uses your microphone for calls.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Rusty Teams uses your camera for video calls.</string>
+    <string>BlaBla Teams uses your camera for video calls.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Rusty Teams shares your screen in meetings.</string>
+    <string>BlaBla Teams shares your screen in meetings.</string>
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Rusty Teams shares your computer sound in meetings when you turn that on.</string>
+    <string>BlaBla Teams shares your computer sound in meetings when you turn that on.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Rusty Teams' sign-in browser uses Bluetooth to reach your phone when you sign in with a passkey.</string>
+    <string>BlaBla Teams' sign-in browser uses Bluetooth to reach your phone when you sign in with a passkey.</string>
 </dict>
 </plist>
 PLIST
