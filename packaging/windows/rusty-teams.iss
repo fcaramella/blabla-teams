@@ -35,7 +35,7 @@ SetupIconFile=..\..\crates\app\assets\icon\teams-fast.ico
 UninstallDisplayIcon={app}\teams.exe
 UninstallDisplayName=BlaBla Teams
 WizardStyle=modern
-Compression=lzma2/max
+Compression=lzma2/normal
 SolidCompression=yes
 
 [Languages]

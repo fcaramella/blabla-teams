@@ -42,8 +42,20 @@ runs:
     # Background effects ship as an embedded DLL, see tools/onnxruntime-dll.
     # The path must be absolute: the calling build script reads it from crates/calling,
     # and `cygpath -m` leaves a relative path like tools/onnxruntime-dll unchanged.
+    - name: Cache embedded onnxruntime.dll
+      id: onnx-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: tools/onnxruntime-dll/target/release/onnxruntime.dll
+        key: onnxruntime-dll-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/onnxruntime-dll/**') }}
+
     - name: Build the embedded onnxruntime.dll
+      if: steps.onnx-cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
         (cd tools/onnxruntime-dll && RUSTFLAGS="-C target-feature=-crt-static" cargo build --release)
+
+    - name: Export CALLING_ONNXRUNTIME_DLL
+      shell: bash
+      run: |
         echo "CALLING_ONNXRUNTIME_DLL=$(cygpath -m "$GITHUB_WORKSPACE")/tools/onnxruntime-dll/target/release/onnxruntime.dll" >> "$GITHUB_ENV"
