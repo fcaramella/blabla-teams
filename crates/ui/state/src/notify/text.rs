@@ -61,14 +61,16 @@ impl ToastText {
 
 pub fn describe(model: &ToastModel, preview_on: bool) -> ToastText {
     let unknown_sender = app_base::ui_locale::tr("state.message.unknown_author");
+    let aliased_sender;
     let sender = if model.sender_name.trim().is_empty() {
         unknown_sender.as_str()
     } else {
-        model.sender_name.as_str()
+        aliased_sender = app_base::contact_aliases::resolve(None, &model.sender_name);
+        aliased_sender.as_str()
     };
     let title = match &model.kind {
         _ if model.urgent => urgent_toast_title(sender),
-        ChatKind::Group { .. } => model.chat_title.clone(),
+        ChatKind::Group { .. } => app_base::contact_aliases::resolve(None, &model.chat_title),
         ChatKind::Direct | ChatKind::Channel { .. } => sender.to_owned(),
     };
     let subtitle = match &model.org {

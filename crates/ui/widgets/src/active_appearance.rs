@@ -45,6 +45,7 @@ pub fn install_with_options(
 ) {
     // Before the settings load: the saved scheme may be a custom one.
     theme::custom::apply_sources(theme::custom::read_sources());
+    app_base::contact_aliases::apply(app_base::contact_aliases::read_file());
     let (settings, file_state) = settings_file::load_or_migrate(store, account, use_settings_file);
     // The last settings that could be read, for a start with a broken file.
     if use_settings_file && file_state.parse_error.is_none() {
@@ -178,6 +179,30 @@ pub fn watch_theme_files(cx: &mut App) {
                 break;
             }
             // A save is several file events; read once the burst has passed.
+            cx.background_executor().timer(THEME_FILE_SETTLE).await;
+            watcher.settle();
+        }
+    })
+    .detach();
+}
+
+/// Follows `contacts.toml` for as long as the app runs, so a saved nickname shows at once.
+pub fn watch_contact_aliases(cx: &mut App) {
+    cx.spawn(async move |cx| {
+        let mut watcher = theme::watch::ThemeWatcher::new();
+        loop {
+            watcher.retarget(app_base::contact_aliases::watch_targets());
+            let aliases = cx
+                .background_spawn(async { app_base::contact_aliases::read_file() })
+                .await;
+            cx.update(|cx| {
+                if app_base::contact_aliases::apply(aliases) {
+                    cx.refresh_windows();
+                }
+            });
+            if !watcher.changed().await {
+                break;
+            }
             cx.background_executor().timer(THEME_FILE_SETTLE).await;
             watcher.settle();
         }

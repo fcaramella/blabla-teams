@@ -177,23 +177,87 @@ pub fn chat_menu(
             .state
             .read(cx)
             .is_presence_followed(&partner.user_id);
-        popup = popup.item(
-            PopupMenuItem::new(if follow {
-                notify_when_available()
-            } else {
-                turn_off_notifications()
+        let original_name = context
+            .state
+            .read(cx)
+            .sidebar
+            .chats
+            .iter()
+            .find(|chat| chat.id == target.id)
+            .and_then(|chat| {
+                chat.members
+                    .iter()
+                    .find(|member| member.user_id.as_deref() == Some(partner.user_id.as_str()))
+                    .map(|member| member.display_name.clone())
             })
-            .icon(menu_icon(if follow {
-                IconName::BellRing
-            } else {
-                IconName::BellOff
-            }))
-            .on_click(move |_, _, cx| {
-                follow_state.update(cx, |state, cx| {
-                    state.set_presence_followed(&partner.user_id, &partner.name, follow, cx)
-                });
-            }),
-        );
+            .or_else(|| Some(partner.name.clone()));
+        let nickname_id = partner.user_id.clone();
+        popup = popup
+            .item(
+                PopupMenuItem::new("Soprannome locale")
+                    .icon(menu_icon(IconName::Pencil))
+                    .on_click(move |_, window, cx| {
+                        let current_alias = app_base::contact_aliases::current_alias(
+                            Some(&nickname_id),
+                            None,
+                            original_name.as_deref(),
+                        );
+                        super::profile_card::open_nickname_dialog(
+                            nickname_id.clone(),
+                            None,
+                            original_name.clone(),
+                            current_alias,
+                            window,
+                            cx,
+                        );
+                    }),
+            )
+            .item(
+                PopupMenuItem::new(if follow {
+                    notify_when_available()
+                } else {
+                    turn_off_notifications()
+                })
+                .icon(menu_icon(if follow {
+                    IconName::BellRing
+                } else {
+                    IconName::BellOff
+                }))
+                .on_click(move |_, _, cx| {
+                    follow_state.update(cx, |state, cx| {
+                        state.set_presence_followed(&partner.user_id, &partner.name, follow, cx)
+                    });
+                }),
+            );
+    }
+    if target.is_group {
+        let raw_title = context
+            .state
+            .read(cx)
+            .sidebar
+            .chats
+            .iter()
+            .find(|chat| chat.id == target.id)
+            .map(|chat| chat.display_title())
+            .filter(|title| !title.trim().is_empty());
+        if let Some(raw_title) = raw_title {
+            popup = popup.item(
+                PopupMenuItem::new("Rinomina solo per me")
+                    .icon(menu_icon(IconName::Pencil))
+                    .on_click(move |_, window, cx| {
+                        let current_alias =
+                            app_base::contact_aliases::current_alias(None, None, Some(&raw_title));
+                        super::profile_card::open_nickname_dialog(
+                            String::new(),
+                            None,
+                            Some(raw_title.clone()),
+                            current_alias,
+                            window,
+                            cx,
+                        );
+                    }),
+            );
+        }
     }
     let (link_state, link_id) = (context.state.clone(), target.id.clone());
     popup = popup

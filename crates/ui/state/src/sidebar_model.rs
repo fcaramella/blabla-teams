@@ -193,7 +193,10 @@ pub fn preview_for(chat: &ChatRecord, me: Option<&Person>) -> Preview {
     } else {
         chat.last_message_sender_name
             .as_deref()
-            .map(|name| format::first_name(name).to_owned())
+            .map(|name| {
+                let resolved = app_base::contact_aliases::resolve(sender_id, name);
+                format::first_name(&resolved).to_owned()
+            })
             .filter(|name| !name.is_empty())
     };
     Preview::Text {

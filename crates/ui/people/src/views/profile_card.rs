@@ -4,6 +4,10 @@ use crate::i18n::{tr, tr_with};
 use chrono::Utc;
 use gpui_kit::assets::IconName;
 use gpui_kit::base::{ElementExt as _, SelectableText, TextSelectionScopeId};
+use gpui_kit::component::WindowExt as _;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::dialog::{Dialog, DialogFooter};
+use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, tooltip::Tooltip, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -263,12 +267,23 @@ impl ProfileCard {
             .document_order(order)
     }
 
-    fn display_name(&self, profile: Option<&PersonProfile>, cx: &App) -> String {
+    fn original_name(&self, profile: Option<&PersonProfile>, cx: &App) -> Option<String> {
         profile
             .and_then(|profile| profile.display_name.clone())
             .or_else(|| {
                 resolve_names(self.app.read(cx), std::slice::from_ref(&self.user_id))
                     .remove(&self.user_id)
+            })
+    }
+
+    fn display_name(&self, profile: Option<&PersonProfile>, cx: &App) -> String {
+        self.original_name(profile, cx)
+            .map(|name| {
+                app_base::contact_aliases::resolve_with_email(
+                    Some(&self.user_id),
+                    profile.and_then(|profile| profile.email.as_deref()),
+                    &name,
+                )
             })
             .unwrap_or_else(|| tr("profile_card.unknown_person"))
     }
@@ -282,8 +297,13 @@ impl ProfileCard {
         }
     }
 
-    fn header(&self, profile: Option<&PersonProfile>, failed: bool, cx: &App) -> Div {
+    fn header(&self, profile: Option<&PersonProfile>, failed: bool, cx: &mut Context<Self>) -> Div {
+        let original_name = self.original_name(profile, cx);
         let name = self.display_name(profile, cx);
+        let aliased_from = original_name.clone().filter(|orig| orig != &name);
+        let nickname_user_id = self.user_id.clone();
+        let nickname_email = profile.and_then(|profile| profile.email.clone());
+        let show_nickname = self.anchor.is_some();
         let presence = self.presence(profile, cx);
         let directory = &self.app.read(cx).directory;
         let photo = with_presence(
@@ -292,7 +312,7 @@ impl ProfileCard {
             PHOTO_SIZE,
             theme::surface_raised(),
         );
-        let availability = directory.status_label(&self.user_id, presence);
+        let availability = directory.status_label(&self.user_id, presence).to_owned();
         let local_time = profile.and_then(|profile| local_time_label(profile, Utc::now()));
         let subline = status_line(&availability, local_time.as_deref());
         let details = v_flex()
@@ -326,19 +346,61 @@ impl ProfileCard {
                     )))
             });
         let loading = profile.is_none() && !failed;
+        let nickname_button = show_nickname.then(|| {
+            div()
+                .id("profile-nickname")
+                .flex_none()
+                .size(px(24.))
+                .rounded(px(6.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .hover(|button| button.bg(theme::popup_hover()))
+                .tooltip(|window, cx| Tooltip::new("Soprannome locale").build(window, cx))
+                .child(icon(IconName::Pencil, 13., theme::text_muted()))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let current_alias = app_base::contact_aliases::current_alias(
+                        Some(&nickname_user_id),
+                        nickname_email.as_deref(),
+                        original_name.as_deref(),
+                    );
+                    this.close(cx);
+                    open_nickname_dialog(
+                        nickname_user_id.clone(),
+                        nickname_email.clone(),
+                        original_name.clone(),
+                        current_alias,
+                        window,
+                        cx,
+                    );
+                }))
+        });
         h_flex().gap(px(12.)).items_center().child(photo).child(
             v_flex()
                 .flex_1()
                 .min_w_0()
                 .gap(px(2.))
                 .child(
-                    div()
-                        .truncate()
-                        .text_size(px(15.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(theme::text())
-                        .child(self.text("name", 1, name)),
+                    h_flex()
+                        .w_full()
+                        .items_center()
+                        .gap(px(4.))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .truncate()
+                                .text_size(px(15.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(theme::text())
+                                .child(self.text("name", 1, name)),
+                        )
+                        .children(nickname_button),
                 )
+                .when_some(aliased_from, |column, original| {
+                    column.child(muted_line(self.text("original-name", 2, original)))
+                })
                 .when(!subline.is_empty(), |column| {
                     column.child(muted_line(self.text("status", 2, subline)))
                 })
@@ -980,6 +1042,147 @@ impl Render for ProfileCard {
             )
             .into_any_element()
     }
+}
+
+const NICKNAME_DIALOG_WIDTH: f32 = 380.;
+
+struct NicknameForm {
+    user_id: String,
+    email: Option<String>,
+    original_name: Option<String>,
+    input: Entity<InputState>,
+    _subscription: Subscription,
+}
+
+impl NicknameForm {
+    fn new(
+        user_id: String,
+        email: Option<String>,
+        original_name: Option<String>,
+        current_alias: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder("Es. Il Boss (lascia vuoto per ripristinare)")
+                .default_value(current_alias.unwrap_or_default())
+        });
+        let subscription = cx.subscribe_in(&input, window, Self::on_enter);
+        Self {
+            user_id,
+            email,
+            original_name,
+            input,
+            _subscription: subscription,
+        }
+    }
+
+    fn on_enter(
+        &mut self,
+        _: &Entity<InputState>,
+        event: &InputEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(event, InputEvent::PressEnter { .. }) && self.submit(cx) {
+            window.close_dialog(cx);
+        }
+    }
+
+    fn submit(&mut self, cx: &mut Context<Self>) -> bool {
+        let value = self.input.read(cx).value().to_string();
+        let _ = app_base::contact_aliases::set_alias(
+            &self.user_id,
+            self.email.as_deref(),
+            self.original_name.as_deref(),
+            Some(&value),
+        );
+        cx.refresh_windows();
+        true
+    }
+
+    fn clear(&mut self, cx: &mut Context<Self>) {
+        let _ = app_base::contact_aliases::set_alias(
+            &self.user_id,
+            self.email.as_deref(),
+            self.original_name.as_deref(),
+            None,
+        );
+        cx.refresh_windows();
+    }
+}
+
+impl Render for NicknameForm {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        v_flex()
+            .gap(px(8.))
+            .when_some(self.original_name.as_ref(), |column, original| {
+                column.child(
+                    div()
+                        .text_size(px(12.5))
+                        .text_color(theme::text_muted())
+                        .child(format!("Nome su Teams: {original} (visibile solo a te)")),
+                )
+            })
+            .child(Input::new(&self.input))
+    }
+}
+
+pub(crate) fn open_nickname_dialog(
+    user_id: String,
+    email: Option<String>,
+    original_name: Option<String>,
+    current_alias: Option<String>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let has_alias = current_alias.is_some();
+    let form =
+        cx.new(|cx| NicknameForm::new(user_id, email, original_name, current_alias, window, cx));
+    let field = form.read(cx).input.clone();
+    window.open_dialog(cx, move |dialog: Dialog, _, _| {
+        let submit_form = form.clone();
+        let reset_form = form.clone();
+        let mut footer = DialogFooter::new();
+        if has_alias {
+            footer = footer.child(
+                Button::new("profile-nickname-reset")
+                    .label("Ripristina")
+                    .on_click(move |_, window, cx| {
+                        reset_form.update(cx, |form, cx| form.clear(cx));
+                        window.close_dialog(cx);
+                    }),
+            );
+        }
+        let footer = footer
+            .child(
+                Button::new("profile-nickname-cancel")
+                    .label(tr("common.cancel"))
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
+            )
+            .child(
+                Button::new("profile-nickname-save")
+                    .primary()
+                    .label(tr("common.save"))
+                    .on_click(move |_, window, cx| {
+                        if submit_form.update(cx, |form, cx| form.submit(cx)) {
+                            window.close_dialog(cx);
+                        }
+                    }),
+            );
+        dialog
+            .title("Soprannome locale")
+            .w(px(NICKNAME_DIALOG_WIDTH))
+            .child(form.clone())
+            .footer(footer)
+    });
+    window.defer(cx, move |window, cx| {
+        field.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.select_all(window, cx);
+        });
+    });
 }
 
 #[cfg(test)]

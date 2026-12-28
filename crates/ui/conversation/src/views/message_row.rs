@@ -1037,7 +1037,7 @@ fn display_author(row: &MessageRow, directory: &Directory) -> String {
     {
         return me.display_name.clone();
     }
-    row.author.clone()
+    app_base::contact_aliases::resolve(row.sender_id.as_deref(), &row.author)
 }
 
 fn left_row(

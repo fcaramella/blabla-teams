@@ -92,6 +92,40 @@ fn install_without_agent_is_not_available() {
 }
 
 #[test]
+fn antigravity_uses_server_url_key_and_detects_stale() {
+    let directory = tempfile::tempdir().unwrap();
+    let home = directory.path();
+    let config_dir = home.join(".gemini").join("antigravity");
+    fs::create_dir_all(&config_dir).unwrap();
+    let homes = homes_in(home);
+    let report = install(Target::Antigravity, &endpoint("one"), &homes).unwrap();
+    assert_eq!(report, InstallReport::Written(vec![Location::Native]));
+
+    let text = fs::read_to_string(config_dir.join("mcp_config.json")).unwrap();
+    let value: Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        value["mcpServers"]["teams"]["serverUrl"],
+        endpoint("one").url
+    );
+    assert!(value["mcpServers"]["teams"].get("url").is_none());
+    assert_eq!(
+        value["mcpServers"]["teams"]["headers"]["Authorization"],
+        "Bearer one"
+    );
+
+    let fresh = status(Target::Antigravity, &endpoint("one"), &homes);
+    assert_eq!(fresh.installed_at, vec![Location::Native]);
+    assert!(!fresh.stale);
+
+    let stale = status(Target::Antigravity, &endpoint("two"), &homes);
+    assert!(stale.stale);
+
+    uninstall(Target::Antigravity, &homes).unwrap();
+    let removed = status(Target::Antigravity, &endpoint("one"), &homes);
+    assert!(removed.installed_at.is_empty());
+}
+
+#[test]
 fn install_json_keeps_unrelated_keys_and_order() {
     let directory = tempfile::tempdir().unwrap();
     let path = seed(

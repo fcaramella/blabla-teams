@@ -103,7 +103,7 @@ impl AgentSettings {
         }
         self.agents
             .iter()
-            .find(|agent| agent.id == self.write_with && agent.is_chat())
+            .find(|agent| agent.id == self.write_with && agent.is_writer())
     }
 
     /// Each action with its agent. An action whose agent was deleted is left out.
@@ -575,5 +575,13 @@ mod tests {
         );
         settings.write_with = "claude".to_owned();
         assert!(settings.write_with_profile().is_none());
+        settings.agents.push(AgentProfile::agy_host());
+        settings.write_with = "agy".to_owned();
+        assert_eq!(
+            settings
+                .write_with_profile()
+                .map(|profile| profile.name.as_str()),
+            Some("Antigravity CLI")
+        );
     }
 }

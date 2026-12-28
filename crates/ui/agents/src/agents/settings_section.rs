@@ -1,6 +1,7 @@
 use agents::{AgentAction, AgentBackend, AgentProfile, Environment, OutputFormat};
 use gpui_kit::assets::IconName;
 use gpui_kit::component::{
+    Sizable as _,
     button::{Button, ButtonVariants as _},
     h_flex,
     input::{InputEvent, InputState, TextareaState},
@@ -716,6 +717,30 @@ impl AgentsSettings {
         self.open_action(&id, window, cx);
     }
 
+    fn add_preset_action(
+        &mut self,
+        mut action: AgentAction,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let settings = self.runs.read(cx).settings();
+        action.agent_id = settings
+            .agents
+            .iter()
+            .find(|agent| agent.id == "agy" || agent.command_program().contains("agy"))
+            .or_else(|| settings.agents.first())
+            .map(|agent| agent.id.clone())
+            .unwrap_or_default();
+        action.id = unique_id(&action.id, |candidate| {
+            settings.actions.iter().any(|item| item.id == candidate)
+        });
+        let id = action.id.clone();
+        self.runs.update(cx, |runs, cx| {
+            runs.update_settings(|settings| settings.actions.push(action), cx)
+        });
+        self.open_action(&id, window, cx);
+    }
+
     fn move_action(&mut self, index: usize, up: bool, cx: &mut Context<Self>) {
         self.runs.update(cx, |runs, cx| {
             runs.update_settings(
@@ -746,6 +771,7 @@ fn agent_presets() -> Vec<Preset> {
             ("Claude Code (WSL)", AgentProfile::claude_wsl),
             ("Claude Code (Windows)", AgentProfile::claude_host),
             ("Copilot CLI (WSL)", AgentProfile::copilot_wsl),
+            ("Antigravity CLI", AgentProfile::agy_host),
             ("OpenCode", AgentProfile::opencode_host),
         ]
     } else {
@@ -753,6 +779,7 @@ fn agent_presets() -> Vec<Preset> {
             ("Claude Code", AgentProfile::claude_host),
             ("Copilot CLI", AgentProfile::copilot_host),
             ("Codex CLI", AgentProfile::codex_host),
+            ("Antigravity CLI", AgentProfile::agy_host),
             ("DeepSeek Harness", AgentProfile::dsh_host),
             ("Hermes Agent", AgentProfile::hermes_host),
             ("OpenCode", AgentProfile::opencode_host),
@@ -776,7 +803,7 @@ fn write_with_label(settings: &agents::AgentSettings) -> String {
     settings
         .agents
         .iter()
-        .find(|agent| agent.id == settings.write_with && agent.is_chat())
+        .find(|agent| agent.id == settings.write_with && agent.is_writer())
         .map(|agent| agent.name.clone())
         .unwrap_or_else(|| "Microsoft Copilot".to_owned())
 }
@@ -791,7 +818,7 @@ fn write_with_entries(
         "",
         settings.write_with.is_empty(),
     )];
-    for agent in settings.agents.iter().filter(|agent| agent.is_chat()) {
+    for agent in settings.agents.iter().filter(|agent| agent.is_writer()) {
         entries.push(write_with_entry(
             this,
             &agent.name,
@@ -1095,6 +1122,29 @@ impl AgentsSettings {
                 Some(add_action.into_any_element()),
             ))
             .child(v_flex().w_full().px(px(8.)).children(action_rows))
+            .child(
+                h_flex()
+                    .w_full()
+                    .flex_wrap()
+                    .gap(px(6.))
+                    .px(px(PAGE_PADDING))
+                    .py(px(8.))
+                    .children(AgentAction::italian_presets("").into_iter().map(|preset| {
+                        let this = cx.entity();
+                        let label = format!("+ {}", preset.label);
+                        let id = format!("add-preset-{}", preset.id);
+                        Button::new(SharedString::from(id))
+                            .xsmall()
+                            .outline()
+                            .label(label)
+                            .on_click(move |_, window, cx| {
+                                let preset = preset.clone();
+                                this.update(cx, |this, cx| {
+                                    this.add_preset_action(preset, window, cx)
+                                });
+                            })
+                    })),
+            )
             .child(section_header(
                 tr("agents.settings.session_folders_header"),
                 Some(add_folder.into_any_element()),

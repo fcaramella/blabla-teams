@@ -22,6 +22,7 @@ pub enum Target {
     CopilotCli,
     VsCode,
     Cursor,
+    Antigravity,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -86,12 +87,13 @@ enum Format {
 }
 
 impl Target {
-    pub const ALL: [Target; 5] = [
+    pub const ALL: [Target; 6] = [
         Target::ClaudeCode,
         Target::Codex,
         Target::CopilotCli,
         Target::VsCode,
         Target::Cursor,
+        Target::Antigravity,
     ];
 
     pub fn label(self) -> &'static str {
@@ -101,6 +103,7 @@ impl Target {
             Target::CopilotCli => "Copilot CLI",
             Target::VsCode => "VS Code",
             Target::Cursor => "Cursor",
+            Target::Antigravity => "Antigravity",
         }
     }
 
@@ -111,6 +114,7 @@ impl Target {
             Target::CopilotCli => "~/.copilot/mcp-config.json",
             Target::VsCode => "Code/User/mcp.json",
             Target::Cursor => "~/.cursor/mcp.json",
+            Target::Antigravity => "~/.gemini/antigravity/mcp_config.json",
         }
     }
 
@@ -132,6 +136,10 @@ impl Target {
             Target::Codex => home.join(".codex").join("config.toml"),
             Target::CopilotCli => home.join(".copilot").join("mcp-config.json"),
             Target::Cursor => home.join(".cursor").join("mcp.json"),
+            Target::Antigravity => home
+                .join(".gemini")
+                .join("antigravity")
+                .join("mcp_config.json"),
             Target::VsCode => {
                 let base = match location {
                     Location::Windows => home.join("AppData").join("Roaming"),
@@ -162,6 +170,7 @@ impl Target {
             Target::CopilotCli => &["copilot"],
             Target::VsCode => &["code"],
             Target::Cursor => &["cursor", "cursor-agent"],
+            Target::Antigravity => &["agy"],
         }
     }
 
@@ -177,6 +186,7 @@ impl Target {
         match self {
             Target::ClaudeCode | Target::VsCode => entry.to_json(true, false),
             Target::CopilotCli => entry.to_json(true, true),
+            Target::Antigravity => entry.to_json_with_url_key("serverUrl", false, false),
             _ => entry.to_json(false, false),
         }
     }

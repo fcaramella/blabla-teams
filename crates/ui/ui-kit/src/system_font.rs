@@ -84,7 +84,15 @@ pub fn detect() -> SystemFonts {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_os = "macos")]
+pub fn detect() -> SystemFonts {
+    SystemFonts {
+        ui: Some(".SystemUIFont".to_owned()),
+        mono: Some("SF Mono".to_owned()),
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub fn detect() -> SystemFonts {
     SystemFonts::default()
 }

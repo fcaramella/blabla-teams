@@ -45,7 +45,10 @@ impl ChatPeople {
         let one_on_one = is_one_on_one(chat);
         let mut members: Vec<Member> = others(chat, me)
             .into_iter()
-            .map(|(user_id, name)| Member::new(user_id, name))
+            .map(|(user_id, name)| {
+                let resolved = app_base::contact_aliases::resolve(user_id.as_deref(), &name);
+                Member::new(user_id, resolved)
+            })
             .collect();
         if one_on_one && members.is_empty() {
             members.push(Member::new(None, chat_title(chat)));

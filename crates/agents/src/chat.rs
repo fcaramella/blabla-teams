@@ -79,10 +79,82 @@ pub async fn complete_text(
     system: &str,
     user: &str,
 ) -> Result<String, String> {
+    if profile.is_command() {
+        return complete_command(profile, system, user).await;
+    }
     match next_turn(profile, system, &[ChatMessage::user(user)], &[], None).await? {
         ChatReply::Text(text) => Ok(text),
         ChatReply::Tools { text, .. } => Ok(text),
     }
+}
+
+async fn complete_command(
+    profile: &AgentProfile,
+    system: &str,
+    user: &str,
+) -> Result<String, String> {
+    use std::process::Stdio;
+    use tokio::io::AsyncWriteExt as _;
+
+    let prompt = if system.trim().is_empty() {
+        user.to_owned()
+    } else {
+        format!("{system}\n\n{user}")
+    };
+    let tokens = crate::template::split_command(&profile.command);
+    let Some((program, raw_args)) = tokens.split_first() else {
+        return Err("the agent command is empty".to_owned());
+    };
+    let executable = crate::catalog::resolve_program(program)
+        .unwrap_or_else(|| std::path::PathBuf::from(program));
+    let session_id = uuid::Uuid::new_v4().to_string();
+    let mut used_placeholder = false;
+    let mut args = Vec::with_capacity(raw_args.len());
+    for token in raw_args {
+        let replaced = token.replace("{session_id}", &session_id);
+        if replaced.contains("{prompt}") {
+            used_placeholder = true;
+            args.push(replaced.replace("{prompt}", &prompt));
+        } else {
+            args.push(replaced);
+        }
+    }
+
+    let mut command = tokio::process::Command::new(&executable);
+    command
+        .args(&args)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+    if used_placeholder {
+        command.stdin(Stdio::null());
+    } else {
+        command.stdin(Stdio::piped());
+    }
+
+    let mut child = command
+        .spawn()
+        .map_err(|error| format!("failed to start {program}: {error}"))?;
+    if !used_placeholder && let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(prompt.as_bytes()).await;
+    }
+
+    let output = tokio::time::timeout(TURN_TIMEOUT, child.wait_with_output())
+        .await
+        .map_err(|_| format!("{program} timed out"))?
+        .map_err(|error| format!("failed waiting for {program}: {error}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+        if stderr.is_empty() {
+            return Err(format!("{program} exited with {}", output.status));
+        }
+        return Err(stderr);
+    }
+    let text = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+    if text.is_empty() {
+        return Err(format!("{program} returned an empty reply"));
+    }
+    Ok(text)
 }
 
 pub async fn next_turn(
@@ -743,5 +815,19 @@ mod tests {
             !raw_request.contains(OPENCODE_SESSION_HEADER),
             "unexpected opencode session header on localhost:\n{raw_request}"
         );
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn complete_text_runs_text_cli_commands_with_prompt_placeholder() {
+        let profile = AgentProfile {
+            id: "echo-cli".to_owned(),
+            name: "Echo CLI".to_owned(),
+            command: "printf %s {prompt}".to_owned(),
+            output: crate::profile::OutputFormat::Text,
+            ..AgentProfile::default()
+        };
+        let reply = complete_text(&profile, "SYS", "USER").await.unwrap();
+        assert_eq!(reply, "SYS\n\nUSER");
     }
 }

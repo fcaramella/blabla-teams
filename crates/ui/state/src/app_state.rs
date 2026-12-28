@@ -597,7 +597,24 @@ pub fn chat_title(chat: &ChatRecord) -> String {
     if is_notes_chat(&chat.id) {
         return localized_notes_title(title);
     }
-    localized_title(title)
+    let raw = localized_title(title);
+    if crate::data::is_one_on_one(chat) {
+        let other_id = chat
+            .members
+            .iter()
+            .find(|member| member.display_name == raw)
+            .and_then(|member| member.user_id.as_deref());
+        return app_base::contact_aliases::resolve(other_id, &raw);
+    }
+    if chat.title.trim().is_empty() && !chat.member_summary.trim().is_empty() {
+        let members: Vec<(Option<&str>, &str)> = chat
+            .members
+            .iter()
+            .map(|member| (member.user_id.as_deref(), member.display_name.as_str()))
+            .collect();
+        return app_base::contact_aliases::resolve_member_summary(&raw, &members);
+    }
+    app_base::contact_aliases::resolve(None, &raw)
 }
 
 /// The notes chat is stored as "Name (You)"; "You" is shown in the UI language.

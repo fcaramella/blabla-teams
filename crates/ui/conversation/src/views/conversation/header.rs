@@ -245,7 +245,14 @@ impl ConversationView {
         match &current.selection {
             Selection::Chat(chat_id) => {
                 if let Some(chat) = app.sidebar.chats.iter().find(|chat| &chat.id == chat_id) {
-                    let faces = others(chat, me);
+                    header_title = crate::app_state::chat_title(chat);
+                    let faces: Vec<(Option<String>, String)> = others(chat, me)
+                        .into_iter()
+                        .map(|(id, name)| {
+                            let resolved = app_base::contact_aliases::resolve(id.as_deref(), &name);
+                            (id, resolved)
+                        })
+                        .collect();
                     let face = |(user_id, name): (Option<String>, String)| Face { user_id, name };
                     let first = faces.first().cloned().map(face);
                     if let Some(bot) = one_on_one_bot(chat, me) {

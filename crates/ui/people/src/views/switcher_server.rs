@@ -32,9 +32,14 @@ pub fn server_person_results(
     people
         .iter()
         .filter_map(|person| {
+            let user_id = person.user_id.clone()?;
             Some(PersonResult {
-                user_id: person.user_id.clone()?,
-                name: person.display_name.clone(),
+                name: app_base::contact_aliases::resolve_with_email(
+                    Some(&user_id),
+                    person.email_addresses.first().map(String::as_str),
+                    &person.display_name,
+                ),
+                user_id,
                 subtitle: person_subtitle(person),
             })
         })
@@ -64,8 +69,12 @@ pub fn personal_person_results(
                 .collect::<Vec<_>>()
                 .join(", ");
             PersonResult {
+                name: app_base::contact_aliases::resolve_with_email(
+                    Some(&person.user_id),
+                    person.email.as_deref(),
+                    &person.display_name,
+                ),
                 user_id: person.user_id,
-                name: person.display_name,
                 subtitle,
             }
         })
@@ -297,10 +306,13 @@ pub fn server_message_results(
                     root_message_id: message.root_message_id.clone(),
                 },
                 author_id: message.sender_mri.as_deref().map(user_id_of),
-                author: message
-                    .sender_name
-                    .clone()
-                    .unwrap_or_else(|| tr("switcher.unknown_sender")),
+                author: message.sender_name.as_deref().map_or_else(
+                    || tr("switcher.unknown_sender"),
+                    |name| {
+                        let sender_id = message.sender_mri.as_deref().map(user_id_of);
+                        app_base::contact_aliases::resolve(sender_id.as_deref(), name)
+                    },
+                ),
                 conversation,
                 date: message
                     .sent_at

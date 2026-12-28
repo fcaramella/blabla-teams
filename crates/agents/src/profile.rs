@@ -85,6 +85,12 @@ impl AgentProfile {
         !self.is_command()
     }
 
+    /// True when this profile can power «Write with» (composer rewrite and chat assistant):
+    /// either a chat API backend or a text-output CLI command such as Antigravity CLI (`agy`).
+    pub fn is_writer(&self) -> bool {
+        self.is_chat() || (self.is_command() && self.output == OutputFormat::Text)
+    }
+
     pub fn backend_label(&self) -> String {
         match &self.backend {
             AgentBackend::Command => String::new(),
@@ -181,7 +187,8 @@ impl AgentProfile {
             id: "agy".to_string(),
             name: "Antigravity CLI".to_string(),
             environment: Environment::Host,
-            command: "agy -p {prompt}".to_string(),
+            command: "agy --model gemini-helium-medium --dangerously-skip-permissions -p {prompt}"
+                .to_string(),
             output: OutputFormat::Text,
             ..Self::default()
         }

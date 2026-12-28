@@ -163,7 +163,10 @@ pub fn render(app: &Entity<AppState>, cx: &App) -> Div {
                 theme_choices,
             ),
         ))
-        .when(cfg!(target_os = "linux"), |page| page.child(font_row))
+        .when(
+            cfg!(any(target_os = "linux", target_os = "macos")),
+            |page| page.child(font_row),
+        )
         .child(choice_group(
             tr("settings.appearance.color_scheme"),
             scheme_detail,

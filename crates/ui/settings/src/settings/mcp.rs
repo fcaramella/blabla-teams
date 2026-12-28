@@ -119,6 +119,7 @@ fn target_logo(target: Target) -> &'static str {
         Target::CopilotCli => "GH",
         Target::VsCode => "VS",
         Target::Cursor => "CU",
+        Target::Antigravity => "AG",
     }
 }
 

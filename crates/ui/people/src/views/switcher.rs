@@ -165,10 +165,11 @@ pub fn message_results(
                     message_id: hit.message_id,
                     root_message_id: None,
                 },
+                author: hit.sender_name.map_or_else(
+                    || tr("switcher.unknown_sender"),
+                    |name| app_base::contact_aliases::resolve(hit.sender_id.as_deref(), &name),
+                ),
                 author_id: hit.sender_id,
-                author: hit
-                    .sender_name
-                    .unwrap_or_else(|| tr("switcher.unknown_sender")),
                 conversation,
                 date: format::list_time_label(hit.created_at, today, offset),
                 snippet,

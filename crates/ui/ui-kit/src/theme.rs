@@ -23,7 +23,8 @@ pub use type_scale::{
 };
 
 const FONT_FAMILY: &str = "Google Sans Flex";
-const MONO_FAMILIES: [&str; 2] = ["Cascadia Code", "Consolas"];
+const SYSTEM_UI_FONT: &str = ".SystemUIFont";
+const MONO_FAMILIES: [&str; 4] = ["SF Mono", "Menlo", "Cascadia Code", "Consolas"];
 const BASE_FONT_SIZE: f32 = 14.;
 const FONT_FILES: [&[u8]; 4] = [
     include_bytes!("../../../app/assets/fonts/GoogleSansFlex-Regular.ttf"),
@@ -61,7 +62,7 @@ struct SystemFamilies {
 pub fn use_system_fonts(fonts: Option<crate::system_font::SystemFonts>, cx: &App) {
     let installed = cx.text_system().all_font_names();
     let known = |name: Option<String>| {
-        name.filter(|name| installed.iter().any(|family| family == name))
+        name.filter(|name| name == SYSTEM_UI_FONT || installed.iter().any(|family| family == name))
             .map(SharedString::from)
     };
     let families = fonts.map(|fonts| SystemFamilies {

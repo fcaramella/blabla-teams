@@ -564,6 +564,7 @@ fn main() {
                 cx,
             );
             active_appearance::watch_theme_files(cx);
+            active_appearance::watch_contact_aliases(cx);
             if use_settings_file {
                 active_appearance::watch_settings_file(store.clone(), cx);
             }

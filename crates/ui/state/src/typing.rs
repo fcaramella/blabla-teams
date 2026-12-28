@@ -102,7 +102,7 @@ impl TypingState {
                 user_id: Some(typer.user_id.clone()),
                 name: match typer.name.trim() {
                     "" => app_base::ui_locale::tr("state.someone"),
-                    name => name.to_owned(),
+                    name => app_base::contact_aliases::resolve(Some(&typer.user_id), name),
                 },
             })
             .collect()

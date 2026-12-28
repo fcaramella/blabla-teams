@@ -245,10 +245,10 @@ fn message_block(
     } else {
         REPLY_AVATAR
     };
-    let author = actions
-        .bot
-        .as_ref()
-        .map_or_else(|| row.author.clone(), |bot| bot.name.clone());
+    let author = actions.bot.as_ref().map_or_else(
+        || app_base::contact_aliases::resolve(row.sender_id.as_deref(), &row.author),
+        |bot| bot.name.clone(),
+    );
     let avatar = match (&actions.bot, row.sender_id.as_deref()) {
         (Some(bot), _) if bot.icon_url.is_some() => bot_avatar(bot, size),
         (None, Some(sender_id)) if role == Role::Root => with_presence(

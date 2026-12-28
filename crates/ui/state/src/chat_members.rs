@@ -23,7 +23,10 @@ pub fn member_rows(chat: &ChatRecord, me: Option<&Person>) -> Vec<MemberRow> {
         let is_self = member.user_id.is_some() && member.user_id.as_deref() == my_user_id;
         MemberRow {
             user_id: member.user_id.clone(),
-            name: member.display_name.clone(),
+            name: app_base::contact_aliases::resolve(
+                member.user_id.as_deref(),
+                &member.display_name,
+            ),
             is_self,
             is_agent,
             removable: removal_allowed && !is_self && member.user_id.is_some(),

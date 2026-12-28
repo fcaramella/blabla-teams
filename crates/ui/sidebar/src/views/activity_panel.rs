@@ -328,10 +328,16 @@ impl ActivityPanel {
         let avatar = if is_recap(entry) {
             recap_tile().into_any_element()
         } else {
+            let actor_name = actor.map_or_else(String::new, |actor| {
+                app_base::contact_aliases::resolve(
+                    actor.user_id.as_deref(),
+                    actor.display_name(&self.resolved_names),
+                )
+            });
             person_avatar(
                 images.directory,
                 actor.and_then(|actor| actor.user_id.as_deref()),
-                actor.map_or("", |actor| actor.display_name(&self.resolved_names)),
+                &actor_name,
                 AVATAR_SIZE,
             )
         };
@@ -764,7 +770,7 @@ fn headline_with_index(
             if name == crate::reaction_model::UNKNOWN_REACTOR {
                 tr("common.unknown")
             } else {
-                name.to_owned()
+                app_base::contact_aliases::resolve(actor.user_id.as_deref(), name)
             }
         })
         .unwrap_or_default();

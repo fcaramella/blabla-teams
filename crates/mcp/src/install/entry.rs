@@ -20,7 +20,11 @@ impl ServerEntry {
 
     pub fn from_json(value: &Value) -> Option<Self> {
         Some(ServerEntry {
-            url: value.get("url")?.as_str()?.to_string(),
+            url: value
+                .get("serverUrl")
+                .or_else(|| value.get("url"))?
+                .as_str()?
+                .to_string(),
             authorization: value
                 .get("headers")?
                 .get("Authorization")?
@@ -30,8 +34,12 @@ impl ServerEntry {
     }
 
     pub fn to_json(&self, with_type: bool, with_tools: bool) -> Value {
+        self.to_json_with_url_key("url", with_type, with_tools)
+    }
+
+    pub fn to_json_with_url_key(&self, url_key: &str, with_type: bool, with_tools: bool) -> Value {
         let mut value = json!({
-            "url": self.url,
+            url_key: self.url,
             "headers": { "Authorization": self.authorization },
         });
         let object = value.as_object_mut().expect("object literal");
