@@ -66,6 +66,7 @@ pub struct MessageMenu {
     pub forward: Option<Action>,
     pub forward_multiple: Option<Action>,
     pub copy_link: Option<Action>,
+    pub copy_thread_markdown: Option<Action>,
     pub copy: Action,
     pub translate: Option<Action>,
     pub translate_label: SharedString,
@@ -252,6 +253,7 @@ pub struct MenuActions {
     forward: Option<Action>,
     forward_multiple: Option<Action>,
     copy_link: Option<Action>,
+    copy_thread_markdown: Option<Action>,
     copy: Action,
     translate: Option<Action>,
     translate_label: SharedString,
@@ -283,6 +285,7 @@ impl MenuActions {
             forward: menu.forward.clone(),
             forward_multiple: menu.forward_multiple.clone(),
             copy_link: menu.copy_link.clone(),
+            copy_thread_markdown: menu.copy_thread_markdown.clone(),
             copy: menu.copy.clone(),
             translate: menu.translate.clone(),
             translate_label: menu.translate_label.clone(),
@@ -414,6 +417,13 @@ impl MenuActions {
             IconName::Copy,
             self.copy.clone(),
         ));
+        if let Some(copy_thread_markdown) = self.copy_thread_markdown.clone() {
+            popup = popup.item(item(
+                "Copia thread in Markdown",
+                IconName::Copy,
+                copy_thread_markdown,
+            ));
+        }
         if let Some(save) = self.save.clone() {
             popup = popup.item(if self.saved {
                 item(tr("message_menu.unsave"), IconName::BookmarkOff, save)
@@ -553,7 +563,7 @@ fn remind_entries(
             choice.hint(now).unwrap_or_default(),
             choice.at(now),
         );
-        let remind = remind.clone();
+        let item_remind = remind.clone();
         popup = popup.item(
             PopupMenuItem::element(move |_, _| {
                 h_flex()
@@ -570,8 +580,38 @@ fn remind_entries(
                             .child(time.clone()),
                     )
             })
-            .on_click(move |_, window, cx| remind(at, window, cx)),
+            .on_click(move |_, window, cx| item_remind(at, window, cx)),
         );
+        if choice == ReminderChoice::Now {
+            for (label, delta) in [
+                ("Tra 30 minuti", chrono::Duration::minutes(30)),
+                ("Tra 2 ore", chrono::Duration::hours(2)),
+            ] {
+                let target_local = now + delta;
+                let time = app_base::format::clock_label(&target_local);
+                let at = target_local.with_timezone(&chrono::Utc);
+                let remind = remind.clone();
+                let label = label.to_owned();
+                popup = popup.item(
+                    PopupMenuItem::element(move |_, _| {
+                        h_flex()
+                            .w(px(REMIND_ITEM_WIDTH))
+                            .gap(px(12.))
+                            .items_center()
+                            .justify_between()
+                            .child(div().flex_1().min_w_0().truncate().child(label.clone()))
+                            .child(
+                                div()
+                                    .flex_none()
+                                    .text_size(px(DELEGATE_AGENT_SIZE))
+                                    .text_color(theme::text_faint())
+                                    .child(time.clone()),
+                            )
+                    })
+                    .on_click(move |_, window, cx| remind(at, window, cx)),
+                );
+            }
+        }
     }
     let custom = remind.clone();
     popup = popup.item(

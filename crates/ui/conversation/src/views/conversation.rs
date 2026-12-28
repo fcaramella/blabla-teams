@@ -2075,6 +2075,48 @@ impl ConversationView {
             forward_multiple: in_chat
                 .then(|| action(|this, key, _, cx| this.start_forward_selection(key, cx))),
             copy_link: Some(action(|this, key, _, cx| this.copy_link(key, cx))),
+            copy_thread_markdown: (!in_chat)
+                .then(|| {
+                    let conversation_id = self
+                        .current
+                        .as_ref()?
+                        .selection
+                        .conversation_id()
+                        .to_owned();
+                    let app = self.app.clone();
+                    let root_id = message
+                        .reply_root
+                        .clone()
+                        .unwrap_or_else(|| message.key.clone());
+                    Some(Rc::new(move |_: &mut Window, cx: &mut App| {
+                        let exported = crate::markdown_export::export_conversation(
+                            app.read(cx),
+                            &conversation_id,
+                            Some(&root_id),
+                            crate::markdown_export::DEFAULT_EXPORT_LIMIT,
+                        );
+                        match exported {
+                            Some(md) => {
+                                cx.write_to_clipboard(ClipboardItem::new_string(md));
+                                app.update(cx, |state, cx| {
+                                    state.raise_notice(
+                                        "Thread copiato in Markdown".to_owned(),
+                                        None,
+                                        cx,
+                                    )
+                                });
+                            }
+                            None => app.update(cx, |state, cx| {
+                                state.raise_notice(
+                                    "Nessun messaggio da esportare".to_owned(),
+                                    None,
+                                    cx,
+                                )
+                            }),
+                        }
+                    }) as Action)
+                })
+                .flatten(),
             copy: action(|this, key, _, cx| this.copy_text(key, cx)),
             translate: Some(action(|this, key, _, cx| this.translate_message(key, cx))),
             translate_label,

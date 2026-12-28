@@ -76,7 +76,30 @@ pub fn channel_menu(
                 }),
         );
     }
-    popup
+    let (md_state, md_id) = (state.clone(), channel_id.to_owned());
+    popup.separator().item(
+        PopupMenuItem::new("Copia canale in Markdown")
+            .icon(menu_icon(IconName::Copy))
+            .on_click(move |_, _, cx| {
+                let exported = crate::markdown_export::export_conversation(
+                    md_state.read(cx),
+                    &md_id,
+                    None,
+                    crate::markdown_export::DEFAULT_EXPORT_LIMIT,
+                );
+                match exported {
+                    Some(md) => {
+                        cx.write_to_clipboard(ClipboardItem::new_string(md));
+                        md_state.update(cx, |state, cx| {
+                            state.raise_notice("Canale copiato in Markdown".to_owned(), None, cx)
+                        });
+                    }
+                    None => md_state.update(cx, |state, cx| {
+                        state.raise_notice("Nessun messaggio da esportare".to_owned(), None, cx)
+                    }),
+                }
+            }),
+    )
 }
 
 /// Teams channel menu: Move to, then the user's chat sections, like the chat menu.

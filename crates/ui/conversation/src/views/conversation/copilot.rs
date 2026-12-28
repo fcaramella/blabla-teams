@@ -64,9 +64,12 @@ enum CopilotAnswer {
 }
 
 impl ConversationView {
-    fn copilot_chat_id(&self) -> Option<String> {
+    fn copilot_chat_id(&self, cx: &App) -> Option<String> {
         match &self.current.as_ref()?.selection {
             Selection::Chat(chat_id) => Some(chat_id.clone()),
+            Selection::Channel(channel_id) if crate::agents::local_writer(cx).is_some() => {
+                Some(channel_id.clone())
+            }
             Selection::Channel(_) => None,
         }
     }
@@ -82,7 +85,7 @@ impl ConversationView {
 
     /// An open pane keeps its button, so an answer about the licence never takes a chat away.
     pub(super) fn copilot_offered(&self, cx: &App) -> bool {
-        self.copilot_chat_id().is_some()
+        self.copilot_chat_id(cx).is_some()
             && (self.copilot.open || crate::agents::writer_available(self.app.read(cx), cx))
     }
 
@@ -166,9 +169,18 @@ impl ConversationView {
     }
 
     fn ask_copilot(&mut self, prompt: String, cx: &mut Context<Self>) {
-        let Some(chat_id) = self.copilot_chat_id() else {
+        let Some(chat_id) = self.copilot_chat_id(cx) else {
             return;
         };
+        let history: Vec<(String, String)> = self
+            .copilot
+            .turns
+            .iter()
+            .filter_map(|turn| match &turn.answer {
+                CopilotAnswer::Ready(text) => Some((turn.prompt.clone(), text.clone())),
+                _ => None,
+            })
+            .collect();
         let index = self.copilot.turns.len();
         let generation = self.copilot.generation;
         self.copilot.turns.push(CopilotTurn {
@@ -182,7 +194,12 @@ impl ConversationView {
             let state = self.app.read(cx);
             let chat = message_context::chat_title(state, &chat_id);
             let thread = message_context::recent_thread(state, &chat_id);
-            let user = message_context::ask_prompt(&chat, &thread, &prompt);
+            let history_refs: Vec<(&str, &str)> = history
+                .iter()
+                .map(|(q, a)| (q.as_str(), a.as_str()))
+                .collect();
+            let user =
+                message_context::ask_prompt_with_history(&chat, &thread, &history_refs, &prompt);
             let receiver =
                 runtime::spawn(
                     async move { agents::complete_text(&profile, ASK_SYSTEM, &user).await },
@@ -262,7 +279,7 @@ impl ConversationView {
         if !self.copilot.open {
             return None;
         }
-        self.copilot_chat_id()?;
+        self.copilot_chat_id(cx)?;
         let local = crate::agents::local_writer(cx).is_some();
         let name = writer_display_name(cx);
         let busy = self
@@ -392,19 +409,38 @@ impl ConversationView {
                                         ),
                                 )
                                 .child(
-                                    Button::new("copilot-close")
-                                        .icon(IconName::X)
-                                        .ghost()
-                                        .size(px(BUTTON_SIZE))
-                                        .rounded(px(8.))
-                                        .tooltip(tr_with(
-                                            "conversation.copilot.close",
-                                            &[("name", writer_display_name(cx).as_str())],
-                                        ))
-                                        .on_click(cx.listener(|this, _, _, cx| {
-                                            this.copilot.open = false;
-                                            cx.notify();
-                                        })),
+                                    h_flex()
+                                        .gap(px(2.))
+                                        .items_center()
+                                        .when(!self.copilot.turns.is_empty(), |actions| {
+                                            actions.child(
+                                                Button::new("copilot-reset")
+                                                    .icon(IconName::RotateCcw)
+                                                    .ghost()
+                                                    .size(px(BUTTON_SIZE))
+                                                    .rounded(px(8.))
+                                                    .tooltip("Nuova conversazione")
+                                                    .on_click(cx.listener(|this, _, _, cx| {
+                                                        this.reset_copilot();
+                                                        cx.notify();
+                                                    })),
+                                            )
+                                        })
+                                        .child(
+                                            Button::new("copilot-close")
+                                                .icon(IconName::X)
+                                                .ghost()
+                                                .size(px(BUTTON_SIZE))
+                                                .rounded(px(8.))
+                                                .tooltip(tr_with(
+                                                    "conversation.copilot.close",
+                                                    &[("name", writer_display_name(cx).as_str())],
+                                                ))
+                                                .on_click(cx.listener(|this, _, _, cx| {
+                                                    this.copilot.open = false;
+                                                    cx.notify();
+                                                })),
+                                        ),
                                 ),
                         )
                         .child(content),

@@ -10,7 +10,7 @@ use tray_icon::menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuIt
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use super::tray_dot::{presence_dot, with_dot};
-use super::{MeetingShortcut, TrayCommand, TrayPresence, TrayPresenceKind};
+use super::{MeetingShortcut, TrayCallState, TrayCommand, TrayPresence, TrayPresenceKind};
 use crate::notify::tray_status;
 use crate::notify::wake::Waker;
 
@@ -21,9 +21,37 @@ const ID_OPEN: &str = "open";
 const ID_ALL_EVENTS: &str = "calendar:all";
 #[cfg(target_os = "macos")]
 const ID_MEETING_PREFIX: &str = "meeting:";
+#[cfg(target_os = "macos")]
+const ID_CALL_MUTE: &str = "call:mute";
+#[cfg(target_os = "macos")]
+const ID_CALL_HAND: &str = "call:hand";
+#[cfg(target_os = "macos")]
+const ID_CALL_LEAVE: &str = "call:leave";
+const ID_PAUSE_30: &str = "pause:30";
+const ID_PAUSE_60: &str = "pause:60";
+const ID_PAUSE_120: &str = "pause:120";
+const ID_PAUSE_RESUME: &str = "pause:resume";
 const ID_NOTIFICATIONS: &str = "notifications";
 const ID_QUIT: &str = "quit";
 const ID_RESET_STATUS: &str = "status:reset";
+
+#[cfg(target_os = "macos")]
+#[derive(Default)]
+struct CallSection {
+    header: Option<MenuItem>,
+    mute: Option<MenuItem>,
+    hand: Option<MenuItem>,
+    leave: Option<MenuItem>,
+    separator: Option<PredefinedMenuItem>,
+    last: Option<TrayCallState>,
+}
+
+impl CallSection {
+    #[cfg(target_os = "macos")]
+    fn item_count(&self) -> usize {
+        if self.header.is_some() { 5 } else { 0 }
+    }
+}
 
 #[cfg(target_os = "macos")]
 #[derive(Default)]
@@ -46,10 +74,16 @@ pub struct Tray {
     duration_menu: Submenu,
     reset: MenuItem,
     notifications: MenuItem,
+    pause_menu: Submenu,
+    pause_resume: MenuItem,
     quit: MenuItem,
     /// The app icon before the presence dot goes on.
     base: image::RgbaImage,
     presence: Cell<TrayPresenceKind>,
+    #[cfg(target_os = "macos")]
+    unread_count: Cell<usize>,
+    #[cfg(target_os = "macos")]
+    call_section: RefCell<CallSection>,
     #[cfg(target_os = "macos")]
     upcoming: RefCell<UpcomingSection>,
 }
@@ -171,6 +205,17 @@ impl Tray {
             true,
             None,
         );
+        let pause_30 = MenuItem::with_id(ID_PAUSE_30, "Per 30 minuti", true, None);
+        let pause_60 = MenuItem::with_id(ID_PAUSE_60, "Per 1 ora", true, None);
+        let pause_120 = MenuItem::with_id(ID_PAUSE_120, "Per 2 ore", true, None);
+        let pause_sep = PredefinedMenuItem::separator();
+        let pause_resume = MenuItem::with_id(ID_PAUSE_RESUME, "Riprendi notifiche", false, None);
+        let pause_menu = Submenu::with_items(
+            "Sospendi notifiche",
+            true,
+            &[&pause_30, &pause_60, &pause_120, &pause_sep, &pause_resume],
+        )
+        .ok()?;
         let quit = MenuItem::with_id(ID_QUIT, tray_menu_label("tray.quit"), true, None);
         let menu = Menu::new();
         menu.append_items(&[
@@ -178,6 +223,7 @@ impl Tray {
             &PredefinedMenuItem::separator(),
             &status,
             &notifications,
+            &pause_menu,
             &PredefinedMenuItem::separator(),
             &quit,
         ])
@@ -199,9 +245,15 @@ impl Tray {
             duration_menu,
             reset,
             notifications,
+            pause_menu,
+            pause_resume,
             quit,
             base,
             presence: Cell::new(presence.kind),
+            #[cfg(target_os = "macos")]
+            unread_count: Cell::new(0),
+            #[cfg(target_os = "macos")]
+            call_section: RefCell::new(CallSection::default()),
             #[cfg(target_os = "macos")]
             upcoming: RefCell::new(UpcomingSection::default()),
         })
@@ -262,6 +314,16 @@ impl Tray {
                 #[cfg(target_os = "macos")]
                 ID_ALL_EVENTS => TrayCommand::AllEvents,
                 ID_NOTIFICATIONS => TrayCommand::Notifications,
+                ID_PAUSE_30 => TrayCommand::PauseNotificationsMinutes(30),
+                ID_PAUSE_60 => TrayCommand::PauseNotificationsMinutes(60),
+                ID_PAUSE_120 => TrayCommand::PauseNotificationsMinutes(120),
+                ID_PAUSE_RESUME => TrayCommand::ResumeNotifications,
+                #[cfg(target_os = "macos")]
+                ID_CALL_MUTE => TrayCommand::ToggleCallMute,
+                #[cfg(target_os = "macos")]
+                ID_CALL_HAND => TrayCommand::ToggleCallHand,
+                #[cfg(target_os = "macos")]
+                ID_CALL_LEAVE => TrayCommand::LeaveCall,
                 ID_QUIT => TrayCommand::Quit,
                 ID_RESET_STATUS => TrayCommand::ResetStatus,
                 other => {
@@ -302,14 +364,108 @@ impl Tray {
     }
 
     #[cfg(target_os = "macos")]
-    pub fn set_unread_count(&self, count: usize) {
-        // tray-icon leaves the old title intact on macOS when passed None.
-        let title = match count {
+    fn update_macos_title(&self) {
+        let count = self.unread_count.get();
+        let unread = match count {
             0 => String::new(),
             1..=99 => count.to_string(),
             _ => "99+".to_owned(),
         };
+        let prefix = self
+            .call_section
+            .borrow()
+            .last
+            .as_ref()
+            .map(|call| if call.muted { "🔇" } else { "🎙" });
+        // tray-icon leaves the old title intact on macOS when passed None.
+        let title = match (prefix, unread.is_empty()) {
+            (Some(prefix), true) => prefix.to_owned(),
+            (Some(prefix), false) => format!("{prefix} {unread}"),
+            (None, _) => unread,
+        };
         self.icon.set_title(Some(title));
+    }
+
+    #[cfg(target_os = "macos")]
+    pub fn set_unread_count(&self, count: usize) {
+        self.unread_count.set(count);
+        self.update_macos_title();
+    }
+
+    pub fn sync_pause(&self, paused: bool) {
+        let _ = self.pause_menu.set_text(if paused {
+            "Notifiche in pausa"
+        } else {
+            "Sospendi notifiche"
+        });
+        let _ = self.pause_resume.set_enabled(paused);
+    }
+
+    pub fn sync_call(&self, call: Option<&TrayCallState>) {
+        #[cfg(target_os = "macos")]
+        {
+            {
+                let mut section = self.call_section.borrow_mut();
+                if section.last.as_ref() == call {
+                    return;
+                }
+                if let Some(header) = section.header.take() {
+                    let _ = self.menu.remove(&header);
+                }
+                if let Some(mute) = section.mute.take() {
+                    let _ = self.menu.remove(&mute);
+                }
+                if let Some(hand) = section.hand.take() {
+                    let _ = self.menu.remove(&hand);
+                }
+                if let Some(leave) = section.leave.take() {
+                    let _ = self.menu.remove(&leave);
+                }
+                if let Some(sep) = section.separator.take() {
+                    let _ = self.menu.remove(&sep);
+                }
+                section.last = call.cloned();
+                if let Some(call) = call {
+                    let header = MenuItem::new(format!("In chiamata: {}", call.title), false, None);
+                    let mute = MenuItem::with_id(
+                        ID_CALL_MUTE,
+                        if call.muted {
+                            "🔇 Attiva microfono"
+                        } else {
+                            "🎙 Disattiva microfono"
+                        },
+                        true,
+                        None,
+                    );
+                    let hand = MenuItem::with_id(
+                        ID_CALL_HAND,
+                        if call.hand_raised {
+                            "✋ Abbassa la mano"
+                        } else {
+                            "✋ Alza la mano"
+                        },
+                        true,
+                        None,
+                    );
+                    let leave =
+                        MenuItem::with_id(ID_CALL_LEAVE, "📞 Abbandona chiamata", true, None);
+                    let sep = PredefinedMenuItem::separator();
+                    let _ = self.menu.insert(&header, 0);
+                    let _ = self.menu.insert(&mute, 1);
+                    let _ = self.menu.insert(&hand, 2);
+                    let _ = self.menu.insert(&leave, 3);
+                    let _ = self.menu.insert(&sep, 4);
+                    section.header = Some(header);
+                    section.mute = Some(mute);
+                    section.hand = Some(hand);
+                    section.leave = Some(leave);
+                    section.separator = Some(sep);
+                }
+            }
+            self.update_macos_title();
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = call;
     }
 
     pub fn sync_meetings(&self, meetings: &[MeetingShortcut]) {
@@ -343,7 +499,7 @@ impl Tray {
                 None,
             );
             let sep = PredefinedMenuItem::separator();
-            let mut pos = 0;
+            let mut pos = self.call_section.borrow().item_count();
             let _ = self.menu.insert(&header, pos);
             pos += 1;
             for meeting in meetings.iter().take(3) {

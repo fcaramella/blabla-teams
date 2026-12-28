@@ -1,4 +1,6 @@
-use gpui_kit::component::v_flex;
+use gpui_kit::assets::IconName;
+use gpui_kit::component::button::{Button, ButtonVariants as _};
+use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use teams_core::{ChatSection, ChatSettingChange};
@@ -263,4 +265,113 @@ pub fn render(app: &Entity<AppState>, cx: &App) -> Div {
             }),
         )
         .child(status_icons_row(app, state.status_icons))
+        .child(aliases_section())
+}
+
+fn aliases_section() -> Div {
+    let entries = app_base::contact_aliases::list_entries();
+    let path_hint = app_base::contact_aliases::aliases_file()
+        .map(|path| format!("Visibili solo su questo Mac · {}", path.display()))
+        .unwrap_or_else(|| "Visibili solo su questo Mac".to_owned());
+    let rows: Vec<AnyElement> = if entries.is_empty() {
+        vec![
+            div()
+                .px(px(crate::views::settings_rows::ROW_INSET))
+                .py(px(8.))
+                .text_size(theme::text_small())
+                .text_color(theme::text_muted())
+                .child(
+                    "Nessun soprannome salvato. Apri un profilo o fai clic destro su una chat per aggiungerne uno.",
+                )
+                .into_any_element(),
+        ]
+    } else {
+        entries
+            .into_iter()
+            .enumerate()
+            .map(|(index, (key, alias))| {
+                let edit_key = key.clone();
+                let edit_alias = alias.clone();
+                let remove_key = key.clone();
+                let looks_like_id = key.contains(':') || (key.contains('-') && !key.contains(' '));
+                h_flex()
+                    .w_full()
+                    .px(px(crate::views::settings_rows::ROW_INSET))
+                    .py(px(6.))
+                    .gap(px(8.))
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .gap(px(1.))
+                            .child(
+                                div()
+                                    .truncate()
+                                    .text_size(theme::text_body())
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(theme::text())
+                                    .child(alias),
+                            )
+                            .child(
+                                div()
+                                    .truncate()
+                                    .text_size(theme::text_small())
+                                    .text_color(theme::text_muted())
+                                    .child(key),
+                            ),
+                    )
+                    .child(
+                        h_flex()
+                            .flex_none()
+                            .gap(px(4.))
+                            .child(
+                                Button::new(("alias-edit", index))
+                                    .icon(IconName::Pencil)
+                                    .ghost()
+                                    .tooltip("Modifica soprannome")
+                                    .on_click(move |_, window, cx| {
+                                        let (user_id, original_name) = if looks_like_id {
+                                            (edit_key.clone(), None)
+                                        } else {
+                                            (String::new(), Some(edit_key.clone()))
+                                        };
+                                        crate::views::profile_card::open_nickname_dialog(
+                                            user_id,
+                                            None,
+                                            original_name,
+                                            Some(edit_alias.clone()),
+                                            window,
+                                            cx,
+                                        );
+                                    }),
+                            )
+                            .child(
+                                Button::new(("alias-delete", index))
+                                    .icon(IconName::Trash)
+                                    .ghost()
+                                    .tooltip("Rimuovi soprannome")
+                                    .on_click(move |_, _, cx| {
+                                        let _ = app_base::contact_aliases::remove_key(&remove_key);
+                                        cx.refresh_windows();
+                                    }),
+                            ),
+                    )
+                    .into_any_element()
+            })
+            .collect()
+    };
+    v_flex()
+        .w_full()
+        .child(caption("Soprannomi locali"))
+        .child(
+            div()
+                .px(px(crate::views::settings_rows::ROW_INSET))
+                .pb(px(6.))
+                .text_size(theme::text_small())
+                .text_color(theme::text_muted())
+                .child(path_hint),
+        )
+        .children(rows)
 }

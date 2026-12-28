@@ -268,10 +268,11 @@ pub struct Tile {
 
 impl Tile {
     pub fn invited(mri: &str, name: &str) -> Tile {
+        let user_id = user_id_from_mri(mri);
         Tile {
             mri: mri.to_owned(),
-            user_id: user_id_from_mri(mri),
-            name: name.to_owned(),
+            name: app_base::contact_aliases::resolve(user_id.as_deref(), name),
+            user_id,
             muted: false,
             on_hold: false,
             state: TileState::Invited,
@@ -1093,27 +1094,35 @@ impl CallModel {
                     tile.role = entry.role;
                     tile.limits = entry.limits.clone();
                     if tile.name.is_empty() {
-                        tile.name = entry.display_name.clone();
+                        let uid = user_id_from_mri(&entry.mri);
+                        tile.name =
+                            app_base::contact_aliases::resolve(uid.as_deref(), &entry.display_name);
                     }
                     if let Some(old_mri) = old_mri {
                         self.rename_tile_mri(&old_mri, &entry.mri);
                     }
                 }
                 None if entry.mri.starts_with(BOT_PREFIX) => {}
-                None => self.tiles.push(Tile {
-                    mri: entry.mri.clone(),
-                    user_id: user_id_from_mri(&entry.mri),
-                    name: entry.display_name.clone(),
-                    muted: entry.muted,
-                    on_hold: entry.on_hold,
-                    state,
-                    invited: false,
-                    has_video: entry.has_video,
-                    hand: entry.hand.as_ref().map(|hand| hand.rank),
-                    spotlight: entry.spotlight.as_ref().map(|spotlight| spotlight.rank),
-                    role: entry.role,
-                    limits: entry.limits.clone(),
-                }),
+                None => {
+                    let uid = user_id_from_mri(&entry.mri);
+                    self.tiles.push(Tile {
+                        mri: entry.mri.clone(),
+                        name: app_base::contact_aliases::resolve(
+                            uid.as_deref(),
+                            &entry.display_name,
+                        ),
+                        user_id: uid,
+                        muted: entry.muted,
+                        on_hold: entry.on_hold,
+                        state,
+                        invited: false,
+                        has_video: entry.has_video,
+                        hand: entry.hand.as_ref().map(|hand| hand.rank),
+                        spotlight: entry.spotlight.as_ref().map(|spotlight| spotlight.rank),
+                        role: entry.role,
+                        limits: entry.limits.clone(),
+                    });
+                }
             }
         }
         if self.kind == CallKind::Direct && self.present_others() > 1 {

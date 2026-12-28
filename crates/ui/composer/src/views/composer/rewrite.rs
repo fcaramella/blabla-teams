@@ -89,7 +89,8 @@ enum Choice {
 impl Composer {
     pub(super) fn rewrite_available(&self, cx: &App) -> bool {
         let state = self.app.read(cx);
-        let can_answer = state.mode.demo || state.engine.is_some() || local_writer(cx).is_some();
+        let local = local_writer(cx).is_some();
+        let can_answer = state.mode.demo || state.engine.is_some() || local;
         self.editing.is_none()
             && can_answer
             // An open panel keeps its button while it says why Copilot does not answer.
@@ -98,11 +99,12 @@ impl Composer {
                 .conversation_id
                 .as_deref()
                 .is_some_and(|conversation_id| {
-                    state
-                        .sidebar
-                        .chats
-                        .iter()
-                        .any(|chat| chat.id == conversation_id)
+                    local
+                        || state
+                            .sidebar
+                            .chats
+                            .iter()
+                            .any(|chat| chat.id == conversation_id)
                 })
     }
 
@@ -334,6 +336,7 @@ impl Composer {
             self.rewrite.result.as_ref().map(|result| &result.answer),
             Some(RewriteAnswer::Waiting)
         );
+        let local_chips = local_writer(cx).is_some();
         let chips = h_flex()
             .flex_1()
             .min_w_0()
@@ -341,6 +344,50 @@ impl Composer {
             .gap(px(8.))
             .child(self.choice_chip(Choice::Rewrite, busy, cx))
             .child(self.choice_chip(Choice::Proofread, busy, cx))
+            .when(local_chips, |row| {
+                row.child(
+                    Self::chip("composer-copilot-en", "translate", "Inglese".to_owned(), busy)
+                        .when(!busy, |chip| {
+                            chip.on_click(cx.listener(|this, _, _, cx| {
+                                this.request_rewrite(
+                                    ComposeAction::Custom(
+                                        "Translate to clear, natural, professional English. Reply with only the translated message text.".to_owned(),
+                                    ),
+                                    cx,
+                                );
+                            }))
+                        }),
+                )
+                .child(
+                    Self::chip(
+                        "composer-copilot-diplomatic",
+                        "auto_fix_high",
+                        "Diplomatico".to_owned(),
+                        busy,
+                    )
+                    .when(!busy, |chip| {
+                        chip.on_click(cx.listener(|this, _, _, cx| {
+                            this.request_rewrite(
+                                ComposeAction::Custom(
+                                    "Rewrite in a polite, concise, diplomatic tone in the same language. Reply with only the rewritten text.".to_owned(),
+                                ),
+                                cx,
+                            );
+                        }))
+                    }),
+                )
+                .child(
+                    Self::chip("composer-copilot-short", "bolt", "Breve".to_owned(), busy)
+                        .when(!busy, |chip| {
+                            chip.on_click(cx.listener(|this, _, _, cx| {
+                                this.request_rewrite(
+                                    ComposeAction::Adjust(ComposeAdjustment::Concise),
+                                    cx,
+                                );
+                            }))
+                        }),
+                )
+            })
             .child(
                 div()
                     .relative()

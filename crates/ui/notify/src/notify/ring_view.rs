@@ -83,10 +83,11 @@ pub(super) fn answer_button(
 }
 
 fn caller_avatar(state: &AppState, entry: &RingEntry) -> AnyElement {
+    let caller_name = entry.display_caller_name();
     let avatar = person_avatar(
         &state.directory,
         entry.caller_user_id().as_deref(),
-        entry.caller_name(),
+        &caller_name,
         RING_AVATAR,
     );
     let ringed = div()
@@ -104,8 +105,9 @@ impl Render for RingView {
         let Some(entry) = state.rings.get(self.ring_id).cloned() else {
             return div().size_full().bg(theme::popup()).into_any_element();
         };
+        let caller_name = entry.display_caller_name();
         if !self.embedded {
-            window.set_window_title(&format!("{}: {}", entry.caller_name(), entry.subtitle()));
+            window.set_window_title(&format!("{caller_name}: {}", entry.subtitle()));
         }
         let ends_current = state.call.is_some();
         let avatar = caller_avatar(state, &entry);
@@ -176,7 +178,7 @@ impl Render for RingView {
                                         .text_size(px(15.))
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .text_color(theme::text())
-                                        .child(entry.caller_name().to_owned()),
+                                        .child(caller_name),
                                 )
                                 .child(
                                     div()

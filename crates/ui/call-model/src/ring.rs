@@ -19,6 +19,10 @@ impl RingEntry {
         &self.ring.caller.display_name
     }
 
+    pub fn display_caller_name(&self) -> String {
+        app_base::contact_aliases::resolve(self.caller_user_id().as_deref(), self.caller_name())
+    }
+
     pub fn subtitle(&self) -> &'static str {
         match (self.ring.video, self.ring.is_group) {
             (true, _) => crate::i18n::tr_static("calls.model.ring_video"),

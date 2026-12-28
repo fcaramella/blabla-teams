@@ -245,7 +245,8 @@ pub fn reminder_rows(
         author_id: item.author_id.clone(),
         author: item
             .author_name
-            .clone()
+            .as_deref()
+            .map(|name| app_base::contact_aliases::resolve(item.author_id.as_deref(), name))
             .unwrap_or_else(|| tr("quick_view.unknown_author")),
         place: place_of(sidebar, &item.conversation_id).unwrap_or_default(),
         time: match kind {

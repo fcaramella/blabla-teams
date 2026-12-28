@@ -260,6 +260,7 @@ pub fn chat_menu(
         }
     }
     let (link_state, link_id) = (context.state.clone(), target.id.clone());
+    let (md_state, md_id) = (context.state.clone(), target.id.clone());
     popup = popup
         .item(
             PopupMenuItem::new(tr("common.copy_link"))
@@ -269,6 +270,29 @@ pub fn chat_menu(
                     link_state.update(cx, |state, cx| {
                         state.raise_notice(tr("shell.link_copied"), None, cx)
                     });
+                }),
+        )
+        .item(
+            PopupMenuItem::new("Copia chat in Markdown")
+                .icon(menu_icon(IconName::Copy))
+                .on_click(move |_, _, cx| {
+                    let exported = crate::markdown_export::export_conversation(
+                        md_state.read(cx),
+                        &md_id,
+                        None,
+                        crate::markdown_export::DEFAULT_EXPORT_LIMIT,
+                    );
+                    match exported {
+                        Some(md) => {
+                            cx.write_to_clipboard(ClipboardItem::new_string(md));
+                            md_state.update(cx, |state, cx| {
+                                state.raise_notice("Chat copiata in Markdown".to_owned(), None, cx)
+                            });
+                        }
+                        None => md_state.update(cx, |state, cx| {
+                            state.raise_notice("Nessun messaggio da esportare".to_owned(), None, cx)
+                        }),
+                    }
                 }),
         )
         .item(pop_out_item(context, target))

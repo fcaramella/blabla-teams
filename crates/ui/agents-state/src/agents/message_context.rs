@@ -163,8 +163,14 @@ pub fn chat_title(state: &AppState, conversation_id: &str) -> String {
         .unwrap_or_else(|| "Chat".to_owned())
 }
 
-/// Plain-text ask for a local write-with profile: chat title, recent thread, question.
-pub fn ask_prompt(chat: &str, thread: &[ThreadMessage], question: &str) -> String {
+/// Plain-text ask for a local write-with profile: chat title, recent thread, optional assistant
+/// turn history, and current question.
+pub fn ask_prompt_with_history(
+    chat: &str,
+    thread: &[ThreadMessage],
+    history: &[(&str, &str)],
+    question: &str,
+) -> String {
     let thread_block = if thread.is_empty() {
         "(no messages yet)".to_owned()
     } else {
@@ -174,7 +180,24 @@ pub fn ask_prompt(chat: &str, thread: &[ThreadMessage], question: &str) -> Strin
             .collect::<Vec<_>>()
             .join("\n")
     };
-    format!("Chat \"{chat}\"\n\n{thread_block}\n\nQuestion: {question}")
+    let history_lines: Vec<String> = history
+        .iter()
+        .filter(|(_, answer)| !answer.trim().is_empty())
+        .map(|(prompt, answer)| format!("User: {prompt}\nAssistant: {answer}"))
+        .collect();
+    if history_lines.is_empty() {
+        format!("Chat \"{chat}\"\n\n{thread_block}\n\nQuestion: {question}")
+    } else {
+        format!(
+            "Chat \"{chat}\"\n\n{thread_block}\n\nEarlier Q&A in this assistant session:\n{}\n\nQuestion: {question}",
+            history_lines.join("\n\n")
+        )
+    }
+}
+
+/// Plain-text ask for a local write-with profile: chat title, recent thread, question.
+pub fn ask_prompt(chat: &str, thread: &[ThreadMessage], question: &str) -> String {
+    ask_prompt_with_history(chat, thread, &[], question)
 }
 
 #[cfg(test)]
@@ -325,5 +348,17 @@ mod tests {
         assert!(prompt.contains("Chat \"Ops\""));
         assert!(prompt.contains("text m5"));
         assert!(prompt.contains("Question: Summarize this chat"));
+        assert!(!prompt.contains("Earlier Q&A"));
+
+        let with_history = ask_prompt_with_history(
+            "Ops",
+            &thread,
+            &[("First?", "First answer."), ("Skipped?", "   ")],
+            "Follow-up?",
+        );
+        assert!(with_history.contains("Earlier Q&A in this assistant session:"));
+        assert!(with_history.contains("User: First?\nAssistant: First answer."));
+        assert!(!with_history.contains("Skipped?"));
+        assert!(with_history.ends_with("Question: Follow-up?"));
     }
 }

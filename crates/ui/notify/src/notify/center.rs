@@ -920,6 +920,7 @@ impl NotificationCenter {
                     self.meeting_check = Instant::now();
                 }
                 self.sync_call_sounds(cx);
+                self.sync_tray(cx);
                 // The quiet call banner warns while a call is in progress.
                 cx.notify();
             }
@@ -2557,7 +2558,7 @@ impl NotificationCenter {
                     (
                         desktop_payload::ring_payload(
                             entry.ring.ring_id,
-                            entry.caller_name(),
+                            &entry.display_caller_name(),
                             entry.subtitle(),
                             entry.ring.video,
                             &ring_labels,
@@ -2860,6 +2861,31 @@ impl NotificationCenter {
                         state.open_settings(SettingsSection::Notifications, cx)
                     });
                 }
+                TrayCommand::PauseNotificationsMinutes(minutes) => {
+                    let until = chrono::Utc::now() + chrono::Duration::minutes(i64::from(minutes));
+                    self.app
+                        .update(cx, |state, cx| state.pause_notifications(until, cx));
+                    self.sync_tray(cx);
+                }
+                TrayCommand::ResumeNotifications => {
+                    self.app
+                        .update(cx, |state, cx| state.resume_notifications(cx));
+                    self.sync_tray(cx);
+                }
+                TrayCommand::ToggleCallMute => {
+                    self.calls
+                        .update(cx, |state, cx| state.toggle_call_mute(cx));
+                    self.sync_tray(cx);
+                }
+                TrayCommand::ToggleCallHand => {
+                    self.calls
+                        .update(cx, |state, cx| state.toggle_call_hand(cx));
+                    self.sync_tray(cx);
+                }
+                TrayCommand::LeaveCall => {
+                    self.calls.update(cx, |state, cx| state.leave_call(cx));
+                    self.sync_tray(cx);
+                }
                 TrayCommand::AllEvents => self.show_calendar_page(cx),
                 TrayCommand::Meeting(key) => {
                     let choices = super::up_next::tray_choices(self.home.read(cx));
@@ -3009,6 +3035,18 @@ impl NotificationCenter {
             return;
         };
         if cfg!(target_os = "macos") {
+            let call_state = self
+                .calls
+                .read(cx)
+                .call
+                .as_ref()
+                .filter(|call| call.model.is_live())
+                .map(|call| platform::TrayCallState {
+                    title: call.model.title.clone(),
+                    muted: call.model.muted,
+                    hand_raised: call.model.own_hand.is_some(),
+                });
+            tray.sync_call(call_state.as_ref());
             let shortcuts: Vec<platform::MeetingShortcut> =
                 super::up_next::tray_choices(self.home.read(cx))
                     .into_iter()
@@ -3016,6 +3054,7 @@ impl NotificationCenter {
                     .collect();
             tray.sync_meetings(&shortcuts);
         }
+        tray.sync_pause(self.app.read(cx).notifications_paused(chrono::Utc::now()));
         let presence = tray_presence_from(self.app.read(cx));
         if self.last_tray_presence.as_ref() == Some(&presence) {
             return;

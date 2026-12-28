@@ -89,6 +89,13 @@ pub struct ShareGeometry {
     pub work: WorkArea,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrayCallState {
+    pub title: String,
+    pub muted: bool,
+    pub hand_raised: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TrayCommand {
     Toggle,
@@ -97,6 +104,11 @@ pub enum TrayCommand {
     SetStatusDuration(crate::status_choice::StatusDuration),
     ResetStatus,
     Notifications,
+    PauseNotificationsMinutes(u32),
+    ResumeNotifications,
+    ToggleCallMute,
+    ToggleCallHand,
+    LeaveCall,
     AllEvents,
     Meeting(u64),
     Quit,

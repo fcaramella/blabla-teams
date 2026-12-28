@@ -1137,7 +1137,12 @@ impl AgentRuns {
                 self.persist_progress(cx);
             }
             RunEvent::Text(text) => {
-                run.current_step = truncated(first_line(&text), TEXT_STEP_CHARS)
+                let line = truncated(first_line(&text), TEXT_STEP_CHARS);
+                if !line.is_empty() && run.steps.is_empty() {
+                    run.push_step(line);
+                } else {
+                    run.current_step = line;
+                }
             }
             RunEvent::ApiRetry { message, retry_in } => {
                 run.current_step = api_retry_text(&message, retry_in)
@@ -1185,6 +1190,9 @@ impl AgentRuns {
         match outcome.map(|outcome| outcome.status) {
             Some(RunStatus::Completed { final_text }) => {
                 let line = truncated(first_line(&final_text), DONE_STEP_CHARS);
+                if run.steps.is_empty() && !line.is_empty() {
+                    run.push_step(line.clone());
+                }
                 run.current_step = match wakeup_step {
                     Some(step) => step,
                     None if line.is_empty() => tr("agent_run.done"),

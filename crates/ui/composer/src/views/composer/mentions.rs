@@ -63,6 +63,18 @@ pub fn active_mention(
     (!rejected).then(|| (at..cursor, query.to_owned()))
 }
 
+fn candidate_matches_alias(candidate: &MentionCandidate, query: &str) -> bool {
+    match candidate {
+        MentionCandidate::Person(person) => app_base::contact_aliases::matches_query(
+            Some(&person.user_id),
+            person.mail.as_deref(),
+            &person.display_name,
+            query,
+        ),
+        _ => false,
+    }
+}
+
 fn candidate_subtitle(candidate: &MentionCandidate) -> String {
     match candidate {
         MentionCandidate::Person(person) => {
@@ -403,7 +415,7 @@ impl Composer {
         let bare_at = is_bare_at(&query);
         candidates.retain(|candidate| {
             is_everyone(candidate)
-                || candidate.matches(&query)
+                || (candidate.matches(&query) || candidate_matches_alias(candidate, &query))
                     && !(bare_at
                         && matches!(
                             candidate,
@@ -518,6 +530,50 @@ impl Composer {
         cx: &mut Context<Self>,
     ) {
         drop_unwanted_everyone(&mut candidates, query, self.editing.is_some());
+        if !is_bare_at(query)
+            && let Some(conversation_id) = self.conversation_id.as_deref()
+        {
+            let state = self.app.read(cx);
+            let me_id = state.directory.me.as_ref().map(|me| me.user_id.as_str());
+            if let Some(chat) = state
+                .sidebar
+                .chats
+                .iter()
+                .find(|chat| chat.id == conversation_id)
+            {
+                for member in &chat.members {
+                    let Some(user_id) = member.user_id.as_deref() else {
+                        continue;
+                    };
+                    if me_id == Some(user_id) {
+                        continue;
+                    }
+                    if !app_base::contact_aliases::matches_query(
+                        Some(user_id),
+                        None,
+                        &member.display_name,
+                        query,
+                    ) {
+                        continue;
+                    }
+                    let exists = candidates.iter().any(|candidate| {
+                        matches!(
+                            candidate,
+                            MentionCandidate::Person(person) if person.user_id == user_id
+                        )
+                    });
+                    if !exists {
+                        candidates.push(MentionCandidate::Person(teams_core::PersonCandidate {
+                            user_id: user_id.to_owned(),
+                            display_name: member.display_name.clone(),
+                            mail: None,
+                            job_title: None,
+                            source: teams_core::PersonSource::Member,
+                        }));
+                    }
+                }
+            }
+        }
         let add_someone = self.can_add_someone(cx);
         let share_contact = self.can_share_contact(cx);
         let Some(popup) = self.popup.as_mut().filter(|popup| popup.query == query) else {
@@ -757,10 +813,33 @@ impl Composer {
             HEADER_HEIGHT + (visible_rows + add_row_count) * POPUP_ROW_HEIGHT + 2. * POPUP_PADDING;
         let directory = &self.app.read(cx).directory;
         let people = popup.candidates.iter().map(|candidate| {
+            let (display_name, subtitle) = match candidate {
+                MentionCandidate::Person(person) => {
+                    let base_subtitle = candidate_subtitle(candidate);
+                    let alias = app_base::contact_aliases::current_alias(
+                        Some(&person.user_id),
+                        person.mail.as_deref(),
+                        Some(&person.display_name),
+                    );
+                    match alias.filter(|alias| alias != &person.display_name) {
+                        Some(alias) if base_subtitle.is_empty() => {
+                            (alias, person.display_name.clone())
+                        }
+                        Some(alias) => {
+                            (alias, format!("{} · {base_subtitle}", person.display_name))
+                        }
+                        None => (person.display_name.clone(), base_subtitle),
+                    }
+                }
+                _ => (
+                    candidate.display_name().to_owned(),
+                    candidate_subtitle(candidate),
+                ),
+            };
             (
                 candidate_avatar(candidate, directory),
-                candidate.display_name().to_owned(),
-                candidate_subtitle(candidate),
+                display_name,
+                subtitle,
             )
         });
         let action_rows = actions.iter().map(|action| {

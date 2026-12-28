@@ -153,6 +153,10 @@ impl Tray {
 
     pub fn sync_meetings(&self, _meetings: &[super::MeetingShortcut]) {}
 
+    pub fn sync_call(&self, _call: Option<&super::TrayCallState>) {}
+
+    pub fn sync_pause(&self, _paused: bool) {}
+
     pub fn relocalize(&self) {}
 }
 

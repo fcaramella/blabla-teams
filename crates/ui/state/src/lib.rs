@@ -47,6 +47,7 @@ mod live_backoff;
 pub mod local_previews;
 pub mod loop_content;
 pub mod manage_team;
+pub mod markdown_export;
 pub mod message_actions;
 pub mod notice;
 pub mod notify;

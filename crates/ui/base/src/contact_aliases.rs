@@ -374,6 +374,82 @@ pub fn resolve_member_summary(summary: &str, members: &[(Option<&str>, &str)]) -
     }
 }
 
+/// Parses `contacts.toml` preserving original key casing, sorted alphabetically.
+fn parse_entries_ordered(text: &str) -> Vec<(String, String)> {
+    let mut entries: Vec<(String, String)> = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') || line.starts_with('[') {
+            continue;
+        }
+        let Some((raw_key, raw_value)) = split_key_value(line) else {
+            continue;
+        };
+        let key = unquote_key(raw_key.trim()).trim().to_owned();
+        let value = unquote_value(raw_value.trim()).trim().to_owned();
+        if key.is_empty() || value.is_empty() {
+            continue;
+        }
+        if let Some(existing) = entries
+            .iter_mut()
+            .find(|(existing_key, _)| existing_key.eq_ignore_ascii_case(&key))
+        {
+            *existing = (key, value);
+        } else {
+            entries.push((key, value));
+        }
+    }
+    entries.sort_by(|left, right| left.0.to_lowercase().cmp(&right.0.to_lowercase()));
+    entries
+}
+
+/// Lists all saved `(key, alias)` pairs from `contacts.toml` (falling back to the active
+/// in-memory map if the file cannot be read), sorted by key.
+pub fn list_entries() -> Vec<(String, String)> {
+    if let Some(path) = aliases_file()
+        && let Ok(text) = std::fs::read_to_string(path)
+    {
+        return parse_entries_ordered(&text);
+    }
+    let guard = ALIASES.read().unwrap_or_else(PoisonError::into_inner);
+    let Some(map) = guard.as_ref() else {
+        return Vec::new();
+    };
+    let mut entries: Vec<(String, String)> = map
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    entries.sort_by(|left, right| left.0.cmp(&right.0));
+    entries
+}
+
+/// Removes an entry matching `key` from `contacts.toml` and refreshes the active map.
+pub fn remove_key(key: &str) -> std::io::Result<bool> {
+    let path = aliases_file()
+        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "no config directory"))?;
+    let existing = std::fs::read_to_string(&path).unwrap_or_default();
+    let updated = update_aliases_text(&existing, &[key], key, None);
+    std::fs::write(&path, &updated)?;
+    Ok(apply(parse_aliases(&updated)))
+}
+
+/// True when a contact's active local alias matches `query` (case-insensitive substring or all
+/// whitespace-separated words).
+pub fn matches_query(user_id: Option<&str>, email: Option<&str>, name: &str, query: &str) -> bool {
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return false;
+    }
+    let Some(alias) = current_alias(user_id, email, Some(name)) else {
+        return false;
+    };
+    let haystack = alias.to_lowercase();
+    haystack.contains(&needle)
+        || needle
+            .split_whitespace()
+            .all(|word| haystack.contains(word))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -527,5 +603,30 @@ not_a_pair
 
         let appended = update_aliases_text("# header\n", &["Luca Verdi"], "Luca Verdi", Some("Lu"));
         assert_eq!(appended, "# header\n\"Luca Verdi\" = \"Lu\"\n");
+    }
+
+    #[test]
+    fn lists_entries_ordered_and_matches_alias_queries() {
+        let entries = parse_entries_ordered(
+            "# c\n\"Zoe\" = \"Z\"\n\"Anna Rossi\" = \"Regina PPT\"\n\"zoe\" = \"Z2\"\n",
+        );
+        assert_eq!(
+            entries,
+            vec![
+                ("Anna Rossi".to_owned(), "Regina PPT".to_owned()),
+                ("zoe".to_owned(), "Z2".to_owned()),
+            ]
+        );
+        let _ = apply(parse_aliases("\"8:orgid:42\" = \"Capo Supremo\""));
+        assert!(matches_query(Some("8:orgid:42"), None, "Mario", "capo"));
+        assert!(matches_query(
+            Some("8:orgid:42"),
+            None,
+            "Mario",
+            "supremo capo"
+        ));
+        assert!(!matches_query(Some("8:orgid:42"), None, "Mario", "mario"));
+        assert!(!matches_query(Some("8:orgid:42"), None, "Mario", "   "));
+        let _ = apply(HashMap::new());
     }
 }

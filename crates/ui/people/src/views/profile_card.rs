@@ -697,7 +697,8 @@ impl ProfileCard {
         caption: Option<String>,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
-        let name = person.display_name.clone().unwrap_or_default();
+        let raw_name = person.display_name.clone().unwrap_or_default();
+        let name = app_base::contact_aliases::resolve(Some(&person.id), &raw_name);
         let subtitle = caption
             .or_else(|| person.job_title.clone())
             .filter(|text| !text.is_empty());
@@ -1129,7 +1130,7 @@ impl Render for NicknameForm {
     }
 }
 
-pub(crate) fn open_nickname_dialog(
+pub fn open_nickname_dialog(
     user_id: String,
     email: Option<String>,
     original_name: Option<String>,

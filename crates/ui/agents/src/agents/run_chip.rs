@@ -287,8 +287,35 @@ fn detail_panel(run: &AgentRun, fill: Hsla) -> Div {
     }
     let steps = run.visible_steps();
     if steps.is_empty() {
+        let output_lines: Vec<String> = run
+            .final_text
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .take(6)
+            .map(str::to_owned)
+            .collect();
+        if !output_lines.is_empty() {
+            return panel.children(output_lines.into_iter().map(|line| {
+                div()
+                    .overflow_hidden()
+                    .whitespace_nowrap()
+                    .text_ellipsis()
+                    .child(line)
+            }));
+        }
+        let fallback = if run.is_running() {
+            let step = run.shown_step();
+            if step.trim().is_empty() {
+                "Elaborazione in corso...".to_owned()
+            } else {
+                step
+            }
+        } else {
+            tr("agents.run.no_steps")
+        };
         return panel
-            .child(tr("agents.run.no_steps"))
+            .child(fallback)
             .when(run.is_running(), |panel| panel.child(stop_row(run.id)));
     }
     let last = steps.len() - 1;
