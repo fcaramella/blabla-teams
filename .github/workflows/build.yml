@@ -59,6 +59,7 @@ jobs:
         with:
           name: teams-windows-amd64
           path: target/release/teams.exe
+          if-no-files-found: error
           retention-days: 1
 
   windows-arm:
@@ -89,6 +90,7 @@ jobs:
         with:
           name: teams-windows-arm64
           path: target/release/teams.exe
+          if-no-files-found: error
           retention-days: 1
 
   windows-setup:
@@ -121,6 +123,7 @@ jobs:
         with:
           name: teams-setup
           path: setup/*.exe
+          if-no-files-found: error
           retention-days: 1
 
   macos:
@@ -148,6 +151,7 @@ jobs:
         with:
           name: teams-macos-arm64
           path: target/aarch64-apple-darwin/release/teams-macos.zip
+          if-no-files-found: error
           retention-days: 1
 
       - name: Build Intel (x86_64, on request)
@@ -161,88 +165,116 @@ jobs:
         with:
           name: teams-macos-x86_64
           path: target/x86_64-apple-darwin/release/teams-macos.zip
+          if-no-files-found: error
           retention-days: 1
 
-  release:
-    name: Release
-    needs: [windows-setup, macos]
-    if: always() && !cancelled() && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
+  # Publish Windows and macOS independently so a saturated macos-15 queue never holds back Windows.
+  release-windows:
+    name: Release Windows
+    needs: [windows-setup]
+    if: always() && !cancelled() && needs.windows-setup.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
     runs-on: ubuntu-latest
+    concurrency:
+      group: release-publish-${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          pattern: teams-setup
 
-      - name: Package
-        id: package
+      - name: Publish Windows installers & update SHA256SUMS
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
           ver="${TAG#v}"
-          mkdir release
-          take() {
-            local src="$1" dest="$2" label="$3"
-            if [[ -f "$src" ]]; then
-              cp "$src" "$dest"
-            else
-              echo "missing $label" >&2
-            fi
-          }
+          mkdir -p release
           for arch in amd64 arm64; do
-            setup="rusty-teams-$ver-windows-$arch-setup.exe"
-            take "dist/teams-setup/$setup" "release/blabla-teams-$ver-windows-$arch-setup.exe" "windows-setup-$arch"
+            src="dist/teams-setup/rusty-teams-$ver-windows-$arch-setup.exe"
+            if [[ -f "$src" ]]; then
+              cp "$src" "release/blabla-teams-$ver-windows-$arch-setup.exe"
+            fi
           done
-          take dist/teams-macos-arm64/teams-macos.zip "release/blabla-teams-$ver-macos-arm64.zip" "macos-arm64"
-          take dist/teams-macos-x86_64/teams-macos.zip "release/blabla-teams-$ver-macos-x86_64.zip" "macos-x86_64"
           shopt -s nullglob
-          assets=(release/*)
-          if (( ${#assets[@]} )); then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish=false" >> "$GITHUB_OUTPUT"
-          fi
+          files=(release/*)
+          (( ${#files[@]} )) || { echo "no Windows setup installers found" >&2; exit 1; }
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            cat > notes.md <<EOF
+          ## BlaBla Teams $TAG
 
-      - name: Checksums
-        if: steps.package.outputs.publish == 'true'
-        run: |
-          set -euo pipefail
-          cd release
-          sha256sum -- * > SHA256SUMS
-          cat SHA256SUMS
-
-      - name: Notes
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          cat > notes.md <<'EOF'
-          ## BlaBla Teams __TAG__
-
-          Client nativo Microsoft Teams in Rust (GPUI) con **Italiano Fun**, **Give / Take Control**, **AI locale (`agy`)**, soprannomi locali, export Markdown, temi dark/light, controlli menu bar macOS e pulizia cache media.
+          Client nativo Microsoft Teams in Rust (GPUI) con **Italiano Fun**, **Give / Take Control**, **AI locale (\`agy\`)**, soprannomi locali, export Markdown, temi dark/light, controlli menu bar macOS e pulizia cache media.
 
           ### Aggiornamento rapido
           - **Landing page**: https://fcaramella.github.io/blabla-teams/
           - **macOS (installa/aggiorna in 1 comando)**:
-            ```bash
-            curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | bash
-            ```
+            \`\`\`bash
+            curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | sh
+            \`\`\`
             *(Per concedere il controllo remoto abilita Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams.)*
-          - **Windows**: scarica `blabla-teams-__VER__-windows-amd64-setup.exe` (o `arm64-setup.exe`). Se SmartScreen avvisa, clicca *Ulteriori informazioni → Esegui comunque*.
+          - **Windows**: scarica \`blabla-teams-$ver-windows-amd64-setup.exe\` (o \`arm64-setup.exe\`). Se SmartScreen avvisa, clicca *Ulteriori informazioni → Esegui comunque*.
           EOF
-          REAL_TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}"
-          VER="${REAL_TAG#v}"
-          sed -i "s/__TAG__/${REAL_TAG}/g; s/__VER__/${VER}/g" notes.md
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md
+          fi
+          gh release upload "$TAG" --clobber release/*
+          mkdir -p all && gh release download "$TAG" --dir all --pattern 'blabla-teams-*' --clobber
+          (cd all && sha256sum -- blabla-teams-* > SHA256SUMS)
+          gh release upload "$TAG" --clobber all/SHA256SUMS
 
-      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
-        if: steps.package.outputs.publish == 'true'
+  release-macos:
+    name: Release macOS
+    needs: [macos]
+    if: always() && !cancelled() && needs.macos.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-publish-${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
-          files: release/*
-          body_path: notes.md
-          prerelease: false
+          path: dist
+          pattern: teams-macos-*
+
+      - name: Publish macOS zips & update SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#v}"
+          mkdir -p release
+          for arch in arm64 x86_64; do
+            src="dist/teams-macos-$arch/teams-macos.zip"
+            if [[ -f "$src" ]]; then
+              cp "$src" "release/blabla-teams-$ver-macos-$arch.zip"
+            fi
+          done
+          shopt -s nullglob
+          files=(release/*)
+          (( ${#files[@]} )) || { echo "no macOS zips found" >&2; exit 1; }
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            cat > notes.md <<EOF
+          ## BlaBla Teams $TAG
+
+          Client nativo Microsoft Teams in Rust (GPUI) con **Italiano Fun**, **Give / Take Control**, **AI locale (\`agy\`)**, soprannomi locali, export Markdown, temi dark/light, controlli menu bar macOS e pulizia cache media.
+
+          ### Aggiornamento rapido
+          - **Landing page**: https://fcaramella.github.io/blabla-teams/
+          - **macOS (installa/aggiorna in 1 comando)**:
+            \`\`\`bash
+            curl -fsSL https://fcaramella.github.io/blabla-teams/install.sh | sh
+            \`\`\`
+            *(Per concedere il controllo remoto abilita Impostazioni di Sistema → Privacy e sicurezza → Accessibilità → BlaBla Teams.)*
+          - **Windows**: scarica \`blabla-teams-$ver-windows-amd64-setup.exe\` (o \`arm64-setup.exe\`). Se SmartScreen avvisa, clicca *Ulteriori informazioni → Esegui comunque*.
+          EOF
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md
+          fi
+          gh release upload "$TAG" --clobber release/*
+          mkdir -p all && gh release download "$TAG" --dir all --pattern 'blabla-teams-*' --clobber
+          (cd all && sha256sum -- blabla-teams-* > SHA256SUMS)
+          gh release upload "$TAG" --clobber all/SHA256SUMS
