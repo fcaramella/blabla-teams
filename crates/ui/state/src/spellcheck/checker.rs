@@ -4,31 +4,91 @@ use std::ops::Range;
 const APOSTROPHES: [char; 2] = ['\'', '\u{2019}'];
 const SUGGESTION_LIMIT: usize = 5;
 
+const ITALIAN_ELISIONS: &[&str] = &[
+    "dell", "dall", "nell", "sull", "coll", "pell", "quest", "quell", "gliel", "all", "cos", "un",
+    "l", "d", "c", "s", "m", "t", "v", "n",
+];
+
+/// Strips common Italian elision prefixes (`l'amico` -> `amico`, `all'utente` -> `utente`) so
+/// Hunspell dictionaries accept valid elided forms.
+fn strip_italian_elision(word: &str) -> Option<&str> {
+    let split = word.find(APOSTROPHES.as_slice())?;
+    let prefix = &word[..split];
+    let rest_start = split + word[split..].chars().next()?.len_utf8();
+    let rest = &word[rest_start..];
+    if rest.chars().count() < 2 {
+        return None;
+    }
+    let lower_prefix = prefix.to_lowercase();
+    ITALIAN_ELISIONS
+        .iter()
+        .any(|elision| *elision == lower_prefix)
+        .then_some(rest)
+}
+
 pub struct Speller {
     dictionaries: Vec<spellbook::Dictionary>,
+    #[cfg(target_os = "macos")]
+    languages: Vec<String>,
 }
 
 impl Speller {
     pub fn new(dictionaries: Vec<spellbook::Dictionary>) -> Self {
-        Self { dictionaries }
+        Self {
+            dictionaries,
+            #[cfg(target_os = "macos")]
+            languages: Vec::new(),
+        }
+    }
+
+    pub fn new_with_languages(
+        dictionaries: Vec<spellbook::Dictionary>,
+        languages: Vec<String>,
+    ) -> Self {
+        #[cfg(not(target_os = "macos"))]
+        let _ = languages;
+        Self {
+            dictionaries,
+            #[cfg(target_os = "macos")]
+            languages,
+        }
     }
 
     pub fn is_empty(&self) -> bool {
+        #[cfg(target_os = "macos")]
+        if !self.languages.is_empty() {
+            return false;
+        }
         self.dictionaries.is_empty()
     }
 
     pub fn check(&self, word: &str, own_words: &HashSet<String>) -> bool {
-        self.dictionaries.is_empty()
-            || own_words.contains(word)
-            || own_words.contains(&word.to_lowercase())
-            || self
-                .dictionaries
+        if own_words.contains(word) || own_words.contains(&word.to_lowercase()) {
+            return true;
+        }
+        #[cfg(target_os = "macos")]
+        if !self.languages.is_empty() {
+            return super::macos::check_word(word, &self.languages);
+        }
+        if self.dictionaries.is_empty() {
+            return true;
+        }
+        if self
+            .dictionaries
+            .iter()
+            .any(|dictionary| dictionary.check(word))
+        {
+            return true;
+        }
+        strip_italian_elision(word).is_some_and(|stem| {
+            self.dictionaries
                 .iter()
-                .any(|dictionary| dictionary.check(word))
+                .any(|dictionary| dictionary.check(stem))
+        })
     }
 
     pub fn misspelled(&self, text: &str, own_words: &HashSet<String>) -> Vec<Range<usize>> {
-        if self.dictionaries.is_empty() {
+        if self.is_empty() {
             return Vec::new();
         }
         words(text)
@@ -38,6 +98,13 @@ impl Speller {
     }
 
     pub fn suggestions(&self, word: &str) -> Vec<String> {
+        #[cfg(target_os = "macos")]
+        if !self.languages.is_empty() {
+            let native = super::macos::suggestions_for(word, &self.languages, SUGGESTION_LIMIT);
+            if !native.is_empty() || self.dictionaries.is_empty() {
+                return native;
+            }
+        }
         let mut suggestions: Vec<String> = Vec::new();
         let mut found = Vec::new();
         for dictionary in &self.dictionaries {
@@ -204,5 +271,17 @@ mod tests {
     fn without_dictionaries_nothing_is_misspelled() {
         let speller = Speller::new(Vec::new());
         assert!(speller.misspelled("qwrty zxcv", &HashSet::new()).is_empty());
+    }
+
+    #[test]
+    fn italian_elisions_accept_valid_stems() {
+        let italian =
+            spellbook::Dictionary::new("SET UTF-8\n", "3\namico\nutente\naccordo\n").unwrap();
+        let speller = Speller::new(vec![italian]);
+        let own = HashSet::new();
+        assert!(speller.check("l'amico", &own));
+        assert!(speller.check("all'utente", &own));
+        assert!(speller.check("d’accordo", &own));
+        assert!(!speller.check("l'amcio", &own));
     }
 }

@@ -372,6 +372,75 @@ pub fn system_settings() -> SystemSettings {
     }
 }
 
+/// Converts an app spellcheck catalog code (e.g. `"it"`, `"en-US"`) to Apple's
+/// `NSSpellChecker` language identifier (e.g. `"it"`, `"en_US"`).
+pub fn to_apple_language(code: &str) -> String {
+    code.trim().replace('-', "_")
+}
+
+/// Checks whether a single word is accepted by macOS `NSSpellChecker` in at least one of the
+/// configured languages. Returns `false` if `languages` is empty.
+#[cfg(target_os = "macos")]
+pub fn check_word(word: &str, languages: &[String]) -> bool {
+    use objc2_app_kit::NSSpellChecker;
+    use objc2_foundation::NSString;
+
+    if languages.is_empty() {
+        return true;
+    }
+    let checker = NSSpellChecker::sharedSpellChecker();
+    let ns_word = NSString::from_str(word);
+    languages.iter().any(|code| {
+        let apple_lang = to_apple_language(code);
+        let ns_lang = NSString::from_str(&apple_lang);
+        let range = unsafe {
+            checker.checkSpellingOfString_startingAt_language_wrap_inSpellDocumentWithTag_wordCount(
+                &ns_word,
+                0,
+                Some(&ns_lang),
+                false,
+                0,
+                std::ptr::null_mut(),
+            )
+        };
+        range.length == 0
+    })
+}
+
+/// Returns up to `limit` spelling suggestions from macOS `NSSpellChecker` across the configured
+/// languages, preserving order and removing duplicates.
+#[cfg(target_os = "macos")]
+pub fn suggestions_for(word: &str, languages: &[String], limit: usize) -> Vec<String> {
+    use objc2_app_kit::NSSpellChecker;
+    use objc2_foundation::{NSRange, NSString};
+
+    let checker = NSSpellChecker::sharedSpellChecker();
+    let ns_word = NSString::from_str(word);
+    let ns_range = NSRange::new(0, word.encode_utf16().count());
+    let mut out = Vec::new();
+    for code in languages {
+        let apple_lang = to_apple_language(code);
+        let ns_lang = NSString::from_str(&apple_lang);
+        if let Some(guesses) = checker.guessesForWordRange_inString_language_inSpellDocumentWithTag(
+            ns_range,
+            &ns_word,
+            Some(&ns_lang),
+            0,
+        ) {
+            for guess in guesses.iter() {
+                let candidate = guess.to_string();
+                if !candidate.is_empty() && !out.contains(&candidate) {
+                    out.push(candidate);
+                    if out.len() >= limit {
+                        return out;
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// Returns whether a language tag detected by macOS `NSSpellChecker` (e.g. `"it"`, `"en_US"`)
 /// matches one of the spellcheck languages configured in the app (e.g. `"it-IT"`, `"en-US"`).
 pub fn language_matches(detected: &str, configured: &[String]) -> bool {
@@ -622,6 +691,8 @@ mod tests {
         assert!(!super::language_matches("fr", &configured));
         assert!(!super::language_matches("Multilingual", &configured));
         assert!(!super::language_matches("", &configured));
+        assert_eq!(super::to_apple_language("en-US"), "en_US");
+        assert_eq!(super::to_apple_language("it"), "it");
     }
 
     #[test]

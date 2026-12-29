@@ -64,19 +64,26 @@ impl AppState {
         let generation = self.spellcheck.generation;
         let languages = self.spellcheck.languages.clone();
         let loading = cx.background_spawn(async move {
-            let dictionaries = languages
-                .iter()
-                .filter_map(|code| spellcheck::find(code))
-                .filter_map(|language| {
-                    let files = spellcheck::locate(language)?;
-                    spellcheck::load(&files)
-                        .map_err(|error| {
-                            log::warn!("spell check dictionary {} failed: {error}", language.code)
-                        })
-                        .ok()
-                })
-                .collect();
-            Speller::new(dictionaries)
+            let dictionaries = if cfg!(target_os = "macos") {
+                Vec::new()
+            } else {
+                languages
+                    .iter()
+                    .filter_map(|code| spellcheck::find(code))
+                    .filter_map(|language| {
+                        let files = spellcheck::locate(language)?;
+                        spellcheck::load(&files)
+                            .map_err(|error| {
+                                log::warn!(
+                                    "spell check dictionary {} failed: {error}",
+                                    language.code
+                                )
+                            })
+                            .ok()
+                    })
+                    .collect()
+            };
+            Speller::new_with_languages(dictionaries, languages)
         });
         cx.spawn(async move |this, cx| {
             let speller = loading.await;
@@ -120,7 +127,7 @@ impl AppState {
         if self.spellcheck.languages.iter().any(|known| known == code) {
             return;
         }
-        if spellcheck::locate(language).is_some() || self.mode.demo {
+        if cfg!(target_os = "macos") || spellcheck::locate(language).is_some() || self.mode.demo {
             self.spellcheck.languages.push(code.to_owned());
             spellcheck::save_languages(&self.store, &self.spellcheck.languages);
             self.reload_speller(cx);
