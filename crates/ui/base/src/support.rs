@@ -423,7 +423,7 @@ pub fn install_panic_diagnostics_hook() {
 }
 
 pub fn readme_text() -> &'static str {
-    "Attach the files in this folder to a GitHub issue on danieldaeschle/rusty-teams.\n\
+    "Attach the files in this folder to a GitHub issue on fcaramella/blabla-teams.\n\
      The app store, cookies, and tokens are not included.\n"
 }
 

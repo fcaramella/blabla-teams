@@ -53,6 +53,17 @@ elif [ -n "$binaryName" ]; then
   buildArguments+=(--bin "$binaryName")
 fi
 
+if [ -n "${RELEASE_TAG:-}" ]; then
+  export GITHUB_REF_TYPE=tag
+  export GITHUB_REF_NAME="$RELEASE_TAG"
+elif [ -z "${GITHUB_REF_NAME:-}" ]; then
+  exactTag="$(git -C "$repoRoot" describe --tags --exact-match 2>/dev/null || true)"
+  if [[ "$exactTag" == v* ]]; then
+    export GITHUB_REF_TYPE=tag
+    export GITHUB_REF_NAME="$exactTag"
+  fi
+fi
+
 (cd "$crateDir" && cargo "${buildArguments[@]}" --target "$target")
 
 sliceDirectory="$CARGO_TARGET_DIR/$target/$slicePathInTarget"

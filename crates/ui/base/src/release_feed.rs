@@ -79,7 +79,7 @@ pub struct ReleaseAsset {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ReleaseVersion {
-    core: [u64; 3],
+    core: [u64; 4],
     pre_release: Vec<String>,
 }
 
@@ -90,10 +90,17 @@ fn parse_version(tag: &str) -> Option<ReleaseVersion> {
         None => (text, None),
     };
     let mut parts = core_text.split('.').map(|part| part.parse::<u64>().ok());
-    let core = [parts.next()??, parts.next()??, parts.next()??];
+    let major = parts.next()??;
+    let minor = parts.next()??;
+    let patch = parts.next()??;
+    let build = match parts.next() {
+        Some(part) => part?,
+        None => 0,
+    };
     if parts.next().is_some() {
         return None;
     }
+    let core = [major, minor, patch, build];
     let pre_release = pre_text
         .map(|pre_text| pre_text.split('.').map(str::to_owned).collect())
         .unwrap_or_default();
@@ -1035,13 +1042,14 @@ mod tests {
 
     #[test]
     fn arm_and_amd64_look_for_different_files() {
-        for (os, arch, asset) in [
-            ("windows", "aarch64", "rusty-teams-0.5.0-windows-arm64.exe"),
-            ("windows", "x86_64", "rusty-teams-0.5.0-windows-amd64.exe"),
-            ("linux", "aarch64", "rusty-teams-0.5.0-linux-arm64"),
-            ("linux", "x86_64", "rusty-teams-0.5.0-linux-amd64"),
+        for (os, arch, expected) in [
+            ("windows", "aarch64", "-unsupported"),
+            ("windows", "x86_64", "-unsupported"),
+            ("macos", "aarch64", "-unsupported"),
+            ("linux", "aarch64", "-linux-arm64"),
+            ("linux", "x86_64", "-linux-amd64"),
         ] {
-            assert!(asset.ends_with(asset_suffix_for(os, arch)), "{asset}");
+            assert_eq!(asset_suffix_for(os, arch), expected, "{os}/{arch}");
         }
     }
 
@@ -1174,6 +1182,12 @@ mod tests {
         assert!(!is_newer("v0.4.0", "v0.4.0"));
         assert!(!is_newer("v0.3.9", "v0.4.0"));
         assert!(!is_newer("garbage", "v0.4.0"));
+        assert!(is_newer("v0.12.0.4", "v0.12.0.3"));
+        assert!(is_newer("v0.12.0.1", "v0.12.0"));
+        assert!(!is_newer("v0.12.0.0", "v0.12.0"));
+        assert!(is_newer("v0.12.1", "v0.12.0.99"));
+        assert!(is_newer("v0.12.0.4", "v0.12.0.4-nightly.1"));
+        assert_eq!(parse_version("v0.12.0.4.1"), None);
     }
 
     #[cfg(target_os = "linux")]
