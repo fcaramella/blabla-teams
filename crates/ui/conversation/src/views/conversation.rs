@@ -2581,6 +2581,11 @@ impl Render for ConversationView {
                             .px(px(HEADER_PADDING))
                             .child(tabs)
                     }))
+                    .children(super::bookmarks::render_bookmark_bar(
+                        &self.app,
+                        current.selection.conversation_id(),
+                        cx,
+                    ))
                     .child(edge_divider(HEADER_DIVIDER))
             }
             None => root.child(self.draft.clone()),

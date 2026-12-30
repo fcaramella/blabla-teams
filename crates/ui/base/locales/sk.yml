@@ -2014,6 +2014,15 @@ translation:
   see_translation: Zobraziť preklad
   see_original: Zobraziť originál
 conversation:
+  bookmarks:
+    add_chip: "Bookmark"
+    add_title: "Add bookmark"
+    title_label: "Title"
+    title_placeholder: "e.g. Jira board, Figma, PR"
+    url_label: "Link (optional)"
+    url_placeholder: "https://… (leave empty for a quick note)"
+    empty_title: "Enter a title."
+    bad_url: "Enter a valid http(s) link or leave it empty."
   tab:
     posts: Príspevky
     shared: Zdieľané

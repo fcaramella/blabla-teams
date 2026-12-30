@@ -2014,6 +2014,15 @@ translation:
   see_translation: Visualizza traduzione
   see_original: Visualizza originale
 conversation:
+  bookmarks:
+    add_chip: "Link"
+    add_title: "Aggiungi segnalibro"
+    title_label: "Titolo"
+    title_placeholder: "es. Board Jira, Figma, PR"
+    url_label: "Link (opzionale)"
+    url_placeholder: "https://… (lascia vuoto per una nota rapida)"
+    empty_title: "Inserisci un titolo."
+    bad_url: "Inserisci un link http(s) valido oppure lascia vuoto."
   tab:
     posts: Post
     shared: Condiviso

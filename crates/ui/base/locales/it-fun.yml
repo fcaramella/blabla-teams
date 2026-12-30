@@ -2014,6 +2014,15 @@ translation:
   see_translation: Visualizza traduzione
   see_original: Visualizza originale
 conversation:
+  bookmarks:
+    add_chip: "Link utile"
+    add_title: "Salva un link prima che si perda in chat"
+    title_label: "Nome"
+    title_placeholder: "es. Board Jira, Figma, il file sacro"
+    url_label: "URL (opzionale)"
+    url_placeholder: "https://… (vuoto = nota al volo)"
+    empty_title: "Dagli almeno un nome."
+    bad_url: "Metti un link http(s) serio oppure lascia vuoto."
   tab:
     posts: "Pippotti"
     shared: "Roba passata"
