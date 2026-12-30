@@ -3060,6 +3060,10 @@ profile_card:
   unknown_person: Persona sconosciuta
   video_call_with: "Avvia una videochiamata con %{name}"
 quick_view:
+  briefing_button: "Briefing AI"
+  briefing_title: "Il bollettino di guerra"
+  briefing_loading: "Leggo i drammi, le menzioni e i promemoria…"
+  briefing_no_agent: "Configura uno Schiavo AI locale (agy) in Impostazioni per farti il riassuntino."
   mark_read: "Segna letto"
   mark_all_read: "Segna tutto letto"
   complete: "Fatto!"

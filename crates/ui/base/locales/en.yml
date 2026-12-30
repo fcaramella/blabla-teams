@@ -3060,6 +3060,10 @@ profile_card:
   unknown_person: "Unknown person"
   video_call_with: "Start a video call with %{name}"
 quick_view:
+  briefing_button: "AI Briefing"
+  briefing_title: "Briefing AI"
+  briefing_loading: "Analyzing unreads, mentions and reminders…"
+  briefing_no_agent: "Configure a local AI agent (agy) in Settings to generate your briefing."
   mark_read: "Mark as read"
   mark_all_read: "Mark all as read"
   complete: "Complete"

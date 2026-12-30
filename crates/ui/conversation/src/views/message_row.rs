@@ -572,6 +572,12 @@ fn bubble(
             None,
         )
     }));
+    if row.link_preview.is_none() {
+        content = content.children(super::work_object::render_work_objects(
+            &row.blocks,
+            &format!("message-{index}"),
+        ));
+    }
     content = content.children(cards);
     if has_reactions {
         let pills = reaction_pills(

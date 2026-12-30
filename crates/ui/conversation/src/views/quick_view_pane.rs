@@ -380,6 +380,69 @@ pub enum QuickViewEvent {
     },
 }
 
+const BRIEFING_SYSTEM: &str = "Sei BlaBla, l'assistente personale di Microsoft Teams. Rispondi in italiano chiaro, diretto e leggermente ironico (stile ufficio onesto, zero fuffa). Produci al massimo 6 punti elenco brevi: 1) cosa richiede risposta subito, 2) cosa può aspettare, 3) promemoria/scadenze. Non inventare messaggi che non vedi nel contesto.";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum BriefingState {
+    Idle,
+    Waiting,
+    Ready(String),
+    Failed(String),
+}
+
+pub fn build_briefing_prompt(
+    unreads: &[QuickRow],
+    mentions: &[QuickRow],
+    reminders: &[QuickRow],
+) -> String {
+    let mut out = String::new();
+    out.push_str("CHAT E CANALI NON LETTI:\n");
+    if unreads.is_empty() {
+        out.push_str("- (nessuno)\n");
+    } else {
+        for row in unreads.iter().take(15) {
+            let preview = if row.preview.trim().is_empty() {
+                "(nuovi messaggi)"
+            } else {
+                row.preview.trim()
+            };
+            out.push_str(&format!(
+                "- [{}] {} ({}): {}\n",
+                row.place, row.author, row.time, preview
+            ));
+        }
+    }
+    out.push_str("\nMENZIONI RECENTI:\n");
+    if mentions.is_empty() {
+        out.push_str("- (nessuna)\n");
+    } else {
+        for row in mentions.iter().take(8) {
+            out.push_str(&format!(
+                "- [{}] {} ({}): {}\n",
+                row.place,
+                row.author,
+                row.time,
+                row.preview.trim()
+            ));
+        }
+    }
+    out.push_str("\nPROMEMORIA:\n");
+    if reminders.is_empty() {
+        out.push_str("- (nessuno)\n");
+    } else {
+        for row in reminders.iter().take(8) {
+            let flag = if row.due { "SCADUTO " } else { "" };
+            out.push_str(&format!(
+                "- {flag}[{}] ({}): {}\n",
+                row.place,
+                row.time,
+                row.preview.trim()
+            ));
+        }
+    }
+    out
+}
+
 pub struct QuickViewPane {
     app: Entity<AppState>,
     activity: Entity<ActivityCenter>,
@@ -388,6 +451,9 @@ pub struct QuickViewPane {
     detail_conversation: Option<Entity<ConversationView>>,
     covered: bool,
     reminder_filters: Vec<ReminderFilter>,
+    briefing: BriefingState,
+    briefing_cancel: Option<tokio::sync::oneshot::Sender<()>>,
+    briefing_gen: u64,
     _observations: [Subscription; 2],
 }
 
@@ -443,8 +509,164 @@ impl QuickViewPane {
             detail_conversation: None,
             covered: false,
             reminder_filters: Vec::new(),
+            briefing: BriefingState::Idle,
+            briefing_cancel: None,
+            briefing_gen: 0,
             _observations: observations,
         }
+    }
+
+    fn cancel_briefing(&mut self) {
+        self.briefing_gen = self.briefing_gen.wrapping_add(1);
+        if let Some(cancel) = self.briefing_cancel.take() {
+            let _ = cancel.send(());
+        }
+    }
+
+    fn start_briefing(&mut self, cx: &mut Context<Self>) {
+        self.cancel_briefing();
+        let Some(profile) = crate::agents::local_writer(cx) else {
+            self.briefing = BriefingState::Failed(tr("quick_view.briefing_no_agent"));
+            cx.notify();
+            return;
+        };
+        let state = self.app.read(cx);
+        let offset = Zone::Local;
+        let today = Local::now().date_naive();
+        let unreads = unread_rows(&state.sidebar, today, offset);
+        let mentions = mention_rows(
+            self.activity.read(cx).feed().entries(),
+            &state.sidebar,
+            today,
+            offset,
+        );
+        let reminders = reminder_rows(&state.reminders, &[], &state.sidebar, Local::now());
+        let prompt = build_briefing_prompt(&unreads, &mentions, &reminders);
+        let generation = self.briefing_gen;
+        let (cancel_tx, cancel_rx) = tokio::sync::oneshot::channel();
+        self.briefing_cancel = Some(cancel_tx);
+        self.briefing = BriefingState::Waiting;
+        cx.notify();
+        let receiver = crate::runtime::spawn(async move {
+            agents::complete_text_cancellable(&profile, BRIEFING_SYSTEM, &prompt, cancel_rx).await
+        });
+        cx.spawn(async move |this, cx| {
+            let outcome = match receiver.await {
+                Ok(Ok(text)) => Ok(text),
+                Ok(Err(err)) => Err(err),
+                Err(err) => Err(err.to_string()),
+            };
+            this.update(cx, |this, cx| {
+                if this.briefing_gen != generation {
+                    return;
+                }
+                this.briefing_cancel = None;
+                this.briefing = match outcome {
+                    Ok(text) => BriefingState::Ready(text),
+                    Err(err) => BriefingState::Failed(err),
+                };
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn briefing_card(&self, cx: &Context<Self>) -> Option<Div> {
+        let (body, is_waiting) = match &self.briefing {
+            BriefingState::Idle => return None,
+            BriefingState::Waiting => (tr("quick_view.briefing_loading"), true),
+            BriefingState::Ready(text) => (text.clone(), false),
+            BriefingState::Failed(err) => (err.clone(), false),
+        };
+        let copy_text = body.clone();
+        Some(
+            v_flex()
+                .mx(px(HEADER_PADDING))
+                .mt(px(12.))
+                .p(px(14.))
+                .gap(px(8.))
+                .rounded(px(10.))
+                .bg(theme::surface_raised())
+                .border_1()
+                .border_color(theme::border())
+                .child(
+                    h_flex()
+                        .gap(px(8.))
+                        .items_center()
+                        .child(icon(IconName::Bot, 15., theme::accent_text()))
+                        .child(
+                            div()
+                                .text_size(theme::text_small())
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(theme::text())
+                                .child(tr("quick_view.briefing_title")),
+                        )
+                        .child(div().flex_1())
+                        .when(is_waiting, |row| {
+                            row.child(
+                                div()
+                                    .id("briefing-cancel")
+                                    .px(px(8.))
+                                    .py(px(3.))
+                                    .rounded(px(6.))
+                                    .cursor_pointer()
+                                    .text_size(theme::text_small())
+                                    .text_color(theme::red())
+                                    .hover(|b| b.bg(theme::row_hover()))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.cancel_briefing();
+                                        this.briefing = BriefingState::Idle;
+                                        cx.notify();
+                                    }))
+                                    .child(tr("common.cancel")),
+                            )
+                        })
+                        .when(!is_waiting, |row| {
+                            row.child(
+                                div()
+                                    .id("briefing-copy")
+                                    .px(px(8.))
+                                    .py(px(3.))
+                                    .rounded(px(6.))
+                                    .cursor_pointer()
+                                    .text_size(theme::text_small())
+                                    .text_color(theme::text_muted())
+                                    .hover(|b| b.bg(theme::row_hover()).text_color(theme::text()))
+                                    .on_click(move |_, _, cx| {
+                                        cx.write_to_clipboard(ClipboardItem::new_string(
+                                            copy_text.clone(),
+                                        ));
+                                    })
+                                    .child(tr("common.copy")),
+                            )
+                            .child(
+                                div()
+                                    .id("briefing-dismiss")
+                                    .size(px(22.))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded(px(6.))
+                                    .cursor_pointer()
+                                    .hover(|b| b.bg(theme::row_hover()))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.cancel_briefing();
+                                        this.briefing = BriefingState::Idle;
+                                        cx.notify();
+                                    }))
+                                    .child(icon(IconName::Close, 13., theme::text_muted())),
+                            )
+                        }),
+                )
+                .child(
+                    div()
+                        .text_size(theme::text_body())
+                        .line_height(relative(1.45))
+                        .text_color(theme::text_soft())
+                        .child(body),
+                ),
+        )
     }
 
     /// Updates whether the quick-view pane is hidden behind another tab or overlay.
@@ -555,13 +777,32 @@ impl QuickViewPane {
         cx.notify();
     }
 
-    fn header(&self, view: QuickView, count: usize) -> Div {
+    fn header(&self, view: QuickView, count: usize, cx: &Context<Self>) -> Div {
+        let briefing_btn = (view == QuickView::Unreads).then(|| {
+            h_flex()
+                .id("quick-unreads-briefing")
+                .flex_none()
+                .ml_auto()
+                .px(px(10.))
+                .h(px(26.))
+                .gap(px(6.))
+                .items_center()
+                .rounded(px(7.))
+                .cursor_pointer()
+                .bg(theme::accent_soft())
+                .text_size(theme::text_small())
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(theme::accent_text())
+                .hover(|button| button.opacity(0.88))
+                .on_click(cx.listener(|this, _, _, cx| this.start_briefing(cx)))
+                .child(icon(IconName::Bot, 13., theme::accent_text()))
+                .child(tr("quick_view.briefing_button"))
+        });
         let mark_all = (view == QuickView::Unreads && count > 0).then(|| {
             let app = self.app.clone();
             h_flex()
                 .id("quick-unreads-mark-all")
                 .flex_none()
-                .ml_auto()
                 .px(px(10.))
                 .h(px(26.))
                 .gap(px(6.))
@@ -604,6 +845,7 @@ impl QuickViewPane {
                         .child(count.to_string()),
                 )
             })
+            .children(briefing_btn)
             .children(mark_all)
     }
 
@@ -992,6 +1234,7 @@ impl QuickViewPane {
         count: usize,
         mut max_row_width: Option<f32>,
         filters: Option<Div>,
+        cx: &Context<Self>,
     ) -> Div {
         if list.is_empty() {
             max_row_width = None;
@@ -1008,7 +1251,7 @@ impl QuickViewPane {
             );
         }
         v_flex()
-            .child(self.header(view, count))
+            .child(self.header(view, count, cx))
             .child(div().w_full().h(px(1.)).flex_none().bg(theme::border()))
             .children(filters)
             .child(with_top_edge(
@@ -1087,7 +1330,7 @@ impl Render for QuickViewPane {
                 .bg(theme::surface())
                 .overflow_hidden()
                 .child(
-                    self.list_column(view, list, rows.len(), None, None)
+                    self.list_column(view, list, rows.len(), None, None, cx)
                         .w(px(SAVED_LIST_WIDTH))
                         .max_w(relative(0.55))
                         .flex_none()
@@ -1108,8 +1351,14 @@ impl Render for QuickViewPane {
             .enumerate()
             .map(|(index, row)| self.row(row, index, cx))
             .collect();
-        let filters = (view == QuickView::Reminders).then(|| self.reminder_filter_bar(cx));
-        self.list_column(view, list, rows.len(), Some(LIST_MAX_WIDTH), filters)
+        let filters = if view == QuickView::Reminders {
+            Some(self.reminder_filter_bar(cx))
+        } else if view == QuickView::Unreads {
+            self.briefing_card(cx)
+        } else {
+            None
+        };
+        self.list_column(view, list, rows.len(), Some(LIST_MAX_WIDTH), filters, cx)
             .debug_selector(|| "shell/islands/main".into())
             .flex_1()
             .w_full()

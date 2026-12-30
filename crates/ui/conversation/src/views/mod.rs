@@ -33,6 +33,7 @@ pub mod thread_post;
 pub mod toolbar_placement;
 pub mod translation_line;
 pub mod voice_note;
+pub mod work_object;
 
 pub(crate) use app_cards::views::adaptive_card;
 pub(crate) use app_composer::views::{
