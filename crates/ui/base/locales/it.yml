@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: Diagnostica ripulita e report recenti delle chiamate su questo computer
     create_bundle_button: Crea
     open_issue: Segnalazione GitHub
-    open_issue_detail: "Apre danieldaeschle/rusty-teams con una bozza precompilata"
+    open_issue_detail: "Apre fcaramella/blabla-teams con una bozza precompilata"
     open_issue_button: Apri
     copy_summary: Riepilogo del client
     copy_summary_detail: Copia lo stesso blocco in inglese usato nella segnalazione
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "Impossibile leggere questa impostazione dal tuo account Teams."
   about:
     build: Build
+    repo: "Repository"
+    repo_detail: "Codice sorgente, issue e release di BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Sito e download"
+    site_detail: "Landing page e script di aggiornamento rapido macOS"
+    upstream: "Basato su rusty-teams"
+    upstream_detail: "Client originale in Rust + GPUI di Daniel Däschle e della community"
   account:
     alert_banner: Mostra nel banner
     alert_feed: Mostra in Attività
@@ -1322,6 +1328,7 @@ calls:
     controlled_by: "%{name} sta controllando il tuo schermo"
     deny: Rifiuta
     give_to: "Concedi controllo:"
+    open_accessibility: "Apri Accessibilità"
     request: Richiedi controllo
     request_from: "%{name} chiede il controllo del tuo schermo"
     request_sent: "Richiesta inviata…"

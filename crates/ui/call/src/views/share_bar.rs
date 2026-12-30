@@ -169,7 +169,24 @@ impl Render for ShareBarView {
             return div().into_any_element();
         };
         let rc = &call.model.remote_control;
-        let control_item = if rc.pending_requester_name.is_some() {
+        let control_item = if rc.accessibility_missing {
+            Some(
+                round_control(
+                    "share-bar-rc-accessibility",
+                    IconName::TriangleAlert,
+                    theme::surface(),
+                    theme::red(),
+                )
+                .size(px(BUTTON_SIZE))
+                .tooltip(|window, cx| {
+                    Tooltip::new(tr("calls.remote_control.accessibility_missing")).build(window, cx)
+                })
+                .on_click(|_, _, cx| {
+                    app_base::open_link::open_accessibility_settings(cx);
+                })
+                .into_any_element(),
+            )
+        } else if rc.pending_requester_name.is_some() {
             let accept_app = self.app.clone();
             let deny_app = self.app.clone();
             let name = rc.pending_requester_name.clone().unwrap_or_default();
@@ -229,8 +246,12 @@ impl Render for ShareBarView {
                 )
                 .size(px(BUTTON_SIZE))
                 .tooltip(move |window, cx| {
-                    Tooltip::new(format!("{} ({name})", tr("calls.remote_control.take_back")))
-                        .build(window, cx)
+                    let label = if name.is_empty() {
+                        tr("calls.remote_control.take_back")
+                    } else {
+                        format!("{} ({name})", tr("calls.remote_control.take_back"))
+                    };
+                    Tooltip::new(label).build(window, cx)
                 })
                 .on_click(move |_, _, cx| {
                     stop_app.update(cx, |state, cx| state.stop_call_control(cx));

@@ -143,7 +143,7 @@ settings:
     create_bundle_detail: このコンピューター上の、個人情報を除いた診断情報と最近の通話レポート
     create_bundle_button: 作成
     open_issue: GitHub Issue
-    open_issue_detail: 下書きを入力済みの状態で danieldaeschle/rusty-teams を開きます
+    open_issue_detail: 下書きを入力済みの状態で fcaramella/blabla-teams を開きます
     open_issue_button: 開く
     copy_summary: クライアントの概要
     copy_summary_detail: Issue で使われるものと同じ英語のブロックをコピーします
@@ -395,6 +395,12 @@ settings:
     ringtones: 着信音
   about:
     build: "ビルド"
+    repo: "Repository"
+    repo_detail: "Source code, issues and releases for BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Website and downloads"
+    site_detail: "Landing page and quick macOS updater script"
+    upstream: "Based on rusty-teams"
+    upstream_detail: "Original Rust + GPUI client by Daniel Däschle and contributors"
   account:
     alert_banner: "バナーに表示"
     alert_feed: "アクティビティに表示"
@@ -1148,6 +1154,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

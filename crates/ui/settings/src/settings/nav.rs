@@ -384,7 +384,7 @@ pub fn render_nav(
                                 .text_size(theme::text_small())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_color(theme::text_muted())
-                                .child("RUSTY TEAMS"),
+                                .child(app_base::app_name().to_uppercase()),
                         )
                         .child(group(rusty))
                 }),

@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: Scrubbed diagnostics and recent call reports on this computer
     create_bundle_button: Create
     open_issue: GitHub issue
-    open_issue_detail: Opens danieldaeschle/rusty-teams with a pre-filled draft
+    open_issue_detail: Opens fcaramella/blabla-teams with a pre-filled draft
     open_issue_button: Open
     copy_summary: Client summary
     copy_summary_detail: Copy the same English block used in the issue
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "Couldn't read this setting from your Teams account."
   about:
     build: "Build"
+    repo: "Repository"
+    repo_detail: "Source code, issues and releases for BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Website and downloads"
+    site_detail: "Landing page and quick macOS updater script"
+    upstream: "Based on rusty-teams"
+    upstream_detail: "Original Rust + GPUI client by Daniel Däschle and contributors"
   account:
     alert_banner: "Show in banner"
     alert_feed: "Show in Activity"
@@ -1322,6 +1328,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

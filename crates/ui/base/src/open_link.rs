@@ -242,6 +242,15 @@ pub fn open_notification_settings(cx: &mut App) {
     });
 }
 
+/// The page of the macOS system settings where the user grants Accessibility permission
+/// for incoming remote control.
+pub fn open_accessibility_settings(cx: &mut App) {
+    #[cfg(target_os = "macos")]
+    cx.open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility");
+    #[cfg(not(target_os = "macos"))]
+    let _ = cx;
+}
+
 /// The page of the Windows settings where the user picks this app for a kind of link.
 pub fn open_default_apps_settings(cx: &mut App) {
     cx.open_url(&default_apps_page(&crate::app_name()));

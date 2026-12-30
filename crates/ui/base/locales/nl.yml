@@ -90,7 +90,7 @@ settings:
     create_bundle_detail: Opgeschoonde diagnostiek en recente gespreksrapporten op deze computer
     create_bundle_button: Maken
     open_issue: GitHub-issue
-    open_issue_detail: Opent danieldaeschle/rusty-teams met een vooraf ingevuld concept
+    open_issue_detail: Opent fcaramella/blabla-teams met een vooraf ingevuld concept
     open_issue_button: Openen
     copy_summary: Clientoverzicht
     copy_summary_detail: Kopieer hetzelfde Engelse blok dat in de issue wordt gebruikt
@@ -442,6 +442,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

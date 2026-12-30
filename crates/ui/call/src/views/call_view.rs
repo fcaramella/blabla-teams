@@ -1028,6 +1028,23 @@ fn remote_control_banner(app: &Entity<AppState>, model: &CallModel) -> Option<An
             .child(banner_text(tr(
                 "calls.remote_control.accessibility_missing",
             )))
+            .child(
+                banner_buttons().child(
+                    div()
+                        .id("call-rc-open-accessibility")
+                        .px(px(12.))
+                        .py(px(3.))
+                        .rounded_full()
+                        .bg(theme::accent())
+                        .text_color(theme::on_accent())
+                        .cursor_pointer()
+                        .hover(|b| b.opacity(0.9))
+                        .child(tr("calls.remote_control.open_accessibility"))
+                        .on_click(|_, _, cx| {
+                            app_base::open_link::open_accessibility_settings(cx);
+                        }),
+                ),
+            )
             .into_any_element(),
         );
     }

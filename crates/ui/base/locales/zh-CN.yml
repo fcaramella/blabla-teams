@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: 此计算机上已脱敏的诊断信息和近期通话报告
     create_bundle_button: 创建
     open_issue: GitHub Issue
-    open_issue_detail: 打开 danieldaeschle/rusty-teams 中预填好的 Issue 草稿
+    open_issue_detail: 打开 fcaramella/blabla-teams 中预填好的 Issue 草稿
     open_issue_button: 打开
     copy_summary: 客户端摘要
     copy_summary_detail: 复制 Issue 中使用的同一段英文信息
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "无法从你的 Teams 帐户读取此设置。"
   about:
     build: "内部版本"
+    repo: "Repository"
+    repo_detail: "Source code, issues and releases for BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Website and downloads"
+    site_detail: "Landing page and quick macOS updater script"
+    upstream: "Based on rusty-teams"
+    upstream_detail: "Original Rust + GPUI client by Daniel Däschle and contributors"
   account:
     alert_banner: "在横幅中显示"
     alert_feed: "在“活动”中显示"
@@ -1322,6 +1328,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

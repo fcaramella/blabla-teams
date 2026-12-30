@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: Bu bilgisayardaki temizlenmiş tanılama verileri ve son arama raporları
     create_bundle_button: Oluştur
     open_issue: GitHub issue
-    open_issue_detail: danieldaeschle/rusty-teams'i önceden doldurulmuş bir taslakla açar
+    open_issue_detail: fcaramella/blabla-teams'i önceden doldurulmuş bir taslakla açar
     open_issue_button: Aç
     copy_summary: İstemci özeti
     copy_summary_detail: Issue'da kullanılan İngilizce bloğun aynısını kopyalayın
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "Bu ayar Teams hesabınızdan okunamadı."
   about:
     build: Derleme
+    repo: "Repository"
+    repo_detail: "Source code, issues and releases for BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Website and downloads"
+    site_detail: "Landing page and quick macOS updater script"
+    upstream: "Based on rusty-teams"
+    upstream_detail: "Original Rust + GPUI client by Daniel Däschle and contributors"
   account:
     alert_banner: Başlıkta göster
     alert_feed: Etkinlik'te göster
@@ -1322,6 +1328,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

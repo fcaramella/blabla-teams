@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: Diagnostica ripulita e report recenti delle chiamate su questo computer
     create_bundle_button: Crea
     open_issue: Segnalazione GitHub
-    open_issue_detail: "Apre danieldaeschle/rusty-teams con una bozza precompilata"
+    open_issue_detail: "Apre fcaramella/blabla-teams con una bozza precompilata"
     open_issue_button: Apri
     copy_summary: Riepilogo del client
     copy_summary_detail: Copia lo stesso blocco in inglese usato nella segnalazione
@@ -285,14 +285,14 @@ settings:
     picker_connect_hint: Connetti Google in Impostazioni › Calendario
     ics_name_placeholder: Festività
   general:
-    auto_start: Avvia automaticamente Teams
+    auto_start: Avvia automaticamente BlaBla Teams
     os_sso: "Accedi con l'account Windows"
     os_sso_detail: "Disattivato: Microsoft chiede quale account usare. Vale dal prossimo accesso"
     open_in_background: "Apri l'applicazione in background"
     teams_links: "Apri i link di Teams in BlaBla Teams"
     teams_links_detail: "I link a riunioni e chat di altre app si aprono qui. All'attivazione si aprono le impostazioni di Windows, dove si sceglie BlaBla Teams per i link MSTEAMS"
     reopen_last_view: Riprendi da dove avevi lasciato
-    reopen_last_view_detail: "Apre l'ultima chat, l'ultimo canale o l'ultima visualizzazione all'avvio dell'app. Se disattivato, l'app si apre su Chat. Vale solo per questa organizzazione"
+    reopen_last_view_detail: "Ti riporta dritto all'ultima chat, piazza o sezione aperta. Se spento, si riparte da Blabla"
     show_in_tray: "Mostra l'icona nell'area di notifica"
     show_in_tray_detail: "Nella barra dei menu di macOS o nell'area di notifica di sistema. Senza l'icona, chiudere la finestra chiude l'app"
     close_to_tray: "Alla chiusura, mantieni l'applicazione in esecuzione"
@@ -302,9 +302,9 @@ settings:
     confirm_quit_in_call_detail_macos: "Chiede conferma prima che ⌘Q, Esci nella barra dei menu o la chiusura della finestra terminino una chiamata in corso"
     ask_where_to_save: Chiedi sempre dove salvare i file
     ask_where_to_save_detail: "Mostra una finestra di salvataggio per ogni file scaricato. Se disattivato, salva nella cartella Download"
-    away_after: "Mostrami come Assente dopo"
-    away_after_detail: "Per quanto tempo senza usare tastiera o mouse prima che lo stato passi ad Assente. Mai ti mantiene Disponibile finché l'app è in esecuzione, anche con lo schermo bloccato"
-    away_after_never: "Mai"
+    away_after: "Passa in giallo (Assente) dopo"
+    away_after_detail: "Dopo quanto senza toccare tastiera o mouse ti facciamo la spia. Con Mai resti verde a oltranza finché l'app gira, anche a schermo bloccato"
+    away_after_never: "Mai (verde per sempre)"
     sign_in_browser: Browser della sessione di Teams
     sign_in_browser_detail: "Teams viene eseguito in un proprio profilo di questo browser, nascosto dopo l'accesso. Automatico usa il browser predefinito se è basato su Chromium o Firefox. La modifica riavvia l'app."
     sign_in_browser_port_note: Questo browser lascia aperta una porta di debug locale che altri programmi su questo computer possono usare per controllare la tua sessione di Teams. Un browser basato su Chromium evita questo problema.
@@ -455,17 +455,17 @@ settings:
     status_icons_teams: "Teams (cerchio e occhio)"
     status_icons_ticks: "Segni di spunta"
     message_actions: Mostra le azioni sui messaggi con il clic destro
-    meeting_section: "Mostra le chat delle riunioni in una sezione separata"
-    muted_section: Mostra gli elementi disattivati in una sezione separata
-    quick_mentions: "Messaggi in cui qualcuno ti menziona"
+    meeting_section: "Raggruppa le call infinite in una sezione a parte"
+    muted_section: "Confina gli zittiti in una sezione a parte"
+    quick_mentions: "Ti hanno evocato"
     quick_unreads: "Da recuperare"
-    quick_drafts: "Messaggi iniziati e non inviati"
-    quick_saved: "Messaggi salvati per dopo"
-    quick_reminders: "Messaggi per cui hai chiesto un promemoria"
+    quick_drafts: "Messaggi mai mandati"
+    quick_saved: "Prove schiaccianti"
+    quick_reminders: "Drammi in scadenza"
     enter_to: "Quando scrivi un messaggio, premi INVIO per"
-    markdown: Formatta i messaggi con Markdown
+    markdown: "Scrivi in Markdown (modalità nerd)"
     markdown_detail: "Usa il linguaggio Markdown per definire la struttura e l'aspetto dei messaggi. La formattazione verrà applicata dopo l'invio del messaggio. Quando questa opzione è attiva, il menu delle opzioni di formattazione non è visibile."
-    density_detail: Compatta le chat per visualizzare più messaggi
+    density_detail: "Stringe i messaggi così ci stanno più drammi per schermata"
     enter_detail: Questa impostazione non si applica quando la formattazione dei messaggi è attiva.
     message_actions_detail: Le reazioni e Altre opzioni vengono visualizzate quando fai clic destro su un messaggio invece che al passaggio del mouse.
     read_from_account: Recuperato dal tuo account Teams
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "Impossibile leggere questa impostazione dal tuo account Teams."
   about:
     build: Build
+    repo: "Repository (il fork)"
+    repo_detail: "Codice, issue e release di BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Sito e download"
+    site_detail: "Landing page e script di aggiornamento rapido macOS"
+    upstream: "Basato su rusty-teams"
+    upstream_detail: "Il motore originale in Rust + GPUI creato da Daniel Däschle e dalla community"
   account:
     alert_banner: Mostra nel banner
     alert_feed: Mostra in Attività
@@ -857,11 +863,11 @@ calls:
     audio_call: Chiamata audio
     call_options: Opzioni di chiamata
     meet_now: Riunione immediata
-    stop_sharing: Interrompi condivisione
-    raise_hand: Alza la mano
-    lower_hand: Abbassa la mano
-    lower_all_hands: Abbassa tutte le mani
-    end_meeting_for_all: Termina la riunione per tutti
+    stop_sharing: Basta schermo
+    raise_hand: Alza la zampa
+    lower_hand: Giù la zampa
+    lower_all_hands: Giù tutte le zampe
+    end_meeting_for_all: Chiudi la baracca per tutti
     open_chat: Apri la chat
     close_chat: Chiudi la chat
     share_entire_screen: "Condividi l'intero schermo"
@@ -874,11 +880,11 @@ calls:
     no_camera: Nessuna fotocamera trovata
     sharing_when_connected: La condivisione inizia quando la chiamata è connessa
     no_share_sources: Nessuno schermo o finestra disponibile per la condivisione
-    present_instead_title: "Presentare al suo posto?"
-    present_instead_detail: "%{name} sta presentando. Se condividi ora, quella presentazione termina."
-    present_instead_confirm: "Presenta"
+    present_instead_title: "Gli rubi il palco?"
+    present_instead_detail: "%{name} sta già proiettando. Se condividi ora, gli togli la scena."
+    present_instead_confirm: "Sì, tocca a me"
     no_windows: Nessuna finestra trovata
-    lobby_waiting: Sei nella sala di attesa...
+    lobby_waiting: Parcheggiato in sala d'attesa…
     include_computer_sound: "Includi l'audio del computer"
     optimize_motion: "Ottimizza per la riproduzione video"
     show_me_over_content: Mostrami sopra il contenuto
@@ -889,7 +895,7 @@ calls:
     push_to_talk: "Audio attivato - rilascia %{keys} per disattivarlo"
     hand_raised: Mano alzata
     hand_position: "Mano %{position}"
-    reconnecting: Riconnessione in corso...
+    reconnecting: Riconnessione disperata…
     microphone: Microfono
     speaker: Altoparlante
     mute_speaker: "Disattiva l'altoparlante"
@@ -899,7 +905,7 @@ calls:
     on_hold: In attesa
     you_on_hold: Sei in attesa
     open_in_browser: Apri nel browser
-    recording_notice: Questa riunione viene registrata
+    recording_notice: Attenzione, qui registrano tutto
     recording_accept_hint: Microfono e fotocamera restano disattivati finché non accetti.
     transfer: Trasferisci
     resume_person: "Riprendi %{name}"
@@ -1322,20 +1328,21 @@ calls:
     controlled_by: "%{name} ha il volante del tuo schermo"
     deny: Anche no
     give_to: "Passa il volante:"
+    open_accessibility: "Apri Accessibilità"
     request: Chiedi il volante
-    request_from: "%{name} vuole prendere il controllo del tuo schermo"
+    request_from: "%{name} vuole il volante del tuo schermo"
     request_sent: "Richiesta inviata…"
     stop: Molla il volante
     take_back: Riprendi il volante
     waiting_ack: "Aspetto che accetti il volante…"
   stage:
-    bring_back: Ripristina
-    full_window_hint: Fai doppio clic o premi Esc per uscire dalla finestra intera
-    pop_out: Stacca
-    popped: Il contenuto condiviso è aperto in una finestra separata
+    bring_back: Riporta qui
+    full_window_hint: Doppio clic o Esc per tornare alla civiltà
+    pop_out: Stacca finestra
+    popped: "Lo schermo condiviso se n'è andato in una finestra sua"
     reset_zoom: Reimposta zoom
-    shared_content: Contenuto condiviso
-    waiting: Caricamento dello schermo condiviso...
+    shared_content: Schermo condiviso
+    waiting: "Aspetto lo schermo condiviso…"
   transcript:
     close: Chiudi la trascrizione
     empty: Nessuna parola pronunciata finora. Ciò che viene detto appare qui.
@@ -1643,7 +1650,7 @@ auth:
   banner:
     other_account: "Il browser ha eseguito l'accesso con un account diverso da quello di questa app. Non viene sincronizzato nulla finché non torni a quello."
     connecting: Connessione in corso...
-    reconnecting: Riconnessione in corso...
+    reconnecting: Riconnessione disperata…
     offline: Si è verificato un problema durante la connessione a Teams. Riconnettiti per continuare la conversazione.
     sign_in: È necessario accedere. Accedi a Teams nella finestra del browser che si è aperta.
     back_to_org: "Torna a %{name}"
@@ -1784,7 +1791,7 @@ sidebar:
     unreads: "Da recuperare"
     unreads_empty: "Tutto letto! Giornata tranquilla (sospetto)."
     reminders: "Promemoria"
-    reminders_empty: "Nessun promemoria. Usa Ricordamelo nel menu ... di un messaggio."
+    reminders_empty: "Nessun dramma in scadenza. Usa Ricordamelo dal menu ... di un messaggio."
     mentions: "Ti hanno evocato"
     drafts: "Messaggi mai mandati"
     saved: "Prove schiaccianti"
@@ -1797,12 +1804,12 @@ sidebar:
   message_deleted: Messaggio eliminato
   chat_message_deleted: Questo messaggio è stato eliminato
   preview:
-    image: "Ha inviato un'immagine"
+    image: "Ha sganciato un'immagine"
     gif: 📷 GIF
     video: 🎥 Video
-    file: Ha inviato un file
-    card: Ha inviato una scheda
-    forward: Ha inoltrato un messaggio
+    file: "Ha allegato scartoffie"
+    card: "Ha lanciato una scheda"
+    forward: "Ha girato un messaggio"
     audio: 🎙 Messaggio audio
     loop: Componente Loop
     recording_started: La registrazione è iniziata
@@ -3076,7 +3083,7 @@ quick_view:
 reactions:
   choose_emoji: "Scegli un'emoji"
   customize_description: "Fai clic su una reazione qui sotto, quindi scegli un'emoji con cui sostituirla."
-  customize_title: "Personalizza le tue reazioni e l'aspetto in Teams"
+  customize_title: "Personalizza le tue reazioni rapide in BlaBla Teams"
   customize_tooltip: Personalizza le reazioni predefinite
   no_emoji_found: Nessuna emoji trovata
   remove: Rimuovi reazione

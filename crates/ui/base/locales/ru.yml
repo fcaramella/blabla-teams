@@ -151,7 +151,7 @@ settings:
     create_bundle_detail: Обезличенная диагностика и недавние отчеты о звонках на этом компьютере
     create_bundle_button: Создать
     open_issue: Обращение на GitHub
-    open_issue_detail: Открывает danieldaeschle/rusty-teams с заранее заполненным черновиком
+    open_issue_detail: Открывает fcaramella/blabla-teams с заранее заполненным черновиком
     open_issue_button: Открыть
     copy_summary: Сводка о клиенте
     copy_summary_detail: Копирует тот же английский блок, что и в обращении
@@ -478,6 +478,12 @@ settings:
     identify_me_unavailable: "Не удалось прочитать этот параметр из вашей учетной записи Teams."
   about:
     build: "Сборка"
+    repo: "Repository"
+    repo_detail: "Source code, issues and releases for BlaBla Teams (fcaramella/blabla-teams)"
+    site: "Website and downloads"
+    site_detail: "Landing page and quick macOS updater script"
+    upstream: "Based on rusty-teams"
+    upstream_detail: "Original Rust + GPUI client by Daniel Däschle and contributors"
   account:
     alert_banner: "Показывать в баннере"
     alert_feed: "Показывать в «Действиях»"
@@ -1322,6 +1328,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

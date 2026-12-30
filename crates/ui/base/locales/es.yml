@@ -101,7 +101,7 @@ settings:
     create_bundle_detail: Diagnósticos depurados e informes de llamadas recientes en este equipo
     create_bundle_button: Crear
     open_issue: Incidencia de GitHub
-    open_issue_detail: Abre danieldaeschle/rusty-teams con un borrador rellenado
+    open_issue_detail: Abre fcaramella/blabla-teams con un borrador rellenado
     open_issue_button: Abrir
     copy_summary: Resumen del cliente
     copy_summary_detail: Copia el mismo bloque en inglés que se usa en la incidencia
@@ -453,6 +453,7 @@ calls:
     controlled_by: "%{name} is controlling your screen"
     deny: "Deny"
     give_to: "Give control:"
+    open_accessibility: "Open Accessibility"
     request: "Request control"
     request_from: "%{name} is requesting control of your screen"
     request_sent: "Control requested…"

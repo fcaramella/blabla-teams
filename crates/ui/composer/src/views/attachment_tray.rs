@@ -794,6 +794,16 @@ pub fn prepare_pasted_image(pasted: Image, destination: Destination) -> Result<L
                 .map_err(|_| unreadable())?;
             png
         }
+        ImageFormat::Tiff => {
+            let decoded =
+                image::load_from_memory_with_format(&pasted.bytes, image::ImageFormat::Tiff)
+                    .map_err(|_| unreadable())?;
+            let mut png = Vec::new();
+            decoded
+                .write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png)
+                .map_err(|_| unreadable())?;
+            png
+        }
         _ => return Err(unreadable()),
     };
     let bytes = match destination {
@@ -2009,6 +2019,22 @@ mod tests {
         let loaded =
             prepare_pasted_image(Image::from_bytes(ImageFormat::Bmp, bmp), Destination::Chat)
                 .unwrap();
+        assert_eq!(sniff_inline_format(&loaded.bytes), Some(InlineFormat::Png));
+        assert_eq!(loaded.dimensions, Some((3, 2)));
+        assert_eq!(loaded.file_name.as_deref(), Some("pasted-image.png"));
+    }
+
+    #[test]
+    fn a_pasted_tiff_becomes_a_png() {
+        let mut tiff = Vec::new();
+        image::RgbaImage::new(3, 2)
+            .write_to(&mut Cursor::new(&mut tiff), image::ImageFormat::Tiff)
+            .unwrap();
+        let loaded = prepare_pasted_image(
+            Image::from_bytes(ImageFormat::Tiff, tiff),
+            Destination::Chat,
+        )
+        .unwrap();
         assert_eq!(sniff_inline_format(&loaded.bytes), Some(InlineFormat::Png));
         assert_eq!(loaded.dimensions, Some((3, 2)));
         assert_eq!(loaded.file_name.as_deref(), Some("pasted-image.png"));

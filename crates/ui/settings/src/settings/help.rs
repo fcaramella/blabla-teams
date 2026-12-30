@@ -15,10 +15,10 @@ use gpui_kit::*;
 use crate::app_state::AppState;
 use crate::external_browser;
 use crate::i18n::{tr, tr_with};
+use crate::support_actions::StorageUsage;
 use crate::theme::{self, ElevatedSurface as _};
 use crate::views::settings_rows::{ROW_INSET, caption, control_row, text_button, toggle_row};
 use crate::views::widgets::icon;
-use crate::support_actions::StorageUsage;
 
 const COPY_ICON_SIZE: f32 = 14.;
 const PREVIEW_LIMIT: usize = 256 * 1024;
