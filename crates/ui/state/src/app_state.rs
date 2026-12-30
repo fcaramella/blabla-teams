@@ -38,6 +38,7 @@ const RECENT_MESSAGES_FOR_TYPING: usize = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QuickView {
+    Unreads,
     Mentions,
     Drafts,
     Saved,
@@ -47,6 +48,7 @@ pub enum QuickView {
 impl QuickView {
     pub fn title(self) -> String {
         match self {
+            QuickView::Unreads => app_base::ui_locale::tr("sidebar.quick_view.unreads"),
             QuickView::Mentions => app_base::ui_locale::tr("sidebar.quick_view.mentions"),
             QuickView::Drafts => app_base::ui_locale::tr("sidebar.quick_view.drafts"),
             QuickView::Saved => app_base::ui_locale::tr("sidebar.quick_view.saved"),
@@ -56,6 +58,7 @@ impl QuickView {
 
     pub fn empty_text(self) -> String {
         match self {
+            QuickView::Unreads => app_base::ui_locale::tr("sidebar.quick_view.unreads_empty"),
             QuickView::Mentions => app_base::ui_locale::tr("sidebar.quick_view.mentions_empty"),
             QuickView::Drafts => app_base::ui_locale::tr("sidebar.quick_view.drafts_empty"),
             QuickView::Saved => app_base::ui_locale::tr("sidebar.quick_view.saved_empty"),

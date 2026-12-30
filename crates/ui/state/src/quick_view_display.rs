@@ -40,7 +40,8 @@ impl QuickViewDisplay {
 }
 
 impl QuickView {
-    pub const ALL: [QuickView; 4] = [
+    pub const ALL: [QuickView; 5] = [
+        QuickView::Unreads,
         QuickView::Mentions,
         QuickView::Drafts,
         QuickView::Saved,
@@ -49,6 +50,7 @@ impl QuickView {
 
     fn display_key(self) -> &'static str {
         match self {
+            QuickView::Unreads => "sidebar.quick_view.unreads",
             QuickView::Mentions => "sidebar.quick_view.mentions",
             QuickView::Drafts => "sidebar.quick_view.drafts",
             QuickView::Saved => "sidebar.quick_view.saved",
@@ -56,10 +58,10 @@ impl QuickView {
         }
     }
 
-    /// Only mentions can be unread.
+    /// Only unreads and mentions can be unread.
     pub fn displays(self) -> &'static [QuickViewDisplay] {
         match self {
-            QuickView::Mentions => &[
+            QuickView::Unreads | QuickView::Mentions => &[
                 QuickViewDisplay::Always,
                 QuickViewDisplay::WhenUnread,
                 QuickViewDisplay::Hidden,
@@ -73,6 +75,7 @@ impl QuickView {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct QuickViewDisplays {
+    unreads: QuickViewDisplay,
     mentions: QuickViewDisplay,
     drafts: QuickViewDisplay,
     saved: QuickViewDisplay,
@@ -91,6 +94,7 @@ impl QuickViewDisplays {
 
     fn slot(&mut self, view: QuickView) -> &mut QuickViewDisplay {
         match view {
+            QuickView::Unreads => &mut self.unreads,
             QuickView::Mentions => &mut self.mentions,
             QuickView::Drafts => &mut self.drafts,
             QuickView::Saved => &mut self.saved,
@@ -167,6 +171,7 @@ mod tests {
     #[test]
     fn a_hidden_view_shows_while_it_is_open() {
         let displays = QuickViewDisplays {
+            unreads: QuickViewDisplay::Always,
             mentions: QuickViewDisplay::WhenUnread,
             drafts: QuickViewDisplay::Hidden,
             saved: QuickViewDisplay::Always,

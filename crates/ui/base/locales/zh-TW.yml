@@ -458,6 +458,7 @@ settings:
     meeting_section: "在獨立區段顯示會議聊天"
     muted_section: 在獨立區段顯示已靜音的項目
     quick_mentions: "有人提及您的訊息"
+    quick_unreads: "All unreads"
     quick_drafts: "已開始但未傳送的訊息"
     quick_saved: "您儲存供稍後查看的訊息"
     quick_reminders: "您設定提醒的訊息"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: 會議聊天
     muted: 已靜音
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "提醒"
     reminders_empty: "沒有提醒。請在訊息的 ... 功能表中使用「提醒我」。"
     mentions: 提及
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "未知人員"
   video_call_with: "與 %{name} 進行視訊通話"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "完成"
   reminder_due: "到期"
   reminder_upcoming: "即將到來"

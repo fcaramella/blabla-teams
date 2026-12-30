@@ -54,6 +54,7 @@ fn labeled_choices<T: PartialEq + Copy + 'static>(
 
 fn quick_view_row(app: &Entity<AppState>, view: QuickView, current: QuickViewDisplay) -> Div {
     let (id, detail) = match view {
+        QuickView::Unreads => ("settings-quick-unreads", "settings.chats.quick_unreads"),
         QuickView::Mentions => ("settings-quick-mentions", "settings.chats.quick_mentions"),
         QuickView::Drafts => ("settings-quick-drafts", "settings.chats.quick_drafts"),
         QuickView::Saved => ("settings-quick-saved", "settings.chats.quick_saved"),

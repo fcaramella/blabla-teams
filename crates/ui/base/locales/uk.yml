@@ -458,6 +458,7 @@ settings:
     meeting_section: "Показувати чати нарад в окремому розділі"
     muted_section: Показувати елементи з вимкненим звуком в окремому розділі
     quick_mentions: "Повідомлення, у яких вас згадують"
+    quick_unreads: "All unreads"
     quick_drafts: "Повідомлення, які ви почали й не надіслали"
     quick_saved: "Повідомлення, збережені на потім"
     quick_reminders: "Повідомлення, про які ви просили нагадати"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Чати нарад
     muted: Без звуку
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Нагадування"
     reminders_empty: "Немає нагадувань. Скористайтеся пунктом Нагадати в меню ... повідомлення."
     mentions: Згадки
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Невідома особа"
   video_call_with: "Почати відеовиклик із %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Завершити"
   reminder_due: "Час настав"
   reminder_upcoming: "Майбутні"

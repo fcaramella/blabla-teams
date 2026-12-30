@@ -458,6 +458,7 @@ settings:
     meeting_section: "Afficher les conversations de réunion dans leur propre section"
     muted_section: Afficher les éléments en sourdine dans leur propre section
     quick_mentions: "Les messages où quelqu'un vous mentionne"
+    quick_unreads: "All unreads"
     quick_drafts: "Les messages commencés et non envoyés"
     quick_saved: "Les messages enregistrés pour plus tard"
     quick_reminders: "Les messages pour lesquels vous avez demandé un rappel"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Conversations de réunion
     muted: En sourdine
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Rappels"
     reminders_empty: "Aucun rappel. Utilisez Me le rappeler dans le menu ... d'un message."
     mentions: Mentions
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Personne inconnue"
   video_call_with: "Démarrer un appel vidéo avec %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Terminer"
   reminder_due: "Échu"
   reminder_upcoming: "À venir"

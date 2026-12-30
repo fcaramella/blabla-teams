@@ -458,6 +458,7 @@ settings:
     meeting_section: "Mostrar chats de reunião em uma seção própria"
     muted_section: Mostrar itens silenciados em uma seção própria
     quick_mentions: "Mensagens em que alguém menciona você"
+    quick_unreads: "All unreads"
     quick_drafts: "Mensagens iniciadas e não enviadas"
     quick_saved: "Mensagens salvas para depois"
     quick_reminders: "Mensagens sobre as quais você pediu um lembrete"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Chats de reunião
     muted: Silenciado
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Lembretes"
     reminders_empty: "Nenhum lembrete. Use Lembrar-me no menu ... de uma mensagem."
     mentions: Menções
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Pessoa desconhecida"
   video_call_with: "Iniciar uma chamada de vídeo com %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Concluir"
   reminder_due: "Vencido"
   reminder_upcoming: "Próximos"

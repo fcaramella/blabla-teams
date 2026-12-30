@@ -458,6 +458,7 @@ settings:
     meeting_section: "Besprechungschats in eigenem Abschnitt anzeigen"
     muted_section: Stummgeschaltete Einträge in eigenem Abschnitt anzeigen
     quick_mentions: "Nachrichten, in denen Sie erwähnt werden"
+    quick_unreads: "All unreads"
     quick_drafts: "Nachrichten, die Sie begonnen und nicht gesendet haben"
     quick_saved: "Nachrichten, die Sie für später gespeichert haben"
     quick_reminders: "Nachrichten, an die Sie erinnert werden möchten"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Besprechungschats
     muted: Stummgeschaltet
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Erinnerungen"
     reminders_empty: "Keine Erinnerungen. Nutze Erinnern im Menü ... einer Nachricht."
     mentions: Erwähnungen
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Unbekannte Person"
   video_call_with: "Videoanruf mit %{name} starten"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Erledigt"
   reminder_due: "Fällig"
   reminder_upcoming: "Anstehend"

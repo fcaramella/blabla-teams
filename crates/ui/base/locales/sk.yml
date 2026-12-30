@@ -458,6 +458,7 @@ settings:
     meeting_section: "Zobrazovať chaty schôdzí v samostatnej sekcii"
     muted_section: Zobrazovať stíšené položky v samostatnej sekcii
     quick_mentions: "Správy, v ktorých vás niekto spomína"
+    quick_unreads: "All unreads"
     quick_drafts: "Správy, ktoré ste začali a neodoslali"
     quick_saved: "Správy, ktoré ste si uložili na neskôr"
     quick_reminders: "Správy, na ktoré chcete byť upozornení"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Chaty schôdzí
     muted: Stlmené
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Pripomienky"
     reminders_empty: "Žiadne pripomienky. Použite Pripomenúť v ponuke ... správy."
     mentions: Zmienenia
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Neznáma osoba"
   video_call_with: "Začať videohovor s používateľom %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Dokončiť"
   reminder_due: "Splatné"
   reminder_upcoming: "Nadchádzajúce"

@@ -458,6 +458,7 @@ settings:
     meeting_section: "Pokazuj czaty spotkań we własnej sekcji"
     muted_section: Pokazuj wyciszone elementy we własnej sekcji
     quick_mentions: "Wiadomości, w których ktoś o Tobie wspomina"
+    quick_unreads: "All unreads"
     quick_drafts: "Wiadomości rozpoczęte i niewysłane"
     quick_saved: "Wiadomości zapisane na później"
     quick_reminders: "Wiadomości, o których chcesz pamiętać"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Czaty spotkań
     muted: Wyciszone
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Przypomnienia"
     reminders_empty: "Brak przypomnień. Użyj Przypomnij mi w menu ... wiadomości."
     mentions: Wzmianki
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Nieznana osoba"
   video_call_with: "Rozpocznij połączenie wideo z: %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Zakończ"
   reminder_due: "Termin"
   reminder_upcoming: "Nadchodzące"

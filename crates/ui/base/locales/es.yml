@@ -965,6 +965,8 @@ sidebar:
     meetings: Chats de reunión
     muted: Silenciados
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     mentions: Menciones
     drafts: Borradores
     saved: Guardados

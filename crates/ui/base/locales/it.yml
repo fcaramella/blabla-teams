@@ -458,6 +458,7 @@ settings:
     meeting_section: "Mostra le chat delle riunioni in una sezione separata"
     muted_section: Mostra gli elementi disattivati in una sezione separata
     quick_mentions: "Messaggi in cui qualcuno ti menziona"
+    quick_unreads: "Non letti"
     quick_drafts: "Messaggi iniziati e non inviati"
     quick_saved: "Messaggi salvati per dopo"
     quick_reminders: "Messaggi per cui hai chiesto un promemoria"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Chat delle riunioni
     muted: Disattivate
   quick_view:
+    unreads: "Non letti"
+    unreads_empty: "Tutto letto! Nessun messaggio in sospeso."
     reminders: "Promemoria"
     reminders_empty: "Nessun promemoria. Usa Ricordamelo nel menu ... di un messaggio."
     mentions: Menzioni
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: Persona sconosciuta
   video_call_with: "Avvia una videochiamata con %{name}"
 quick_view:
+  mark_read: "Segna come letto"
+  mark_all_read: "Segna tutto letto"
   complete: "Completa"
   reminder_due: "Scaduto"
   reminder_upcoming: "Imminenti"

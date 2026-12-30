@@ -45,6 +45,12 @@ const PREVIEW_LINES: usize = 2;
 const LIST_MAX_WIDTH: f32 = 860.;
 const SAVED_LIST_WIDTH: f32 = 500.;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UnreadKind {
+    Chat,
+    Channel,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct QuickRow {
     pub conversation_id: String,
@@ -64,6 +70,8 @@ pub struct QuickRow {
     pub reminder: bool,
     /// The time shows as due, in Teams' alert colour.
     pub due: bool,
+    /// An unread chat/channel row: its button marks it read without opening it.
+    pub unread: Option<UnreadKind>,
 }
 
 fn place_of(sidebar: &Sidebar, conversation_id: &str) -> Option<String> {
@@ -109,9 +117,87 @@ pub fn mention_rows(
                 saved: None,
                 reminder: false,
                 due: false,
+                unread: None,
             }
         })
         .collect()
+}
+
+/// Slack-style All Unreads feed: every unread chat and channel, newest first.
+pub fn unread_rows(sidebar: &Sidebar, today: NaiveDate, offset: Zone) -> Vec<QuickRow> {
+    let mut rows: Vec<(Option<DateTime<Utc>>, QuickRow)> = Vec::new();
+    for chat in sidebar.chats.iter().filter(|chat| chat.unread) {
+        let sender_name = chat
+            .last_message_sender_name
+            .as_deref()
+            .filter(|name| !name.trim().is_empty())
+            .map(|name| {
+                app_base::contact_aliases::resolve(chat.last_message_sender_id.as_deref(), name)
+            })
+            .unwrap_or_else(|| crate::app_state::chat_title(chat));
+        let place = crate::app_state::chat_title(chat);
+        let preview = if chat.last_message_deleted {
+            tr("sidebar.chat_message_deleted")
+        } else {
+            chat.last_message_preview.clone().unwrap_or_default()
+        };
+        let time = chat
+            .last_message_at
+            .map(|at| time_label(at, today, offset))
+            .unwrap_or_default();
+        rows.push((
+            chat.last_message_at,
+            QuickRow {
+                conversation_id: chat.id.clone(),
+                message_id: None,
+                root_id: None,
+                author_id: chat.last_message_sender_id.clone(),
+                author: sender_name,
+                place,
+                time,
+                preview,
+                avatar: None,
+                team_avatar: None,
+                presence_user: None,
+                is_group: chat_is_group(chat),
+                saved: None,
+                reminder: false,
+                due: false,
+                unread: Some(UnreadKind::Chat),
+            },
+        ));
+    }
+    for team in &sidebar.teams {
+        for channel in team.channels.iter().filter(|channel| channel.unread) {
+            let time = channel
+                .last_message_at
+                .map(|at| time_label(at, today, offset))
+                .unwrap_or_default();
+            rows.push((
+                channel.last_message_at,
+                QuickRow {
+                    conversation_id: channel.id.clone(),
+                    message_id: None,
+                    root_id: None,
+                    author_id: None,
+                    author: channel.name.clone(),
+                    place: team.team.name.clone(),
+                    time,
+                    preview: String::new(),
+                    avatar: None,
+                    team_avatar: Some((team.team.id.clone(), team.team.name.clone())),
+                    presence_user: None,
+                    is_group: false,
+                    saved: None,
+                    reminder: false,
+                    due: false,
+                    unread: Some(UnreadKind::Channel),
+                },
+            ));
+        }
+    }
+    rows.sort_by(|left, right| right.0.cmp(&left.0));
+    rows.into_iter().map(|(_, row)| row).collect()
 }
 
 pub fn draft_rows(previews: &HashMap<String, LocalPreview>, sidebar: &Sidebar) -> Vec<QuickRow> {
@@ -141,6 +227,7 @@ pub fn draft_rows(previews: &HashMap<String, LocalPreview>, sidebar: &Sidebar) -
                 saved: None,
                 reminder: false,
                 due: false,
+                unread: None,
             })
         })
         .collect();
@@ -200,6 +287,7 @@ pub fn saved_rows(
                 saved: Some(item.clone()),
                 reminder: false,
                 due: false,
+                unread: None,
             }
         })
         .collect()
@@ -261,6 +349,7 @@ pub fn reminder_rows(
         saved: None,
         reminder: kind != ReminderFilter::Completed,
         due: kind == ReminderFilter::Due,
+        unread: None,
     };
     let (due, upcoming): (Vec<_>, Vec<_>) = reminders
         .items()
@@ -386,6 +475,7 @@ impl QuickViewPane {
         let offset = Zone::Local;
         let today = Local::now().date_naive();
         match view {
+            QuickView::Unreads => unread_rows(&state.sidebar, today, offset),
             QuickView::Mentions => mention_rows(
                 self.activity.read(cx).feed().entries(),
                 &state.sidebar,
@@ -466,6 +556,33 @@ impl QuickViewPane {
     }
 
     fn header(&self, view: QuickView, count: usize) -> Div {
+        let mark_all = (view == QuickView::Unreads && count > 0).then(|| {
+            let app = self.app.clone();
+            h_flex()
+                .id("quick-unreads-mark-all")
+                .flex_none()
+                .ml_auto()
+                .px(px(10.))
+                .h(px(26.))
+                .gap(px(6.))
+                .items_center()
+                .rounded(px(7.))
+                .cursor_pointer()
+                .border_1()
+                .border_color(theme::border())
+                .text_size(theme::text_small())
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(theme::text_soft())
+                .hover(|button| button.bg(theme::row_hover()).text_color(theme::text()))
+                .on_click(move |_, _, cx| {
+                    app.update(cx, |state, cx| {
+                        state.mark_all_chats_read(cx);
+                        state.mark_all_channels_read(cx);
+                    });
+                })
+                .child(icon(IconName::Check, 13., theme::text_muted()))
+                .child(tr("quick_view.mark_all_read"))
+        });
         h_flex()
             .h(px(HEADER_HEIGHT))
             .flex_none()
@@ -487,6 +604,7 @@ impl QuickViewPane {
                         .child(count.to_string()),
                 )
             })
+            .children(mark_all)
     }
 
     fn reminder_filter_bar(&self, cx: &Context<Self>) -> Div {
@@ -584,7 +702,7 @@ impl QuickViewPane {
         let directory = &self.app.read(cx).directory;
         h_flex()
             .id(ElementId::Name(format!("quick-row-{index}").into()))
-            .group(group)
+            .group(group.clone())
             .relative()
             .w_full()
             .p(px(12.))
@@ -646,6 +764,35 @@ impl QuickViewPane {
             )
             .children(unsave)
             .children(complete)
+            .children(row.unread.map(|kind| {
+                let app = self.app.clone();
+                let conv = row.conversation_id.clone();
+                div()
+                    .id(ElementId::Name(format!("quick-mark-read-{index}").into()))
+                    .absolute()
+                    .right(px(8.))
+                    .top(px(8.))
+                    .size(px(BUTTON_SIZE))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(6.))
+                    .cursor_pointer()
+                    .invisible()
+                    .group_hover(group.clone(), |button| button.visible())
+                    .hover(|button| button.bg(theme::popup_hover()))
+                    .child(icon(IconName::Check, 14., theme::text_muted()))
+                    .tooltip(|window, cx| {
+                        Tooltip::new(tr("quick_view.mark_read")).build(window, cx)
+                    })
+                    .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
+                        app.update(cx, |state, cx| match kind {
+                            UnreadKind::Chat => state.mark_chat_read(&conv, cx),
+                            UnreadKind::Channel => state.mark_channel_read(&conv, cx),
+                        });
+                    })
+            }))
             .on_click(cx.listener(move |_, _, _, cx| {
                 cx.emit(QuickViewEvent::Open {
                     conversation_id: conversation_id.clone(),

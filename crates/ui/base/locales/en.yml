@@ -458,6 +458,7 @@ settings:
     meeting_section: "Show meeting chats in their own section"
     muted_section: Show muted items in their own section
     quick_mentions: "Messages where somebody mentions you"
+    quick_unreads: "All unreads"
     quick_drafts: "Messages you started and did not send"
     quick_saved: "Messages you saved for later"
     quick_reminders: "Messages you asked to be reminded about"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Meeting chats
     muted: Muted
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Reminders"
     reminders_empty: "No reminders. Use Remind me in the ... menu of a message."
     mentions: Mentions
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Unknown person"
   video_call_with: "Start a video call with %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Complete"
   reminder_due: "Due"
   reminder_upcoming: "Upcoming"

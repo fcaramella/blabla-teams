@@ -458,6 +458,7 @@ settings:
     meeting_section: "Показывать чаты собраний в отдельном разделе"
     muted_section: Показывать чаты с отключенным звуком в отдельном разделе
     quick_mentions: "Сообщения, где вас упоминают"
+    quick_unreads: "All unreads"
     quick_drafts: "Сообщения, которые вы начали и не отправили"
     quick_saved: "Сообщения, которые вы сохранили на потом"
     quick_reminders: "Сообщения, о которых вы просили напомнить"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: Чаты собраний
     muted: Без звука
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Напоминания"
     reminders_empty: "Напоминаний нет. Выберите «Напомнить» в меню ... сообщения."
     mentions: Упоминания
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Неизвестный пользователь"
   video_call_with: "Начать видеозвонок с %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Завершить"
   reminder_due: "Пора"
   reminder_upcoming: "Предстоящие"

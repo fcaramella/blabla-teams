@@ -458,6 +458,7 @@ settings:
     meeting_section: "Gom các cuộc trò chuyện cuộc họp vào một mục riêng"
     muted_section: "Gom các cuộc trò chuyện và kênh đã tắt tiếng vào một mục riêng"
     quick_mentions: "Tin nhắn có người nhắc đến bạn"
+    quick_unreads: "All unreads"
     quick_drafts: "Tin nhắn bạn đã bắt đầu soạn nhưng chưa gửi"
     quick_saved: "Tin nhắn bạn đã lưu để xem sau"
     quick_reminders: "Tin nhắn bạn đã yêu cầu nhắc"
@@ -1780,6 +1781,8 @@ sidebar:
     meetings: "Trò chuyện cuộc họp"
     muted: "Đã tắt tiếng"
   quick_view:
+    unreads: "All unreads"
+    unreads_empty: "All caught up. Nothing unread."
     reminders: "Lời nhắc"
     reminders_empty: "Không có lời nhắc. Dùng Nhắc tôi trong menu ... của tin nhắn."
     mentions: "Đề cập"
@@ -3057,6 +3060,8 @@ profile_card:
   unknown_person: "Người không xác định"
   video_call_with: "Bắt đầu cuộc gọi video với %{name}"
 quick_view:
+  mark_read: "Mark as read"
+  mark_all_read: "Mark all as read"
   complete: "Hoàn thành"
   reminder_due: "Đến hạn"
   reminder_upcoming: "Sắp tới"

@@ -83,7 +83,8 @@ const QUICK_VIEWS_SECTION_ID: &str = "quick-views";
 pub const TEAMS_SECTION_ID: &str = "teams-and-channels";
 const QUICK_ROW_HEIGHT: f32 = 32.;
 const QUICK_ICON_SIZE: f32 = 18.;
-const QUICK_VIEWS: [(QuickView, &str); 4] = [
+const QUICK_VIEWS: [(QuickView, &str); 5] = [
+    (QuickView::Unreads, "inbox"),
     (QuickView::Mentions, "alternate_email"),
     (QuickView::Drafts, "edit_note"),
     (QuickView::Saved, "bookmark"),
@@ -1326,12 +1327,29 @@ impl SidebarView {
         let state = self.state.read(cx);
         let collapsed = state.collapsed.contains(QUICK_VIEWS_SECTION_ID);
         let open_view = state.quick_view;
+        let unread_total = state
+            .sidebar
+            .chats
+            .iter()
+            .filter(|chat| chat.unread)
+            .count()
+            + state
+                .sidebar
+                .teams
+                .iter()
+                .flat_map(|team| &team.channels)
+                .filter(|channel| channel.unread)
+                .count();
         let views: Vec<_> = QUICK_VIEWS
             .into_iter()
             // Teams lists Reminders only once there is one.
             .filter(|(view, _)| *view != QuickView::Reminders || !state.reminders.is_empty())
             .filter(|(view, _)| {
-                let unread = *view == QuickView::Mentions && unread_mention;
+                let unread = match *view {
+                    QuickView::Unreads => unread_total > 0,
+                    QuickView::Mentions => unread_mention,
+                    _ => false,
+                };
                 let open = open_view == Some(*view);
                 state.quick_view_displays.shows(*view, unread, open)
             })
@@ -1402,6 +1420,22 @@ impl SidebarView {
     ) -> impl IntoElement {
         let menu_state = self.state.clone();
         let due = match view {
+            QuickView::Unreads => {
+                let state = self.state.read(cx);
+                state
+                    .sidebar
+                    .chats
+                    .iter()
+                    .filter(|chat| chat.unread)
+                    .count()
+                    + state
+                        .sidebar
+                        .teams
+                        .iter()
+                        .flat_map(|team| &team.channels)
+                        .filter(|channel| channel.unread)
+                        .count()
+            }
             QuickView::Reminders => (self.state.read(cx).reminders).due_count(chrono::Utc::now()),
             _ => 0,
         };
@@ -3234,6 +3268,7 @@ mod tests {
         unique.dedup();
         assert_eq!(unique.len(), QUICK_VIEWS.len());
         for view in [
+            QuickView::Unreads,
             QuickView::Mentions,
             QuickView::Drafts,
             QuickView::Saved,
