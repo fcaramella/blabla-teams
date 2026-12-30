@@ -188,14 +188,15 @@ jobs:
       - name: Publish Windows installers & update SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
           ver="${TAG#v}"
           mkdir -p release
           for arch in amd64 arm64; do
-            src="dist/teams-setup/rusty-teams-$ver-windows-$arch-setup.exe"
-            if [[ -f "$src" ]]; then
+            src="$(find dist -name "rusty-teams-$ver-windows-$arch-setup.exe" | head -n 1 || true)"
+            if [[ -n "$src" && -f "$src" ]]; then
               cp "$src" "release/blabla-teams-$ver-windows-$arch-setup.exe"
             fi
           done
@@ -243,6 +244,7 @@ jobs:
       - name: Publish macOS zips & update SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
           set -euo pipefail
@@ -250,6 +252,9 @@ jobs:
           mkdir -p release
           for arch in arm64 x86_64; do
             src="dist/teams-macos-$arch/teams-macos.zip"
+            if [[ ! -f "$src" && "$arch" == "arm64" && -f "dist/teams-macos.zip" ]]; then
+              src="dist/teams-macos.zip"
+            fi
             if [[ -f "$src" ]]; then
               cp "$src" "release/blabla-teams-$ver-macos-$arch.zip"
             fi
